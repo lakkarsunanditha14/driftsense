@@ -1,0 +1,36 @@
+# Experiment E1 (part 1): classic baselines on HDFS, chronological split.
+sessions: data/processed/hdfs_sessions.parquet
+output: results/E1_baselines
+seeds: [0, 1, 2, 3, 4]        # deterministic models (PCA) run once
+bootstrap_resamples: 1000
+
+mlflow:
+  enabled: true
+  tracking_uri: sqlite:///mlflow.db
+  experiment: E1_baselines
+
+# train_on: "normal" = semi-supervised (fit on normal sessions only)
+#           "all"    = unsupervised (fit on all train sessions, labels never used)
+models:
+  pca_semi:
+    type: pca
+    train_on: normal
+    variance: 0.95
+  pca_unsup:
+    type: pca
+    train_on: all
+    variance: 0.95
+  iforest_semi:
+    type: iforest
+    train_on: normal
+    n_estimators: 200
+  iforest_unsup:
+    type: iforest
+    train_on: all
+    n_estimators: 200
+  lightgbm:
+    type: lightgbm
+    n_estimators: 1000
+    learning_rate: 0.05
+    num_leaves: 31
+    early_stopping_rounds: 50
