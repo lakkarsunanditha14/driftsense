@@ -1026,6 +1026,7 @@ wheels = [
 name = "driftsense"
 version = "0.1.0"
 source = { editable = "." }
+default-groups = ["dev", "train"]
 dependencies = [
     { name = "polars" },
 ]
