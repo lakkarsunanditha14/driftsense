@@ -23,6 +23,8 @@ from pathlib import Path
 
 import polars as pl
 
+from driftsense.data.validate import validate_sessions
+
 LABEL_MAP = {"Normal": 0, "Anomaly": 1}
 
 
@@ -114,6 +116,7 @@ def main() -> None:
         pl.scan_parquet(args.interim / "hdfs_block_split.parquet"),
         pl.scan_csv(args.labels),
     ).collect()
+    validate_sessions(sessions)  # stop here if any data contract is broken
 
     args.out.mkdir(parents=True, exist_ok=True)
     sessions.write_parquet(args.out / "hdfs_sessions.parquet")
