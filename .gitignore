@@ -1,0 +1,34 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Data & models (tracked by DVC, never by Git)
+data/
+models/
+*.parquet
+*.onnx
+*.pt
+*.npy
+
+# Experiment tracking
+mlruns/
+mlartifacts/
+optuna*.db
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Secrets & OS junk
+.env
+*.log
+.DS_Store
+Thumbs.db
