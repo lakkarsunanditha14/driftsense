@@ -32,3 +32,4 @@ frontend/dist/
 *.log
 .DS_Store
 Thumbs.db
+mlflow.db
