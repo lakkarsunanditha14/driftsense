@@ -8,7 +8,6 @@ __pycache__/
 .mypy_cache/
 
 # Data & models (tracked by DVC, never by Git)
-data/
 models/
 *.parquet
 *.onnx
@@ -33,3 +32,7 @@ frontend/dist/
 .DS_Store
 Thumbs.db
 mlflow.db
+/data/**
+!/data/**/
+!/data/**/*.dvc
+!/data/**/.gitignore

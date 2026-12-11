@@ -1,0 +1,5 @@
+outs:
+- md5: 76a24b4d9a6164d543fb275f89773260
+  size: 186645559
+  hash: md5
+  path: HDFS_v1.zip
