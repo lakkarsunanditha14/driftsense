@@ -1,0 +1,28 @@
+# Experiment E1 (part 3): DriftSense Transformer on HDFS, chronological split.
+# P5.3 development run: 10% of the training sessions, 1 seed.
+# (P5.4 sets train_fraction: 1.0 and 5 seeds for the final results.)
+sessions: data/processed/hdfs_sessions.parquet
+embeddings: data/processed/hdfs_embeddings.npz
+output: results/E1_driftsense_dev
+train_fraction: 0.1
+seeds: [0]
+bootstrap_resamples: 1000
+threads: 4
+
+mlflow:
+  enabled: true
+  tracking_uri: sqlite:///mlflow.db
+  experiment: E1_baselines
+
+model:
+  d: 128
+  layers: 2
+  heads: 4
+  ff: 256
+  dropout: 0.0        # dropout is 2.2x slower on Windows CPU PyTorch (see CHANGELOG_SCOPE)
+  max_len: 128
+  lr: 0.001
+  weight_decay: 0.01
+  batch_size: 128
+  epochs: 20
+  patience: 3
