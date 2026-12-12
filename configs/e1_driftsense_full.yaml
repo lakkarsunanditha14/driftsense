@@ -1,0 +1,30 @@
+# Final E1 run of the DriftSense Transformer: full training data, 5 seeds.
+# Written by tune_driftsense.py from the best Optuna trial (#19, val PR-AUC 0.9956).
+sessions: data/processed/hdfs_sessions.parquet
+embeddings: data/processed/hdfs_embeddings.npz
+output: results/E1_full
+train_fraction: 1.0
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+bootstrap_resamples: 1000
+threads: 4
+mlflow:
+  enabled: true
+  tracking_uri: sqlite:///mlflow.db
+  experiment: E1_baselines
+model:
+  d: 64
+  layers: 1
+  heads: 4
+  ff: 128
+  dropout: 0.0
+  max_len: 128
+  lr: 0.0006363683932586005
+  weight_decay: 0.01
+  batch_size: 128
+  epochs: 8
+  patience: 2

@@ -1,0 +1,231 @@
+{
+  "best_value": 0.9956,
+  "best_params": {
+    "d": 64,
+    "layers": 1,
+    "lr": 0.0006363683932586005,
+    "dropout": 0.0
+  },
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "value": 0.85761,
+      "params": {
+        "d": 128,
+        "layers": 1,
+        "lr": 0.0013274414292574908,
+        "dropout": 0.1
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "value": 0.98957,
+      "params": {
+        "d": 64,
+        "layers": 1,
+        "lr": 0.002527655560329632,
+        "dropout": 0.1
+      }
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "value": 0.85251,
+      "params": {
+        "d": 128,
+        "layers": 3,
+        "lr": 0.001889208186938091,
+        "dropout": 0.1
+      }
+    },
+    {
+      "number": 3,
+      "state": "COMPLETE",
+      "value": 0.98651,
+      "params": {
+        "d": 128,
+        "layers": 2,
+        "lr": 0.0007794409066399025,
+        "dropout": 0.1
+      }
+    },
+    {
+      "number": 4,
+      "state": "PRUNED",
+      "value": 0.7811338911501606,
+      "params": {
+        "d": 128,
+        "layers": 2,
+        "lr": 0.001241810282507263,
+        "dropout": 0.0
+      }
+    },
+    {
+      "number": 5,
+      "state": "PRUNED",
+      "value": 0.9200787561667402,
+      "params": {
+        "d": 128,
+        "layers": 1,
+        "lr": 0.0014052678947839507,
+        "dropout": 0.0
+      }
+    },
+    {
+      "number": 6,
+      "state": "PRUNED",
+      "value": 0.9778210107077477,
+      "params": {
+        "d": 128,
+        "layers": 3,
+        "lr": 0.0003794600551226486,
+        "dropout": 0.0
+      }
+    },
+    {
+      "number": 7,
+      "state": "COMPLETE",
+      "value": 0.99057,
+      "params": {
+        "d": 64,
+        "layers": 1,
+        "lr": 0.00038680884457674013,
+        "dropout": 0.0
+      }
+    },
+    {
+      "number": 8,
+      "state": "PRUNED",
+      "value": 0.9805130779690161,
+      "params": {
+        "d": 128,
+        "layers": 3,
+        "lr": 0.0003742998582237652,
+        "dropout": 0.0
+      }
+    },
+    {
+      "number": 9,
+      "state": "COMPLETE",
+      "value": 0.98993,
+      "params": {
+        "d": 64,
+        "layers": 1,
+        "lr": 0.00039565605455150425,
+        "dropout": 0.0
+      }
+    },
+    {
+      "number": 10,
+      "state": "PRUNED",
+      "value": 0.9714984562468371,
+      "params": {
+        "d": 64,
+        "layers": 3,
+        "lr": 0.0011488316664501868,
+        "dropout": 0.0
+      }
+    },
+    {
+      "number": 11,
+      "state": "PRUNED",
+      "value": 0.9856141688105038,
+      "params": {
+        "d": 64,
+        "layers": 1,
+        "lr": 0.0003639916015707693,
+        "dropout": 0.0
+      }
+    },
+    {
+      "number": 12,
+      "state": "COMPLETE",
+      "value": 0.99051,
+      "params": {
+        "d": 64,
+        "layers": 1,
+        "lr": 0.0007310597028216176,
+        "dropout": 0.0
+      }
+    },
+    {
+      "number": 13,
+      "state": "PRUNED",
+      "value": 0.9660029237246863,
+      "params": {
+        "d": 64,
+        "layers": 1,
+        "lr": 0.0005199614217445495,
+        "dropout": 0.1
+      }
+    },
+    {
+      "number": 14,
+      "state": "COMPLETE",
+      "value": 0.99016,
+      "params": {
+        "d": 64,
+        "layers": 1,
+        "lr": 0.0009841314267721526,
+        "dropout": 0.0
+      }
+    },
+    {
+      "number": 15,
+      "state": "COMPLETE",
+      "value": 0.98999,
+      "params": {
+        "d": 64,
+        "layers": 2,
+        "lr": 0.0006417908428531284,
+        "dropout": 0.0
+      }
+    },
+    {
+      "number": 16,
+      "state": "PRUNED",
+      "value": 0.9544210793571881,
+      "params": {
+        "d": 128,
+        "layers": 3,
+        "lr": 0.00069483639401689,
+        "dropout": 0.0
+      }
+    },
+    {
+      "number": 17,
+      "state": "PRUNED",
+      "value": 0.8069301327667757,
+      "params": {
+        "d": 64,
+        "layers": 2,
+        "lr": 0.0019191447483111912,
+        "dropout": 0.0
+      }
+    },
+    {
+      "number": 18,
+      "state": "PRUNED",
+      "value": 0.9722481893859064,
+      "params": {
+        "d": 64,
+        "layers": 2,
+        "lr": 0.00030049936852305585,
+        "dropout": 0.1
+      }
+    },
+    {
+      "number": 19,
+      "state": "COMPLETE",
+      "value": 0.9956,
+      "params": {
+        "d": 64,
+        "layers": 1,
+        "lr": 0.0006363683932586005,
+        "dropout": 0.0
+      }
+    }
+  ]
+}
