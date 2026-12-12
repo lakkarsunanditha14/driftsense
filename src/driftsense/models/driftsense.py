@@ -254,3 +254,37 @@ class DriftSense:
             "epochs_run": self.epochs_run_,
             "n_parameters": sum(p.numel() for p in self.net_.parameters()),
         }
+
+    # --- persistence and new templates -----------------------------------------------
+    def extend_templates(self, ids: np.ndarray, vectors: np.ndarray) -> None:
+        """Add rows for new template texts (e.g. after a software update) - no retraining."""
+        all_ids = np.concatenate([self.table.ids, np.asarray(ids, dtype=np.int64)])
+        all_vectors = np.vstack([self.table.vectors[2:], vectors.astype(np.float32)])
+        self.table = TemplateTable(all_ids, all_vectors)
+        self.net_.set_templates(self.table.vectors)
+
+    def save(self, path) -> None:
+        state = {k: v for k, v in self.net_.state_dict().items() if k != "table"}
+        torch.save(
+            {
+                "state": state,
+                "arch": self.arch,
+                "template_ids": torch.from_numpy(self.table.ids),
+                "template_vectors": torch.from_numpy(self.table.vectors[2:]),
+                "history": self.history_,
+                "train_settings": {"lr": self.lr, "batch_size": self.batch_size},
+            },
+            path,
+        )
+
+    @classmethod
+    def load(cls, path) -> DriftSense:
+        ckpt = torch.load(path, weights_only=True)  # plain tensors only: safe to load
+        embeddings = (ckpt["template_ids"].numpy(), ckpt["template_vectors"].numpy())
+        model = cls(embeddings, **ckpt["arch"], **ckpt["train_settings"], log=None)
+        model.net_ = DriftSenseNet(model.table.vectors, **ckpt["arch"])
+        model.net_.load_state_dict(ckpt["state"], strict=False)
+        model.net_.eval()
+        model.history_ = ckpt["history"]
+        model.epochs_run_ = len(model.history_)
+        return model

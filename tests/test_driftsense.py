@@ -69,3 +69,18 @@ def test_driftsense_learns_missing_events():
     assert evaluate(test["label"].to_numpy(), scores, float(np.median(scores)))["pr_auc"] > 0.9
     attention = model.attention(test.head(2))
     assert len(attention[0]) == 4 and abs(attention[0].sum() - 1) < 1e-5
+
+
+def test_save_load_and_extend_templates(tmp_path):
+    train = _sessions([[1, 2, 3, 4]] * 40 + [[1, 2]] * 10, [0] * 40 + [1] * 10)
+    model = DriftSense(
+        _embeddings(), d=16, layers=1, heads=2, ff=32, epochs=2, batch_size=16, log=None
+    ).fit(train, train, seed=0)
+    model.save(tmp_path / "m.pt")
+    loaded = DriftSense.load(tmp_path / "m.pt")
+    assert np.allclose(model.score(train), loaded.score(train), atol=1e-5)
+
+    # a new template (id 1003) with the same vector as template 3 behaves like template 3
+    loaded.extend_templates(np.array([1003]), _embeddings()[1][2:3])
+    reworded = _sessions([[1, 2, 1003, 4]], [0])
+    assert np.allclose(loaded.score(reworded), loaded.score(train.head(1)), atol=1e-5)

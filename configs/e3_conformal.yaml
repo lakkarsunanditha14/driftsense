@@ -1,0 +1,6 @@
+# Experiment E3 (clean part): conformal alert thresholds for the DriftSense Transformer.
+model_config: configs/e1_driftsense_full.yaml   # tuned settings from P5.4
+checkpoint: models/driftsense_seed0.pt          # trained once (seed 0), then reused
+seed: 0
+alphas: [0.001, 0.005, 0.01, 0.02, 0.05]
+output: results/E3_conformal
