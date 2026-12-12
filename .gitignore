@@ -8,7 +8,7 @@ __pycache__/
 .mypy_cache/
 
 # Data & models (tracked by DVC, never by Git)
-models/
+/models/
 *.parquet
 *.onnx
 *.pt

@@ -83,9 +83,9 @@ def summarize(runs: list[dict], data: dict[str, SplitData], n_resamples: int) ->
     return summary
 
 
-def to_markdown(summary: dict) -> str:
+def to_markdown(summary: dict, title: str = "E1 baselines") -> str:
     lines = [
-        "# E1 baselines (HDFS, chronological split, test set)",
+        f"# {title} (HDFS, chronological split, test set)",
         "",
         "Threshold chosen on validation (best F1), applied unchanged to test. "
         "Mean +/- std over seeds; 95% CI from 1,000 bootstrap resamples (seed 0).",

@@ -1,0 +1,20 @@
+# Experiment E1 (part 2): DeepLog-style LSTM on HDFS, chronological split.
+sessions: data/processed/hdfs_sessions.parquet
+output: results/E1_deeplog
+seeds: [0, 1, 2, 3, 4]
+bootstrap_resamples: 1000
+
+mlflow:
+  enabled: true
+  tracking_uri: sqlite:///mlflow.db
+  experiment: E1_baselines   # same experiment, so all baselines compare side by side
+
+model:
+  window: 10
+  embed: 32
+  hidden: 64
+  layers: 2
+  epochs: 30
+  batch_size: 512
+  lr: 0.002
+  patience: 3
