@@ -1,0 +1,108 @@
+import numpy as np
+import polars as pl
+import pytest
+
+from driftsense.drift.driftbench import (
+    NEW_ID_BASE,
+    OPERATORS,
+    UNKNOWN_ID,
+    UNSEEN_ID_BASE,
+    delete_word,
+    insert_word,
+    most_similar,
+    mutate,
+    replace_synonym,
+    resolve,
+)
+
+TEMPLATES = {
+    1: "Receiving block <BLK> src: /<IP> dest: /<IP>",
+    2: "Received block <BLK> of size <NUM> from /<IP>",
+    3: "Deleting block <BLK> file <PATH><BLK>",
+    4: "PacketResponder <NUM> for block <BLK> <*>",
+}
+
+
+def _sessions():
+    seqs = [[1, 2, 4, 3], [1, 1, 2, 4], [1, 2, 3], [2, 4]]
+    return pl.DataFrame(
+        {
+            "template_ids": seqs,
+            "gaps_s": [[0.0] + [1.0] * (len(s) - 1) for s in seqs],
+            "n_lines": [len(s) for s in seqs],
+            "label": [0, 0, 1, 0],
+        },
+        schema_overrides={"template_ids": pl.List(pl.Int32), "gaps_s": pl.List(pl.Float32)},
+    )
+
+
+def test_text_operators():
+    rng = np.random.default_rng(0)
+    inserted = insert_word("Deleting block <BLK>", rng)
+    assert len(inserted.split()) == 4
+    assert delete_word("Deleting block <BLK>", rng) in ("block <BLK>", "Deleting <BLK>")
+    assert delete_word("<BLK> <IP>", rng) is None  # nothing safe to delete
+    assert replace_synonym("Served block", np.random.default_rng(1)) in (
+        "Sent block",
+        "Served chunk",
+    )
+    assert replace_synonym("<BLK> <IP>", rng) is None
+
+
+@pytest.mark.parametrize("operator", OPERATORS)
+def test_every_operator_is_deterministic_and_keeps_labels(operator):
+    a, texts_a, rep_a = mutate(_sessions(), TEMPLATES, operator, rate=0.5, seed=7)
+    b, texts_b, rep_b = mutate(_sessions(), TEMPLATES, operator, rate=0.5, seed=7)
+    assert a.equals(b) and texts_a == texts_b and rep_a == rep_b
+    assert a["label"].to_list() == [0, 0, 1, 0]
+    assert (a["n_lines"] == a["template_ids"].list.len()).all()
+    assert (a["template_ids"].list.len() == a["gaps_s"].list.len()).all()
+
+
+def test_rate_zero_changes_nothing():
+    for operator in OPERATORS:
+        out, texts, _ = mutate(_sessions(), TEMPLATES, operator, rate=0.0, seed=0)
+        assert out["template_ids"].to_list() == _sessions()["template_ids"].to_list()
+
+
+def test_synonym_gives_new_ids_with_new_text():
+    out, texts, report = mutate(_sessions(), TEMPLATES, "synonym", rate=1.0, seed=0)
+    assert all(t >= NEW_ID_BASE for s in out["template_ids"].to_list() for t in s)
+    assert texts[NEW_ID_BASE + 3] != TEMPLATES[3]
+
+
+def test_unseen_inserts_one_line_into_chosen_sessions():
+    out, texts, report = mutate(_sessions(), TEMPLATES, "unseen", rate=1.0, seed=0)
+    assert out["n_lines"].to_list() == [5, 5, 4, 3]
+    assert all(sum(t >= UNSEEN_ID_BASE for t in s) == 1 for s in out["template_ids"].to_list())
+
+
+def test_merge_uses_most_similar_template():
+    assert most_similar(1, TEMPLATES) == 2  # "Receiving block" ~ "Received block"
+
+
+def test_resolve_matches_known_text_or_marks_unknown():
+    seqs = pl.DataFrame(
+        {"template_ids": [[1, NEW_ID_BASE + 1, NEW_ID_BASE + 2]]},
+        schema_overrides={"template_ids": pl.List(pl.Int32)},
+    )
+    new_texts = {
+        NEW_ID_BASE + 1: "Receiving data block <BLK> src: /<IP> dest: /<IP>",  # truly new
+        NEW_ID_BASE + 2: "Received block <BLK> of size <NUM> from /<IP>",  # same as id 2
+    }
+    ids_view = resolve(seqs, new_texts, TEMPLATES, keep_unknown_text=False)
+    assert ids_view["template_ids"].to_list() == [[1, UNKNOWN_ID, 2]]
+    assert ids_view["n_unknown"].to_list() == [1]
+    text_view = resolve(seqs, new_texts, TEMPLATES, keep_unknown_text=True)
+    assert text_view["template_ids"].to_list() == [[1, NEW_ID_BASE + 1, 2]]
+
+
+def test_rate_is_the_share_of_lines_changed():
+    big = pl.concat([_sessions()] * 500)
+    _, _, report = mutate(big, TEMPLATES, "insert", rate=0.2, seed=0)
+    assert abs(report["share_lines_with_new_text"] - 0.2) < 0.02
+
+
+def test_split_creates_two_variants():
+    _, texts, report = mutate(_sessions(), TEMPLATES, "split", rate=1.0, seed=0)
+    assert all(len(v) == 2 for v in report["templates_changed"].values())

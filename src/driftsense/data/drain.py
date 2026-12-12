@@ -111,6 +111,16 @@ class Drain:
         leaf.append(cluster)
         return cluster
 
+    def add_template(self, template: str) -> LogCluster:
+        """Insert a known template as-is (no merging), e.g. to rebuild a fitted parser."""
+        tokens = template.split()
+        leaf = self._leaf(tokens, create=True)
+        assert leaf is not None
+        cluster = LogCluster(cluster_id=len(self.clusters) + 1, tokens=tokens, size=0)
+        self.clusters.append(cluster)
+        leaf.append(cluster)
+        return cluster
+
     def fit(self, messages) -> Drain:
         for message in messages:
             self.fit_one(message)
