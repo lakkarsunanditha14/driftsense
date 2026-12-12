@@ -61,7 +61,7 @@
         "n_parameters": 368578,
         "train_sessions": 34502
       },
-      "train_seconds": 4648.98,
+      "train_seconds": 729.76,
       "val_pr_auc_history": [
         0.86345,
         0.79552,

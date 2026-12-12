@@ -167,11 +167,13 @@ class DriftSense:
         epochs: int = 20,
         patience: int = 3,
         log=print,
+        epoch_callback=None,
     ):
         self.table = TemplateTable(*embeddings)
         self.arch = dict(d=d, layers=layers, heads=heads, ff=ff, dropout=dropout, max_len=max_len)
         self.lr, self.weight_decay, self.batch_size = lr, weight_decay, batch_size
         self.epochs, self.patience, self.log = epochs, patience, log
+        self.epoch_callback = epoch_callback  # e.g. Optuna pruning: (epoch, val_pr_auc)
 
     def _scores(self, data: SessionBatcher) -> np.ndarray:
         self.net_.eval()
@@ -216,6 +218,8 @@ class DriftSense:
             self.history_.append(round(val_pr_auc, 5))
             if self.log:
                 self.log(f"  epoch {epoch + 1:2d}  val PR-AUC={val_pr_auc:.4f}")
+            if self.epoch_callback:
+                self.epoch_callback(epoch, val_pr_auc)
             if val_pr_auc > best + 1e-5:  # early stopping on validation PR-AUC
                 best, bad = val_pr_auc, 0
                 best_state = {k: v.clone() for k, v in self.net_.state_dict().items()}
