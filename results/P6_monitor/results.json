@@ -1,0 +1,373 @@
+{
+  "thresholds": {
+    "unknown_rate": 0.005,
+    "mmd": 0.2311156690120697,
+    "score_ks": 0.6668533995565795
+  },
+  "clean_validation": {
+    "windows": 17,
+    "alarm_rate": 0.0,
+    "fired_share": {
+      "unknown_rate": 0.0,
+      "mmd": 0.0,
+      "score_ks": 0.0
+    },
+    "mean_signals": {
+      "unknown_rate": 0.0,
+      "mmd": 0.18245267868041992,
+      "score_ks": 0.5493853998583306
+    }
+  },
+  "injected": [
+    {
+      "operator": "insert",
+      "rate": 0.05,
+      "windows": 17,
+      "alarm_rate": 1.0,
+      "fired_share": {
+        "unknown_rate": 1.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.04985605815059588,
+        "mmd": 0.17895890684688792,
+        "score_ks": 0.5503061493257912
+      }
+    },
+    {
+      "operator": "insert",
+      "rate": 0.1,
+      "windows": 17,
+      "alarm_rate": 1.0,
+      "fired_share": {
+        "unknown_rate": 1.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.10053641675480557,
+        "mmd": 0.17927059005288518,
+        "score_ks": 0.5500142206515263
+      }
+    },
+    {
+      "operator": "insert",
+      "rate": 0.2,
+      "windows": 17,
+      "alarm_rate": 1.0,
+      "fired_share": {
+        "unknown_rate": 1.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.20013528638495282,
+        "mmd": 0.1901317694607903,
+        "score_ks": 0.5525079925636298
+      }
+    },
+    {
+      "operator": "delete",
+      "rate": 0.05,
+      "windows": 17,
+      "alarm_rate": 1.0,
+      "fired_share": {
+        "unknown_rate": 1.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.047239839587766244,
+        "mmd": 0.1820911730037016,
+        "score_ks": 0.5475211084999144
+      }
+    },
+    {
+      "operator": "delete",
+      "rate": 0.1,
+      "windows": 17,
+      "alarm_rate": 1.0,
+      "fired_share": {
+        "unknown_rate": 1.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.09538553100505387,
+        "mmd": 0.18185088914983413,
+        "score_ks": 0.5453368281886506
+      }
+    },
+    {
+      "operator": "delete",
+      "rate": 0.2,
+      "windows": 17,
+      "alarm_rate": 1.0,
+      "fired_share": {
+        "unknown_rate": 1.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.18998435675587344,
+        "mmd": 0.18177706353804646,
+        "score_ks": 0.542106686851587
+      }
+    },
+    {
+      "operator": "synonym",
+      "rate": 0.05,
+      "windows": 17,
+      "alarm_rate": 1.0,
+      "fired_share": {
+        "unknown_rate": 1.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.047239818108241155,
+        "mmd": 0.18582966748405905,
+        "score_ks": 0.5453930868352209
+      }
+    },
+    {
+      "operator": "synonym",
+      "rate": 0.1,
+      "windows": 17,
+      "alarm_rate": 1.0,
+      "fired_share": {
+        "unknown_rate": 1.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.0953855095255288,
+        "mmd": 0.20003020062166102,
+        "score_ks": 0.5419327811461933
+      }
+    },
+    {
+      "operator": "synonym",
+      "rate": 0.2,
+      "windows": 17,
+      "alarm_rate": 1.0,
+      "fired_share": {
+        "unknown_rate": 1.0,
+        "mmd": 1.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.18998433954280483,
+        "mmd": 0.24907098096959732,
+        "score_ks": 0.5361477019621482
+      }
+    },
+    {
+      "operator": "split",
+      "rate": 0.05,
+      "windows": 17,
+      "alarm_rate": 1.0,
+      "fired_share": {
+        "unknown_rate": 1.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.04993726643837947,
+        "mmd": 0.18137383460998535,
+        "score_ks": 0.5488124311151231
+      }
+    },
+    {
+      "operator": "split",
+      "rate": 0.1,
+      "windows": 17,
+      "alarm_rate": 1.0,
+      "fired_share": {
+        "unknown_rate": 1.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.10068920287732745,
+        "mmd": 0.18221618147457347,
+        "score_ks": 0.5481322743069318
+      }
+    },
+    {
+      "operator": "split",
+      "rate": 0.2,
+      "windows": 17,
+      "alarm_rate": 1.0,
+      "fired_share": {
+        "unknown_rate": 1.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.20013755979472658,
+        "mmd": 0.19057425330666936,
+        "score_ks": 0.5482958514362577
+      }
+    },
+    {
+      "operator": "merge",
+      "rate": 0.05,
+      "windows": 17,
+      "alarm_rate": 0.0,
+      "fired_share": {
+        "unknown_rate": 0.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.0,
+        "mmd": 0.17211113256566665,
+        "score_ks": 0.3725260464747565
+      }
+    },
+    {
+      "operator": "merge",
+      "rate": 0.1,
+      "windows": 17,
+      "alarm_rate": 0.0,
+      "fired_share": {
+        "unknown_rate": 0.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.0,
+        "mmd": 0.16367095358231487,
+        "score_ks": 0.24051280012070042
+      }
+    },
+    {
+      "operator": "merge",
+      "rate": 0.2,
+      "windows": 17,
+      "alarm_rate": 0.0,
+      "fired_share": {
+        "unknown_rate": 0.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.0,
+        "mmd": 0.15775023488437429,
+        "score_ks": 0.448880156296749
+      }
+    },
+    {
+      "operator": "unseen",
+      "rate": 0.05,
+      "windows": 17,
+      "alarm_rate": 0.0,
+      "fired_share": {
+        "unknown_rate": 0.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.0026533883941868715,
+        "mmd": 0.18166411624235265,
+        "score_ks": 0.5028713236892375
+      }
+    },
+    {
+      "operator": "unseen",
+      "rate": 0.1,
+      "windows": 17,
+      "alarm_rate": 0.7647058823529411,
+      "fired_share": {
+        "unknown_rate": 0.7647058823529411,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.005344830665546267,
+        "mmd": 0.18123501188614788,
+        "score_ks": 0.4556667007628161
+      }
+    },
+    {
+      "operator": "unseen",
+      "rate": 0.2,
+      "windows": 17,
+      "alarm_rate": 1.0,
+      "fired_share": {
+        "unknown_rate": 1.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.010347446430019981,
+        "mmd": 0.18071819754207835,
+        "score_ks": 0.3672444156900251
+      }
+    },
+    {
+      "operator": "order",
+      "rate": 0.05,
+      "windows": 17,
+      "alarm_rate": 0.0,
+      "fired_share": {
+        "unknown_rate": 0.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.0,
+        "mmd": 0.18248701095581055,
+        "score_ks": 0.5520861371023217
+      }
+    },
+    {
+      "operator": "order",
+      "rate": 0.1,
+      "windows": 17,
+      "alarm_rate": 0.0,
+      "fired_share": {
+        "unknown_rate": 0.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.0,
+        "mmd": 0.18299101380740895,
+        "score_ks": 0.5553317214378688
+      }
+    },
+    {
+      "operator": "order",
+      "rate": 0.2,
+      "windows": 17,
+      "alarm_rate": 0.0,
+      "fired_share": {
+        "unknown_rate": 0.0,
+        "mmd": 0.0,
+        "score_ks": 0.0
+      },
+      "mean_signals": {
+        "unknown_rate": 0.0,
+        "mmd": 0.18272864117341883,
+        "score_ks": 0.5553262848068411
+      }
+    }
+  ],
+  "real_test_period": {
+    "windows": 115,
+    "alarm_rate": 0.017391304347826087,
+    "fired_share": {
+      "unknown_rate": 0.0,
+      "mmd": 0.0,
+      "score_ks": 0.017391304347826087
+    },
+    "mean_signals": {
+      "unknown_rate": 0.0,
+      "mmd": 0.18221549158510955,
+      "score_ks": 0.4371953919054036
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# P6.3: drift monitor, checked by injecting DriftBench drift into validation windows.
+model_config: configs/e1_driftsense_full.yaml
+checkpoint: models/driftsense_seed0.pt
+templates: data/interim/hdfs_templates.json
+embedding_cache: data/cache/minilm_cache.npz
+window: 1000                 # sessions per monitoring window
+reference_share: 0.4         # first 40% of validation = reference traffic
+tuning_share: 0.3            # next 30% = clean windows to set alarm thresholds
+rates: [0.05, 0.1, 0.2]      # DriftBench rates injected into the last 30%
+seed: 0
+output: results/P6_monitor
