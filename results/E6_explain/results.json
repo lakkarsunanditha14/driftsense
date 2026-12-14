@@ -1,0 +1,145 @@
+{
+  "n_sessions": 500,
+  "threshold": 5.977574348449707,
+  "seconds": {
+    "attention": 0.09577710001030937,
+    "occlusion": 1.1480843999888748
+  },
+  "by_k": [
+    {
+      "k": 1,
+      "attention": {
+        "mean_score_drop": 10.658756256103516,
+        "alert_switched_off": 0.486,
+        "gap_vs_random": 5.46069860458374
+      },
+      "occlusion": {
+        "mean_score_drop": 11.962779998779297,
+        "alert_switched_off": 0.54,
+        "gap_vs_random": 6.7647223472595215
+      },
+      "random": {
+        "mean_score_drop": 5.198057651519775,
+        "alert_switched_off": 0.2408
+      }
+    },
+    {
+      "k": 2,
+      "attention": {
+        "mean_score_drop": 10.784722328186035,
+        "alert_switched_off": 0.558,
+        "gap_vs_random": 6.399923324584961
+      },
+      "occlusion": {
+        "mean_score_drop": 5.007482051849365,
+        "alert_switched_off": 0.348,
+        "gap_vs_random": 0.622683048248291
+      },
+      "random": {
+        "mean_score_drop": 4.384799003601074,
+        "alert_switched_off": 0.2408
+      }
+    },
+    {
+      "k": 3,
+      "attention": {
+        "mean_score_drop": 11.779273986816406,
+        "alert_switched_off": 0.658,
+        "gap_vs_random": 4.658843040466309
+      },
+      "occlusion": {
+        "mean_score_drop": 7.5985236167907715,
+        "alert_switched_off": 0.492,
+        "gap_vs_random": 0.47809267044067383
+      },
+      "random": {
+        "mean_score_drop": 7.120430946350098,
+        "alert_switched_off": 0.47400000000000003
+      }
+    }
+  ],
+  "examples": [
+    {
+      "lines": [
+        "Receiving block <BLK> src: /<IP> dest: /<IP>",
+        "Receiving block <BLK> src: /<IP> dest: /<IP>",
+        "Receiving block <BLK> src: /<IP> dest: /<IP>",
+        "BLOCK* NameSystem.allocateBlock: <PATH> <BLK>",
+        "PacketResponder <NUM> for block <BLK> <*>",
+        "Received block <BLK> of size <NUM> from /<IP>",
+        "PacketResponder <NUM> for block <BLK> <*>",
+        "Received block <BLK> of size <NUM> from /<IP>",
+        "PacketResponder <NUM> for block <BLK> <*>",
+        "Received block <BLK> of size <NUM> from /<IP>",
+        "BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>",
+        "BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>",
+        "BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>",
+        "BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>",
+        "BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>",
+        "BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>",
+        "Deleting block <BLK> file <PATH><BLK>",
+        "Deleting block <BLK> file <PATH><BLK>",
+        "Deleting block <BLK> file <PATH><BLK>",
+        "Unexpected error trying to delete block <BLK>. BlockInfo not found in volumeMap."
+      ],
+      "top_lines": [
+        {
+          "position": 19,
+          "template": "Unexpected error trying to delete block <BLK>. BlockInfo not found in volumeMap.",
+          "score_drop_if_removed": 25.00769805908203
+        },
+        {
+          "position": 3,
+          "template": "BLOCK* NameSystem.allocateBlock: <PATH> <BLK>",
+          "score_drop_if_removed": 3.9243016242980957
+        },
+        {
+          "position": 4,
+          "template": "PacketResponder <NUM> for block <BLK> <*>",
+          "score_drop_if_removed": 3.9028067588806152
+        }
+      ]
+    },
+    {
+      "lines": [
+        "Receiving block <BLK> src: /<IP> dest: /<IP>",
+        "Receiving block <BLK> src: /<IP> dest: /<IP>",
+        "Receiving block <BLK> src: /<IP> dest: /<IP>",
+        "BLOCK* NameSystem.allocateBlock: <PATH> <BLK>",
+        "PacketResponder <NUM> for block <BLK> <*>",
+        "Received block <BLK> of size <NUM> from /<IP>",
+        "PacketResponder <NUM> for block <BLK> <*>",
+        "Received block <BLK> of size <NUM> from /<IP>",
+        "PacketResponder <NUM> for block <BLK> <*>",
+        "Received block <BLK> of size <NUM> from /<IP>",
+        "BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>",
+        "BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>",
+        "BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>",
+        "BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>",
+        "BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>",
+        "BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>",
+        "Deleting block <BLK> file <PATH><BLK>",
+        "Deleting block <BLK> file <PATH><BLK>",
+        "Deleting block <BLK> file <PATH><BLK>",
+        "Unexpected error trying to delete block <BLK>. BlockInfo not found in volumeMap."
+      ],
+      "top_lines": [
+        {
+          "position": 19,
+          "template": "Unexpected error trying to delete block <BLK>. BlockInfo not found in volumeMap.",
+          "score_drop_if_removed": 24.988065719604492
+        },
+        {
+          "position": 3,
+          "template": "BLOCK* NameSystem.allocateBlock: <PATH> <BLK>",
+          "score_drop_if_removed": 3.9391446113586426
+        },
+        {
+          "position": 4,
+          "template": "PacketResponder <NUM> for block <BLK> <*>",
+          "score_drop_if_removed": 3.9250268936157227
+        }
+      ]
+    }
+  ]
+}

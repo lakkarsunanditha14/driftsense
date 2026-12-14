@@ -1,0 +1,10 @@
+# Experiment E6: are DriftSense's explanations faithful?
+model_config: configs/e1_driftsense_full.yaml
+checkpoint: models/driftsense_seed0.pt
+templates: data/interim/hdfs_templates.json
+n_sessions: 500        # correctly flagged test anomalies to explain
+min_lines: 6           # need enough lines to remove up to 3
+ks: [1, 2, 3]          # remove the top-k lines
+random_repeats: 5      # random-removal baseline, averaged
+seed: 0
+output: results/E6_explain
