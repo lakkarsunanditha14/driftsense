@@ -1,0 +1,16 @@
+# Experiment E4 (adaptation part): recovering from drift with A0-A3.
+model_config: configs/e1_driftsense_full.yaml
+checkpoint: models/driftsense_seed0.pt
+templates: data/interim/hdfs_templates.json
+embedding_cache: data/cache/minilm_cache.npz
+scenarios:                     # drift applied to the whole test period
+  - {operator: unseen, rate: 0.3}
+  - {operator: merge, rate: 0.3}
+  - {operator: none, rate: 0.0}  # real test period only (time shift, no mutation)
+pool_share: 0.2                # first 20% of the test period = recent sessions after drift
+alpha: 0.01                    # target false-alarm rate for A1/A2 recalibration
+label_budgets: [50, 200, 1000] # A2: sessions an operator labels
+a2_seeds: [0, 1, 2]            # which sessions get labelled (averaged)
+run_full_retrain: true         # A3 takes ~10 min per scenario
+seed: 0
+output: results/E4_adaptation
