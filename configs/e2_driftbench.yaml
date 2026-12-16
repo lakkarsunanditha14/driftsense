@@ -1,0 +1,13 @@
+# Experiment E2 (headline): every model under every DriftBench drift.
+baselines_config: configs/e1_baselines.yaml
+baselines: [pca_semi, iforest_unsup, lightgbm]   # best setting of each classic model
+deeplog_config: configs/e1_deeplog.yaml
+driftsense_config: configs/e1_driftsense_full.yaml
+checkpoint_pattern: models/driftsense_seed{seed}.pt   # trained once per seed, then reused
+templates: data/interim/hdfs_templates.json
+embedding_cache: data/cache/minilm_cache.npz
+operators: [insert, delete, synonym, split, merge, unseen, order]
+rates: [0.05, 0.1, 0.2, 0.3]
+mutation_seed: 0              # the same mutations for every model and seed
+seeds: [0, 1, 2, 3, 4]
+output: results/E2_driftbench
