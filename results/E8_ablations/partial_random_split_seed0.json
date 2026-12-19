@@ -1,0 +1,7 @@
+{
+ "variant": "random_split",
+ "seed": 0,
+ "clean_f1": 0.9931704355744423,
+ "clean_pr_auc": 0.9989284929086947,
+ "seconds": 797.2
+}
