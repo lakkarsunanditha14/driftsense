@@ -149,3 +149,14 @@ def test_rejects_empty_session(client):
 def test_docs_page(client):
     assert client.get("/docs").status_code == 200
     assert "/score" in client.get("/openapi.json").json()["paths"]
+
+
+def test_docs_example_request_is_valid(client):
+    schema = client.get("/openapi.json").json()["components"]["schemas"]["ScoreRequest"]
+    example = {
+        name: prop["examples"][0]
+        for name, prop in schema["properties"].items()
+        if "examples" in prop
+    }
+    assert len(example["gaps_s"]) == len(example["lines"])
+    assert client.post("/score", json=example).status_code == 200

@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from pydantic import BaseModel, Field
+
+EXAMPLE = json.loads((Path(__file__).parent / "example_session.json").read_text(encoding="utf-8"))
 
 
 class ScoreRequest(BaseModel):
@@ -12,19 +17,13 @@ class ScoreRequest(BaseModel):
         max_length=5000,
         description="Log lines of ONE session, in time order. Raw HDFS lines "
         "(`081109 203518 143 INFO dfs.DataNode$DataXceiver: ...`) or message text only.",
-        examples=[
-            [
-                "081109 203615 148 INFO dfs.DataNode$PacketResponder: PacketResponder 1 for "
-                "block blk_38865049064139660 terminating",
-                "081109 203807 222 INFO dfs.DataNode$PacketResponder: Received block "
-                "blk_-6952295868487656571 of size 67108864 from /10.251.39.64",
-            ]
-        ],
+        examples=[EXAMPLE["lines"]],  # a real normal HDFS session: alert = false
     )
     gaps_s: list[float] | None = Field(
         None,
         description="Seconds since the previous line, one per line (first = 0). If omitted, "
         "taken from the HDFS timestamps, or 0 when lines have none.",
+        examples=[EXAMPLE["gaps_s"]],  # from the example's timestamps, one per line
     )
     top_k: int = Field(3, ge=1, le=20, description="How many lines to return as the explanation.")
 
