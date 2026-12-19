@@ -1,0 +1,154 @@
+# DriftSense: experiment results and error analysis (HDFS)
+
+All numbers below were measured. They come from the result files linked in each section, which
+were produced by the scripts in `src/driftsense/evaluate/`.
+
+**Protocol.**
+- **Split:** chronological, 60% train, 10% validation, 10% calibration, 20% test (575,061 sessions).
+- **Parsing:** the parser is fitted on training lines only.
+- **Thresholds:** chosen on validation, never on test.
+- **Seeds and intervals:** 5 seeds unless stated, with 95% intervals (bootstrap or across seeds).
+
+## E1: clean, in-distribution benchmark
+Files: [results/E1_baselines](../results/E1_baselines/results.md), [E1_deeplog](../results/E1_deeplog/results.md), [E1_full](../results/E1_full/results.md)
+
+| Model | Test PR-AUC | Test F1 |
+|---|---|---|
+| LightGBM (supervised, counts) | 0.9997 | 0.991 |
+| **DriftSense Transformer (ours, 77k params)** | **0.996** | **0.973** |
+| PCA (semi-supervised) | 0.931 | 0.873 |
+| Isolation Forest (unsupervised) | 0.737 | 0.568 |
+| DeepLog LSTM | 0.607 | 0.718 |
+
+On clean HDFS the count-based LightGBM is the best model. DriftSense is second, and well ahead
+of DeepLog.
+
+## E2: robustness under DriftBench drift (headline, C1)
+Files: [results/E2_driftbench](../results/E2_driftbench/results.md), with the figure `fig_degradation.png`
+
+F1 at r = 20% of log lines changed (5 seeds):
+
+| Model | Clean | Reworded (insert, delete, synonym, split) | merge | unseen | order |
+|---|---|---|---|---|---|
+| **DriftSense** | 0.973 | **0.972–0.973** | 0.581 | 0.145 | 0.963 |
+| LightGBM | 0.991 | 0.056 | 0.051 | **0.933** | 0.991 |
+| DeepLog | 0.718 | 0.023–0.025 | 0.025 | 0.099 | 0.604 |
+| PCA | 0.873 | 0.030 | 0.033 | 0.126 | 0.873 |
+| Isolation Forest | 0.568 | 0.360–0.369 | 0.304 | 0.553 | 0.568 |
+
+**Success target 1, the rewording drifts: met.** DriftSense's F1 change is about 0.000 with a
+95% CI of about ±0.004. LightGBM changes by −0.93 and DeepLog by −0.69, so the intervals do not
+overlap.
+
+**Merge and unseen: not met.** The error analysis below explains why.
+
+## E3: conformal thresholds (C2)
+File: [results/E3_conformal](../results/E3_conformal/results.md)
+
+**The method is exact on exchangeable data.** When calibrating on one half of the calibration
+normals and testing on the other half, a 5% target gives a 5.02% false-alarm rate.
+
+**On the real, later test period the guarantee breaks:** a 5% target gives 59% false alarms. The
+test-period sessions are shorter (15 vs 19 lines) and faster (990 s vs 4,005 s), so time alone
+causes drift. **Success target 2 is not met on HDFS.**
+
+## C3: drift monitor
+File: [results/P6_monitor](../results/P6_monitor/results.md)
+
+| Situation | Windows with an alarm |
+|---|---|
+| Clean validation windows | 0% |
+| insert, delete, synonym or split at ≥5% | 100% |
+| unseen at 10% | 76% |
+| unseen at 20% | 100% |
+| merge and order | 0% (blind spot: no new text appears) |
+| Real test-period timing shift | 2% (blind spot) |
+
+## E4: adaptation after drift (C3)
+File: [results/E4_adaptation](../results/E4_adaptation/results.md)
+
+| Drift | A0: nothing | A1: recalibrate, 0 labels, about 1 s | A2: head fine-tune, 50 labels | A3: full retrain, 23k labels, 8–15 min |
+|---|---|---|---|---|
+| unseen @0.3 | 0.089 | **0.764** (recovers 75% of the loss) | 0.757 | 0.995 |
+| merge @0.3 | 0.300 | **0.815** (recovers 75%) | 0.811 | 0.983 |
+
+**Success target 3 (recover ≥50% of the loss): met by A1, with no labels.**
+
+**Head fine-tuning (A2) never beats A1.** With only a few labelled anomalies it over-fits.
+
+**Recalibrating without drift costs F1** (0.99 → 0.82). So recalibration must only run after the
+monitor raises an alarm.
+
+## E6: explanation faithfulness (C4)
+File: [results/E6_explain](../results/E6_explain/results.md)
+
+Test: remove the top-k lines that a method blames, and measure how far the score drops compared
+with removing k random lines (500 correctly flagged anomalies).
+
+| k | Occlusion | Attention | Random |
+|---|---|---|---|
+| 1 | **+6.8** | +5.5 | 0 |
+| 2 | +0.6 | **+6.4** | 0 |
+
+**Both methods are faithful.**
+- **Occlusion** is best at finding the single most important line.
+- **Attention** is better for groups of lines: when the same error repeats, removing one copy
+  barely changes the score.
+
+## E8: ablations (3 seeds)
+File: [results/E8_ablations](../results/E8_ablations/results.md)
+
+| Variant | Clean F1 | synonym @0.2 | merge @0.2 |
+|---|---|---|---|
+| Full DriftSense | 0.959 | **0.960** | 0.331 |
+| Template IDs instead of MiniLM vectors | 0.984 | **0.387 ± 0.34** | 0.167 |
+| No time-gap encoding | 0.969 | 0.968 | 0.363 |
+| Mean pooling instead of attention | 0.948 | 0.947 | **0.745** |
+| Focal loss | 0.947 | 0.948 | 0.404 |
+| Random split (leakage check) | **0.994** | – | – |
+
+**The semantic embeddings cause the rewording robustness.** Without them, F1 under rewording falls
+from 0.96 to 0.39, even though clean F1 is higher.
+
+**Time gaps do not help on HDFS.**
+
+**Attention pooling trades merge robustness for explainability.**
+
+**A random split inflates clean F1 by about 3.5 points.**
+
+## P7.3: error analysis
+File: [results/P7_error_analysis](../results/P7_error_analysis/results.md)
+
+1. **DriftSense on clean data barely errs.** It misses 18 of 1,680 anomalies and raises 72 false
+   alarms among 113,338 normal sessions. Most false alarms are long (about 21-line) normal write
+   flows. Several misses contain repeated "Receiving empty packet" lines, which also appear in
+   normal traffic.
+2. **Why `unseen` breaks DriftSense: structure, not meaning.**
+   - Inserting one **known, normal** line ("Verification succeeded") into normal sessions raises
+     false alarms from 0.29% to 83%. An unknown line raises them to 84%, almost the same.
+   - Even a new message that is semantically close to a normal one ("Checksum verified", cosine
+     0.79 to "Verification succeeded") gets an 84% false-alarm rate.
+   - So the model has learned HDFS's rigid session structure, and any extra line looks
+     anomalous.
+   - Rewording keeps the structure, which is why DriftSense survives it.
+   - **Fix options:** recalibrate after the monitor alarms (A1, already shown to recover 75%), or,
+     as future work, train with random benign line insertions (augmentation).
+3. **Why `merge` hurts.**
+   - The worst replacements swap structurally different steps, for example
+     `NameSystem.delete` ↔ `NameSystem.addStoredBlock`, which breaks the expected flow.
+   - Some merges map a normal message onto an *error* message (`PacketResponder … for block` →
+     `PacketResponder … Exception`). Those are not truly benign, so part of the merge "damage" is a
+     limitation of DriftBench's word-overlap rule.
+   - Mean pooling (E8) handles merge much better than attention.
+4. **Why LightGBM survives `unseen` but collapses under rewording.**
+   - Its `tmpl_unknown` feature has **0 gain**: training data had no unknown lines, so the trees
+     never use that feature. An extra unknown line is therefore invisible to it.
+   - A reworded line, however, also *removes* a known template count that the trees depend on.
+5. **Why DeepLog misses truncated sessions.** Recall is 0% on the 463 anomalies with ≤2 lines and
+   100% on longer ones. Next-event prediction cannot notice that the rest of a session is missing.
+
+## Honest summary
+- **Strength:** DriftSense keeps clean-level accuracy under message rewording, the most common
+  form of log drift, while count- and ID-based models collapse.
+- **Weaknesses:** extra or merged lines, and pure time shifts. These are handled
+  operationally, using the monitor plus label-free recalibration.

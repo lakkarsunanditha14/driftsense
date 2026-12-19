@@ -1,0 +1,101 @@
+{
+  "clean": {
+    "anomalies": 1680,
+    "missed": 18,
+    "false_alarms": 72,
+    "false_alarm_lengths": {
+      "21": 49,
+      "20": 12,
+      "19": 6
+    }
+  },
+  "unseen": [
+    {
+      "message": "Checksum verified for block <BLK>",
+      "false_alarm_rate": 0.8362107127047366,
+      "similarity": 0.7879090309143066
+    },
+    {
+      "message": "Heartbeat sent to namenode <IP>",
+      "false_alarm_rate": 0.8573894282632146,
+      "similarity": 0.3386090397834778
+    },
+    {
+      "message": "Block report processed for <BLK> in <NUM> ms",
+      "false_alarm_rate": 0.8587099605089952,
+      "similarity": 0.7208159565925598
+    },
+    {
+      "message": "Cache refreshed for volume <PATH>",
+      "false_alarm_rate": 0.9352800174329919,
+      "similarity": 0.23807255923748016
+    },
+    {
+      "message": "Scanner started verification of <BLK>",
+      "false_alarm_rate": 0.8405764966740576,
+      "similarity": 0.7636740207672119
+    }
+  ],
+  "insertion": {
+    "none": 0.00295,
+    "known normal: Verification succeeded": 0.8264,
+    "known normal: Served block": 0.77405,
+    "unknown line": 0.84395
+  },
+  "merge": [
+    {
+      "from": "BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>",
+      "to": "BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>",
+      "false_alarms": 3657,
+      "sessions": 22156
+    },
+    {
+      "from": "BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>",
+      "to": "BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>",
+      "false_alarms": 2497,
+      "sessions": 55631
+    },
+    {
+      "from": "PacketResponder <NUM> for block <BLK> <*>",
+      "to": "PacketResponder <BLK> <NUM> Exception <*>",
+      "false_alarms": 2055,
+      "sessions": 55507
+    },
+    {
+      "from": "Receiving block <BLK> src: /<IP> dest: /<IP>",
+      "to": "Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>",
+      "false_alarms": 1957,
+      "sessions": 55840
+    },
+    {
+      "from": "Received block <BLK> of size <NUM> from /<IP>",
+      "to": "Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>",
+      "false_alarms": 1851,
+      "sessions": 55750
+    },
+    {
+      "from": "Deleting block <BLK> file <PATH><BLK>",
+      "to": "BLOCK* NameSystem.allocateBlock: <PATH> <BLK>",
+      "false_alarms": 1840,
+      "sessions": 22144
+    }
+  ],
+  "lightgbm_unknown_column_gain": 0.0,
+  "deeplog_recall_by_length": [
+    {
+      "length": "3-4 lines",
+      "anomalies": 570,
+      "recall": 1.0
+    },
+    {
+      "length": "<= 2 lines",
+      "anomalies": 463,
+      "recall": 0.0
+    },
+    {
+      "length": ">= 5 lines",
+      "anomalies": 647,
+      "recall": 1.0
+    }
+  ]
+}
