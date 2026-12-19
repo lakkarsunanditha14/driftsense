@@ -1,0 +1,7 @@
+# P8.2: build the serving bundle (everything the API needs, in one folder).
+checkpoint: models/driftsense_seed0.pt
+templates: data/interim/hdfs_templates.json
+sessions: data/processed/hdfs_sessions.parquet
+embedding_cache: data/cache/minilm_cache.npz
+bundle_dir: models/serving
+conformal_alpha: 0.01     # shown alongside the alert threshold (E3: holds only without drift)
