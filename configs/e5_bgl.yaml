@@ -1,0 +1,15 @@
+# Experiments E1 (BGL part) and E5: a second system, and transfer HDFS -> BGL.
+sessions: data/processed/bgl_sessions.parquet
+embeddings: data/processed/bgl_embeddings.npz
+baselines_config: configs/e1_baselines.yaml
+baselines: [pca_semi, iforest_unsup, lightgbm]
+deeplog_config: configs/e1_deeplog.yaml
+driftsense_config: configs/e1_driftsense_full.yaml   # same tuned settings as HDFS (no BGL tuning)
+hdfs_checkpoint_pattern: models/driftsense_seed{seed}.pt
+bgl_checkpoint_pattern: models/bgl_driftsense_seed{seed}.pt
+template_id_offset: 10000      # keeps BGL template ids apart from HDFS ids in the transfer model
+label_fractions: [0.01, 0.05]  # few-shot: share of BGL train windows that get labels
+head_epochs: 30                # fixed before seeing any BGL result (not tuned)
+head_lr: 0.001
+seeds: [0, 1, 2]
+output: results/E5_bgl

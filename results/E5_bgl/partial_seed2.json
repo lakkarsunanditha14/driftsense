@@ -1,0 +1,113 @@
+[
+ {
+  "model": "iforest_unsup",
+  "setting": "full",
+  "seed": 2,
+  "labelled_windows": 16602,
+  "pr_auc": 0.33707805105350375,
+  "f1": 0.3628691983122363,
+  "precision": 0.9662921348314607,
+  "recall": 0.22337662337662337
+ },
+ {
+  "model": "lightgbm",
+  "setting": "full",
+  "seed": 2,
+  "labelled_windows": 16602,
+  "pr_auc": 0.4843085109299367,
+  "f1": 0.48,
+  "precision": 0.5886792452830188,
+  "recall": 0.4051948051948052
+ },
+ {
+  "model": "deeplog",
+  "setting": "full",
+  "seed": 2,
+  "labelled_windows": 16602,
+  "pr_auc": 0.19990580482064363,
+  "f1": 0.2929577464788732,
+  "precision": 0.17879656160458451,
+  "recall": 0.8103896103896104
+ },
+ {
+  "model": "driftsense",
+  "setting": "full",
+  "seed": 2,
+  "labelled_windows": 16602,
+  "pr_auc": 0.4841586544030103,
+  "f1": 0.32098765432098764,
+  "precision": 0.19639744334689135,
+  "recall": 0.8779220779220779,
+  "seconds": 125.5
+ },
+ {
+  "model": "transfer_zero_shot",
+  "setting": "0%",
+  "seed": 2,
+  "labelled_windows": 0,
+  "pr_auc": 0.046630772755800534,
+  "f1": 0.13084112149532712,
+  "precision": 0.07,
+  "recall": 1.0
+ },
+ {
+  "model": "transfer_head",
+  "setting": "1%",
+  "seed": 2,
+  "labelled_windows": 166,
+  "pr_auc": 0.09059007406219532,
+  "f1": 0.22364941443143183,
+  "precision": 0.13085764809902742,
+  "recall": 0.7688311688311689
+ },
+ {
+  "model": "scratch_driftsense",
+  "setting": "1%",
+  "seed": 2,
+  "labelled_windows": 166,
+  "pr_auc": 0.1199368969267067,
+  "f1": 0.21753130590339892,
+  "precision": 0.12614107883817427,
+  "recall": 0.7896103896103897
+ },
+ {
+  "model": "scratch_lightgbm",
+  "setting": "1%",
+  "seed": 2,
+  "labelled_windows": 166,
+  "pr_auc": 0.19392850460036698,
+  "f1": 0.3627717391304348,
+  "precision": 0.24563017479300828,
+  "recall": 0.6935064935064935
+ },
+ {
+  "model": "transfer_head",
+  "setting": "5%",
+  "seed": 2,
+  "labelled_windows": 830,
+  "pr_auc": 0.11171817493415481,
+  "f1": 0.22927962819519754,
+  "precision": 0.1347291761492945,
+  "recall": 0.7688311688311689
+ },
+ {
+  "model": "scratch_driftsense",
+  "setting": "5%",
+  "seed": 2,
+  "labelled_windows": 830,
+  "pr_auc": 0.2433719094857571,
+  "f1": 0.29437652811735937,
+  "precision": 0.18132530120481927,
+  "recall": 0.7818181818181819
+ },
+ {
+  "model": "scratch_lightgbm",
+  "setting": "5%",
+  "seed": 2,
+  "labelled_windows": 830,
+  "pr_auc": 0.3412906120200454,
+  "f1": 0.3629976580796253,
+  "precision": 0.3304904051172708,
+  "recall": 0.4025974025974026
+ }
+]

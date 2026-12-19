@@ -43,3 +43,13 @@ def test_deeplog_flags_broken_flow():
     scores = model.score(test)
     assert len(scores) == test.height
     assert evaluate(test["label"].to_numpy(), scores, float(np.median(scores)))["pr_auc"] > 0.9
+
+
+def test_big_vocab_packs_into_several_words():
+    seqs = [list(range(1, 200))]
+    tok = TokenMap(_sessions(seqs, [0]))
+    assert tok.bits == 8
+    w = make_windows(_sessions(seqs, [0]), tok, window=10)
+    assert w.codes.shape[1] == 2  # 10 tokens x 8 bits does not fit one 63-bit word
+    hist = decode(w.codes, 10, tok.bits)
+    assert hist[-1].tolist() == tok.encode(np.arange(189, 199)).tolist()

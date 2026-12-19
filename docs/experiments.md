@@ -79,6 +79,43 @@ File: [results/E4_adaptation](../results/E4_adaptation/results.md)
 **Recalibrating without drift costs F1** (0.99 → 0.82). So recalibration must only run after the
 monitor raises an alarm.
 
+## E1 on BGL and E5: second system, and transfer from HDFS
+File: [results/E5_bgl](../results/E5_bgl/results.md)
+
+**Data.** BGL, the BlueGene/L supercomputer logs:
+- 4,747,963 lines, grouped into 27,670 windows of 60 seconds, with 294 templates.
+- The split is chronological, as for HDFS.
+- 61% of test windows contain message types never seen in training. This is real, natural
+  drift.
+- There are 3 seeds, and the models use the HDFS-tuned settings (no BGL tuning).
+
+| Labels | Model | Test PR-AUC | Test F1 |
+|---|---|---|---|
+| 100% | **DriftSense** | **0.532 ± 0.042** | 0.365 ± 0.083 |
+| 100% | LightGBM | 0.487 ± 0.003 | **0.504 ± 0.022** |
+| 100% | Isolation Forest | 0.327 | 0.362 |
+| 100% | DeepLog | 0.171 | 0.244 |
+| 100% | PCA | 0.075 | 0.192 |
+| 0% | HDFS DriftSense, zero-shot | 0.045 | 0.132 |
+| 1% (166 windows) | HDFS DriftSense + head fine-tune | 0.123 | 0.231 |
+| 1% | DriftSense from scratch | 0.175 | 0.231 |
+| 1% | LightGBM from scratch | **0.212** | **0.282** |
+| 5% (830 windows) | HDFS DriftSense + head fine-tune | 0.122 | 0.252 |
+| 5% | DriftSense from scratch | 0.244 | 0.336 |
+| 5% | LightGBM from scratch | **0.394** | **0.361** |
+
+**Results.**
+- **DriftSense ranks anomalies best on BGL** (highest PR-AUC). However, its F1 is lower and
+  varies between seeds.
+- The validation-chosen threshold transfers poorly. Validation has a 2.3% anomaly rate and test
+  has 7%, the same time-shift problem as in E3.
+- **Every model is far below its HDFS level.** BGL with a chronological split is much harder.
+- **Transfer from HDFS does not help.** With 1% or 5% of labels, the HDFS model with a
+  fine-tuned head is worse than training from scratch, and LightGBM on the same few labels is
+  best.
+- The semantic embeddings give robustness to rewording *within* a system, but what normal
+  behaviour looks like is system-specific. **The E5 transfer goal is not met.**
+
 ## E6: explanation faithfulness (C4)
 File: [results/E6_explain](../results/E6_explain/results.md)
 

@@ -34,6 +34,8 @@ PLACEHOLDERS = {
     "<IP>": " address ",
     "<PATH>": " file path ",
     "<NUM>": " number ",
+    "<HEX>": " hex value ",  # BGL
+    "<NODE>": " node ",  # BGL
     "<*>": " ",
 }
 

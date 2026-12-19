@@ -25,14 +25,14 @@ import torch
 from torch import nn
 
 PAD, UNK = 0, 1
-BITS = 6  # bits per token in the window code; vocab (templates + 2) must be < 64
+BITS = 6  # minimum bits per token in a window code (HDFS: 46 tokens, 10 per int64 word)
 
 
 @dataclass
 class Windows:
     """Every (history window, next template) pair of a set of sessions."""
 
-    codes: np.ndarray  # int64 code of the history window, one per target position
+    codes: np.ndarray  # (positions, words) int64 codes of each history window
     targets: np.ndarray  # int64 index of the actual next template
     session_starts: np.ndarray  # first target position of each session (for reduceat)
 
@@ -44,8 +44,9 @@ class TokenMap:
         known = train.select(pl.col("template_ids").explode().unique()).to_series().drop_nulls()
         known = sorted(int(t) for t in known if t >= 0)
         self.size = len(known) + 2
-        if self.size >= 2**BITS:
-            raise ValueError(f"vocab of {self.size} does not fit in {BITS} bits")
+        # bits per token; a window is packed into as many 63-bit words as it needs
+        # (HDFS: 6 bits, one word; BGL's bigger vocabulary needs two words)
+        self.bits = max(BITS, int(np.ceil(np.log2(self.size))))
         self.lookup = np.full(max(known) + 2, UNK, dtype=np.int64)  # shifted by 1 for -1
         for i, t in enumerate(known):
             self.lookup[t + 1] = i + 2
@@ -72,24 +73,47 @@ def make_windows(sessions: pl.DataFrame, tokens: TokenMap, window: int) -> Windo
     padded[token_pos] = flat
     views = np.lib.stride_tricks.sliding_window_view(padded, window)
     history = views[token_pos - window]  # the `window` tokens before each real token
-    shifts = (np.arange(window, dtype=np.int64) * BITS)[None, :]
-    codes = np.sum(history << shifts, axis=1)
+    codes = pack(history, tokens.bits)
     session_starts = np.concatenate([[0], np.cumsum(lengths)[:-1]])
     return Windows(codes=codes, targets=flat, session_starts=session_starts)
 
 
+def pack(history: np.ndarray, bits: int) -> np.ndarray:
+    """(n, window) tokens -> (n, words) int64 codes, `63 // bits` tokens per word."""
+    per_word = 63 // bits
+    words = []
+    for start in range(0, history.shape[1], per_word):
+        chunk = history[:, start : start + per_word]
+        shifts = (np.arange(chunk.shape[1], dtype=np.int64) * bits)[None, :]
+        words.append(np.sum(chunk << shifts, axis=1))
+    return np.stack(words, axis=1)
+
+
+def decode(codes: np.ndarray, window: int, bits: int = BITS) -> np.ndarray:
+    """Inverse of `pack`."""
+    codes = codes.reshape(len(codes), -1)
+    per_word = 63 // bits
+    columns = []
+    for j in range(window):
+        word, slot = divmod(j, per_word)
+        columns.append((codes[:, word] >> (slot * bits)) & (2**bits - 1))
+    return np.stack(columns, axis=1)
+
+
+def code_frame(w: Windows) -> pl.DataFrame:
+    data = {f"code{i}": w.codes[:, i] for i in range(w.codes.shape[1])}
+    return pl.DataFrame({**data, "target": w.targets})
+
+
+def code_columns(frame: pl.DataFrame) -> list[str]:
+    return [c for c in frame.columns if c.startswith("code")]
+
+
 def unique_pairs(w: Windows) -> pl.DataFrame:
-    return (
-        pl.DataFrame({"code": w.codes, "target": w.targets})
-        .group_by("code", "target")
-        .len()
-        .sort("code", "target")
-    )
-
-
-def decode(codes: np.ndarray, window: int) -> np.ndarray:
-    shifts = (np.arange(window, dtype=np.int64) * BITS)[None, :]
-    return (codes[:, None] >> shifts) & (2**BITS - 1)
+    frame = code_frame(w)
+    codes = code_columns(frame)
+    # sort: last word first, so the order equals sorting by the single HDFS code
+    return frame.group_by(*codes, "target").len().sort(*reversed(codes), "target")
 
 
 class DeepLogNet(nn.Module):
@@ -124,7 +148,8 @@ class DeepLog:
 
     # --- training -------------------------------------------------------------------
     def _tensors(self, pairs: pl.DataFrame):
-        history = torch.from_numpy(decode(pairs["code"].to_numpy(), self.window))
+        codes = pairs.select(code_columns(pairs)).to_numpy()
+        history = torch.from_numpy(decode(codes, self.window, self.tokens_.bits))
         target = torch.from_numpy(pairs["target"].to_numpy().copy())
         weight = torch.from_numpy(pairs["len"].to_numpy().astype(np.float32))
         return history, target, weight
@@ -187,9 +212,11 @@ class DeepLog:
     # --- scoring --------------------------------------------------------------------
     def score(self, sessions: pl.DataFrame) -> np.ndarray:
         w = make_windows(sessions, self.tokens_, self.window)
-        pairs = pl.DataFrame({"code": w.codes, "target": w.targets})
+        pairs = code_frame(w)
+        keys = [*code_columns(pairs), "target"]
         uniq = pairs.unique(maintain_order=False)
-        history = torch.from_numpy(decode(uniq["code"].to_numpy(), self.window))
+        codes = uniq.select(code_columns(uniq)).to_numpy()
+        history = torch.from_numpy(decode(codes, self.window, self.tokens_.bits))
         target = torch.from_numpy(uniq["target"].to_numpy().copy())
         self.net_.eval()
         nll = []
@@ -198,7 +225,7 @@ class DeepLog:
                 logp = torch.log_softmax(self.net_(history[i : i + 8192]), dim=1)
                 nll.append(-logp.gather(1, target[i : i + 8192, None]).squeeze(1))
         uniq = uniq.with_columns(pl.Series("nll", torch.cat(nll).numpy()))
-        per_position = pairs.join(uniq, on=["code", "target"], how="left", maintain_order="left")
+        per_position = pairs.join(uniq, on=keys, how="left", maintain_order="left")
         return np.maximum.reduceat(per_position["nll"].to_numpy(), w.session_starts)
 
     def params(self) -> dict:

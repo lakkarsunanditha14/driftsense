@@ -42,6 +42,12 @@ class SessionSchema(pa.DataFrameModel):
         strict = False  # list columns are checked below in plain Polars
 
 
+class WindowSessionSchema(SessionSchema):
+    """BGL: sessions are fixed time windows, named win_<unix minute>."""
+
+    block_id: str = pa.Field(unique=True, str_matches=r"^win_\d+$")
+
+
 def _consistency_problems(sessions: pl.DataFrame) -> list[str]:
     problems: list[str] = []
 
@@ -74,10 +80,10 @@ def _consistency_problems(sessions: pl.DataFrame) -> list[str]:
     return problems
 
 
-def validate_sessions(sessions: pl.DataFrame) -> pl.DataFrame:
+def validate_sessions(sessions: pl.DataFrame, schema=SessionSchema) -> pl.DataFrame:
     """Return the table unchanged if valid; raise DataValidationError otherwise."""
     try:
-        SessionSchema.validate(sessions, lazy=True)
+        schema.validate(sessions, lazy=True)
     except (pa.errors.SchemaError, pa.errors.SchemaErrors) as error:
         raise DataValidationError(f"schema check failed:\n{error}") from error
 

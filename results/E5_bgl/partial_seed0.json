@@ -1,0 +1,123 @@
+[
+ {
+  "model": "pca_semi",
+  "setting": "full",
+  "seed": 0,
+  "labelled_windows": 16602,
+  "pr_auc": 0.07547589736491667,
+  "f1": 0.19190633749045558,
+  "precision": 0.10637697516930023,
+  "recall": 0.9792207792207792
+ },
+ {
+  "model": "iforest_unsup",
+  "setting": "full",
+  "seed": 0,
+  "labelled_windows": 16602,
+  "pr_auc": 0.3249215947493439,
+  "f1": 0.36363636363636365,
+  "precision": 0.9772727272727273,
+  "recall": 0.22337662337662337
+ },
+ {
+  "model": "lightgbm",
+  "setting": "full",
+  "seed": 0,
+  "labelled_windows": 16602,
+  "pr_auc": 0.4898144043135726,
+  "f1": 0.5082508250825082,
+  "precision": 0.6968325791855203,
+  "recall": 0.4
+ },
+ {
+  "model": "deeplog",
+  "setting": "full",
+  "seed": 0,
+  "labelled_windows": 16602,
+  "pr_auc": 0.1409190770549721,
+  "f1": 0.1780821917808219,
+  "precision": 0.18840579710144928,
+  "recall": 0.16883116883116883
+ },
+ {
+  "model": "driftsense",
+  "setting": "full",
+  "seed": 0,
+  "labelled_windows": 16602,
+  "pr_auc": 0.5525570171056288,
+  "f1": 0.3126415949252379,
+  "precision": 0.1893523600439078,
+  "recall": 0.8961038961038961,
+  "seconds": 0.1
+ },
+ {
+  "model": "transfer_zero_shot",
+  "setting": "0%",
+  "seed": 0,
+  "labelled_windows": 0,
+  "pr_auc": 0.04335702430783217,
+  "f1": 0.13249211356466878,
+  "precision": 0.07103927833114076,
+  "recall": 0.9818181818181818
+ },
+ {
+  "model": "transfer_head",
+  "setting": "1%",
+  "seed": 0,
+  "labelled_windows": 166,
+  "pr_auc": 0.11533844989523626,
+  "f1": 0.14666666666666667,
+  "precision": 0.10797546012269939,
+  "recall": 0.22857142857142856
+ },
+ {
+  "model": "scratch_driftsense",
+  "setting": "1%",
+  "seed": 0,
+  "labelled_windows": 166,
+  "pr_auc": 0.15119790432143737,
+  "f1": 0.28386540120793785,
+  "precision": 0.1702017589239524,
+  "recall": 0.8545454545454545
+ },
+ {
+  "model": "scratch_lightgbm",
+  "setting": "1%",
+  "seed": 0,
+  "labelled_windows": 166,
+  "pr_auc": 0.21469347107057157,
+  "f1": 0.2543940795559667,
+  "precision": 0.15475520540236354,
+  "recall": 0.7142857142857143
+ },
+ {
+  "model": "transfer_head",
+  "setting": "5%",
+  "seed": 0,
+  "labelled_windows": 830,
+  "pr_auc": 0.1317899640582882,
+  "f1": 0.2643965948923385,
+  "precision": 0.16377171215880892,
+  "recall": 0.6857142857142857
+ },
+ {
+  "model": "scratch_driftsense",
+  "setting": "5%",
+  "seed": 0,
+  "labelled_windows": 830,
+  "pr_auc": 0.24325452490379063,
+  "f1": 0.37027546444586806,
+  "precision": 0.2457482993197279,
+  "recall": 0.7506493506493507
+ },
+ {
+  "model": "scratch_lightgbm",
+  "setting": "5%",
+  "seed": 0,
+  "labelled_windows": 830,
+  "pr_auc": 0.40788883542425236,
+  "f1": 0.3268817204301075,
+  "precision": 0.95,
+  "recall": 0.1974025974025974
+ }
+]

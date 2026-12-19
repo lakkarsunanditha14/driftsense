@@ -41,9 +41,9 @@ MASKS: list[tuple[str, str]] = [
 UNKNOWN_ID = -1
 
 
-def mask_expr(column: str = "content") -> pl.Expr:
+def mask_expr(column: str = "content", masks: list[tuple[str, str]] | None = None) -> pl.Expr:
     expr = pl.col(column)
-    for pattern, token in MASKS:
+    for pattern, token in MASKS if masks is None else masks:
         expr = expr.str.replace_all(pattern, token)
     return expr.alias("masked")
 
