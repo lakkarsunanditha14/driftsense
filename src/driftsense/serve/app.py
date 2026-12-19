@@ -7,12 +7,14 @@ then open http://127.0.0.1:8000/docs
 
 from __future__ import annotations
 
+import json
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 
+from driftsense.serve.replay import replay_events
 from driftsense.serve.schemas import (
     HealthResponse,
     ScoreRequest,
@@ -71,6 +73,48 @@ def create_app(bundle_dir: Path | None = None, embedder="default") -> FastAPI:
             TemplateItem(template_id=k, template=v, learned_online=k >= NEW_ID_START)
             for k, v in sorted(app.state.service.templates.items())
         ]
+
+    def replay_files() -> tuple:
+        log, labels = bundle_dir / "replay.log", bundle_dir / "replay_labels.json"
+        if not log.exists() or not labels.exists():
+            return None, None
+        return log, json.loads(labels.read_text(encoding="utf-8"))
+
+    @app.get("/replay")
+    def replay_info() -> dict:
+        """What the live stream will replay (real HDFS test-period logs)."""
+        log, labels = replay_files()
+        if log is None:
+            raise HTTPException(status_code=404, detail="no replay log in the bundle")
+        with log.open(encoding="utf-8") as handle:
+            lines = sum(1 for _ in handle)
+        return {"blocks": len(labels), "anomalies": sum(labels.values()), "lines": lines}
+
+    @app.websocket("/ws/stream")
+    async def stream(
+        websocket: WebSocket,
+        speed: float = Query(60.0, ge=0, le=100_000, description="log seconds per second"),
+        idle_s: float = Query(60.0, gt=0, le=3600, description="quiet time before scoring"),
+    ):
+        """Replay real logs line by line and push live verdicts.
+
+        Messages (JSON): `session` = a verdict for one block (provisional or final),
+        `tick` = progress, `done` = summary against the true labels, `error`.
+        """
+        await websocket.accept()
+        log, labels = replay_files()
+        if log is None:
+            await websocket.send_json({"type": "error", "detail": "no replay log in the bundle"})
+            await websocket.close()
+            return
+        try:
+            async for event in replay_events(
+                app.state.service, log, labels, speed=speed, idle_s=idle_s
+            ):
+                await websocket.send_json(event)
+            await websocket.close()
+        except WebSocketDisconnect:
+            return  # the browser went away: stop replaying
 
     return app
 

@@ -85,6 +85,19 @@ def bundle(tmp_path_factory):
             }
         )
     )
+    # a tiny replay: block 1 is normal, block 2 contains the error line (same flow as the
+    # trained anomaly [1, 4, 2]; replay sorts by time, so the error gets its 2nd timestamp)
+    replay = [
+        line.replace("blk_1", block)
+        for block, session in (
+            ("blk_1", NORMAL),
+            ("blk_2", [NORMAL[0], ERROR.replace("203530", "203518"), NORMAL[1]]),
+        )
+        for line in session
+    ]
+    replay.sort(key=lambda line: line[:13])
+    (out / "replay.log").write_text("\n".join(replay) + "\n")
+    (out / "replay_labels.json").write_text(json.dumps({"blk_1": 0, "blk_2": 1}))
     return out, vectors
 
 
@@ -160,3 +173,37 @@ def test_docs_example_request_is_valid(client):
     }
     assert len(example["gaps_s"]) == len(example["lines"])
     assert client.post("/score", json=example).status_code == 200
+
+
+def test_replay_info(client):
+    assert client.get("/replay").json() == {"blocks": 2, "anomalies": 1, "lines": 6}
+
+
+def test_live_stream_scores_every_block(client):
+    events = []
+    with client.websocket_connect("/ws/stream?speed=0&idle_s=5") as ws:
+        while True:
+            event = ws.receive_json()
+            events.append(event)
+            if event["type"] == "done":
+                break
+    final = {e["block_id"]: e for e in events if e["type"] == "session" and e["final"]}
+    assert final["blk_1"]["alert"] is False and final["blk_2"]["alert"] is True
+    assert final["blk_2"]["label"] == 1 and final["blk_2"]["n_lines"] == 3
+    done = events[-1]
+    assert done["true_alerts"] == 1 and done["false_alerts"] == 0 and done["recall"] == 1.0
+    assert any(e["type"] == "tick" for e in events)
+
+
+def test_session_tracker_groups_lines_by_block(bundle):
+    from driftsense.serve.replay import SessionTracker
+    from driftsense.serve.service import DriftSenseService
+
+    tracker = SessionTracker(DriftSenseService(bundle[0]), {"blk_1": 0}, idle_s=1)
+    for line in NORMAL:
+        tracker.feed(line)
+    assert len(tracker.sessions["blk_1"].lines) == 3
+    tracker.feed(NORMAL[0].replace("203518", "203600").replace("blk_1", "blk_7"))
+    provisional = tracker.due()  # blk_1 has been quiet for 39 s > 1 s
+    assert [e["block_id"] for e in provisional] == ["blk_1"] and not provisional[0]["final"]
+    assert tracker.due() == []  # nothing new to score

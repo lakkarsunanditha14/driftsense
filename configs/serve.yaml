@@ -5,3 +5,6 @@ sessions: data/processed/hdfs_sessions.parquet
 embedding_cache: data/cache/minilm_cache.npz
 bundle_dir: models/serving
 conformal_alpha: 0.01     # shown alongside the alert threshold (E3: holds only without drift)
+# P8.3: live replay of real test logs (built into the bundle folder)
+replay_split: test
+replay_minutes: 5          # blocks whose first line falls in the first N minutes of the split
