@@ -116,10 +116,20 @@ class DriftSenseNet(nn.Module):
         ff: int = 256,
         dropout: float = 0.1,
         max_len: int = 128,
+        semantic: bool = True,
+        use_gaps: bool = True,
+        pool: str = "attention",
     ):
         super().__init__()
+        # Ablation switches (E8): semantic=False replaces MiniLM vectors by a learned vector
+        # per template ID (unseen IDs -> UNK, like DeepLog); use_gaps=False drops the time-gap
+        # encoding; pool="mean" replaces attention pooling by a plain average.
+        self.semantic, self.use_gaps, self.pool_kind = semantic, use_gaps, pool
         self.register_buffer("table", torch.from_numpy(table), persistent=True)
+        self.n_train_rows = table.shape[0]
         self.project = nn.Linear(table.shape[1], d)
+        if not semantic:
+            self.id_embed = nn.Embedding(table.shape[0], d, padding_idx=PAD_ROW)
         self.unk = nn.Parameter(torch.zeros(d))  # learned vector for unparsed lines
         self.gap = nn.Sequential(nn.Linear(1, 32), nn.GELU(), nn.Linear(32, d))
         self.position = nn.Embedding(max_len, d)
@@ -136,12 +146,21 @@ class DriftSenseNet(nn.Module):
         self.table = torch.from_numpy(table).to(self.table.device)
 
     def forward(self, rows, gaps, mask, return_attention: bool = False):
-        x = self.project(self.table[rows])
+        if self.semantic:
+            x = self.project(self.table[rows])
+        else:  # IDs never seen in training have no learned vector: treat as UNK
+            rows = torch.where(rows < self.n_train_rows, rows, torch.full_like(rows, UNK_ROW))
+            x = self.id_embed(rows)
         x = x + (rows == UNK_ROW).unsqueeze(-1) * self.unk
-        x = x + self.gap(gaps.unsqueeze(-1))
+        if self.use_gaps:
+            x = x + self.gap(gaps.unsqueeze(-1))
         x = x + self.position(torch.arange(rows.shape[1], device=rows.device))[None]
         h = self.norm(self.encoder(x, src_key_padding_mask=mask))
-        pooled, alpha = self.pool(h, mask)
+        if self.pool_kind == "mean":
+            alpha = (~mask).float() / (~mask).sum(dim=1, keepdim=True)
+            pooled = torch.einsum("bl,bld->bd", alpha, h)
+        else:
+            pooled, alpha = self.pool(h, mask)
         logit = self.head(pooled).squeeze(-1)
         return (logit, alpha) if return_attention else logit
 
@@ -161,6 +180,10 @@ class DriftSense:
         ff: int = 256,
         dropout: float = 0.1,
         max_len: int = 128,
+        semantic: bool = True,
+        use_gaps: bool = True,
+        pool: str = "attention",
+        loss: str = "bce",
         lr: float = 1e-3,
         weight_decay: float = 0.01,
         batch_size: int = 128,
@@ -170,7 +193,18 @@ class DriftSense:
         epoch_callback=None,
     ):
         self.table = TemplateTable(*embeddings)
-        self.arch = dict(d=d, layers=layers, heads=heads, ff=ff, dropout=dropout, max_len=max_len)
+        self.arch = dict(
+            d=d,
+            layers=layers,
+            heads=heads,
+            ff=ff,
+            dropout=dropout,
+            max_len=max_len,
+            semantic=semantic,
+            use_gaps=use_gaps,
+            pool=pool,
+        )
+        self.loss = loss  # "bce" (class-weighted) or "focal" (E8 ablation)
         self.lr, self.weight_decay, self.batch_size = lr, weight_decay, batch_size
         self.epochs, self.patience, self.log = epochs, patience, log
         self.epoch_callback = epoch_callback  # e.g. Optuna pruning: (epoch, val_pr_auc)
@@ -182,6 +216,15 @@ class DriftSense:
             for idx, b in data.batches(1024):
                 out[idx] = self.net_(b["rows"], b["gaps"], b["mask"]).numpy()
         return out
+
+    def _loss(self, logit, labels, pos_weight) -> torch.Tensor:
+        if self.loss == "focal":  # Lin et al. 2017: down-weights easy examples (gamma=2)
+            p = torch.sigmoid(logit)
+            ce = nn.functional.binary_cross_entropy_with_logits(logit, labels, reduction="none")
+            p_true = p * labels + (1 - p) * (1 - labels)
+            alpha = 0.75 * labels + 0.25 * (1 - labels)
+            return (alpha * (1 - p_true) ** 2 * ce).mean()
+        return nn.functional.binary_cross_entropy_with_logits(logit, labels, pos_weight=pos_weight)
 
     def fit(self, train: pl.DataFrame, val: pl.DataFrame, seed: int = 0) -> DriftSense:
         from sklearn.metrics import average_precision_score
@@ -206,9 +249,7 @@ class DriftSense:
             self.net_.train()
             for _, b in train_b.batches(self.batch_size, rng):
                 logit = self.net_(b["rows"], b["gaps"], b["mask"])
-                loss = nn.functional.binary_cross_entropy_with_logits(
-                    logit, b["labels"], pos_weight=pos_weight
-                )
+                loss = self._loss(logit, b["labels"], pos_weight)
                 optim.zero_grad()
                 loss.backward()
                 nn.utils.clip_grad_norm_(self.net_.parameters(), 1.0)
@@ -272,7 +313,7 @@ class DriftSense:
                 "template_ids": torch.from_numpy(self.table.ids),
                 "template_vectors": torch.from_numpy(self.table.vectors[2:]),
                 "history": self.history_,
-                "train_settings": {"lr": self.lr, "batch_size": self.batch_size},
+                "train_settings": {"lr": self.lr, "batch_size": self.batch_size, "loss": self.loss},
             },
             path,
         )

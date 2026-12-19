@@ -84,3 +84,47 @@ def test_save_load_and_extend_templates(tmp_path):
     loaded.extend_templates(np.array([1003]), _embeddings()[1][2:3])
     reworded = _sessions([[1, 2, 1003, 4]], [0])
     assert np.allclose(loaded.score(reworded), loaded.score(train.head(1)), atol=1e-5)
+
+
+def test_ablation_variants_train_and_reload(tmp_path):
+    train = _sessions([[1, 2, 3, 4]] * 40 + [[1, 2]] * 10, [0] * 40 + [1] * 10)
+    for overrides in (
+        {"semantic": False},
+        {"use_gaps": False},
+        {"pool": "mean"},
+        {"loss": "focal"},
+    ):
+        model = DriftSense(
+            _embeddings(),
+            d=16,
+            layers=1,
+            heads=2,
+            ff=32,
+            epochs=2,
+            batch_size=16,
+            log=None,
+            **overrides,
+        ).fit(train, train, seed=0)
+        model.save(tmp_path / "m.pt")
+        loaded = DriftSense.load(tmp_path / "m.pt")
+        assert np.allclose(model.score(train), loaded.score(train), atol=1e-5)
+
+
+def test_id_variant_treats_new_templates_as_unknown():
+    train = _sessions([[1, 2, 3, 4]] * 40 + [[1, 2]] * 10, [0] * 40 + [1] * 10)
+    model = DriftSense(
+        _embeddings(),
+        d=16,
+        layers=1,
+        heads=2,
+        ff=32,
+        epochs=2,
+        batch_size=16,
+        log=None,
+        semantic=False,
+    ).fit(train, train, seed=0)
+    # a reworded template with the SAME meaning vector as template 3 does not help the ID model
+    model.extend_templates(np.array([1003]), _embeddings()[1][2:3])
+    reworded = model.score(_sessions([[1, 2, 1003, 4]], [0]))
+    unknown = model.score(_sessions([[1, 2, -1, 4]], [0]))
+    assert np.allclose(reworded, unknown, atol=1e-5)
