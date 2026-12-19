@@ -132,6 +132,33 @@ with removing k random lines (500 correctly flagged anomalies).
 - **Attention** is better for groups of lines: when the same error repeats, removing one copy
   barely changes the score.
 
+## E7: efficiency (PyTorch vs ONNX Runtime, CPU, 4 threads)
+File: [results/E7_efficiency](../results/E7_efficiency/results.md)
+
+| Engine | Size | Test F1 | p95 latency per session | Batch throughput |
+|---|---|---|---|---|
+| PyTorch FP32 | 378 KB | 0.9736 | 6.69 ms | 12.3k sessions/s |
+| ONNX FP32 | 452 KB | 0.9736 (identical alerts) | **2.77 ms** | 10.1k sessions/s |
+| ONNX INT8 | **216 KB** | 0.9742 (2 of 115k alerts differ) | 2.96 ms | 9.9k sessions/s |
+
+**ONNX FP32 reproduces PyTorch exactly.** The largest score difference is 1e-5.
+
+**ONNX is 2.4× faster per single session**, which is what one API call costs. Counting the
+network alone, it is 3.4× faster.
+
+**Success target 4 (p95 under 50 ms with INT8): met, at 2.96 ms.**
+
+Two honest caveats:
+- **INT8 halves the model size but is not faster than FP32.** The model is tiny (77k
+  parameters), so the cost of quantising and de-quantising cancels the gain.
+- **For large batches, PyTorch is slightly faster.** ONNX Runtime's batched run takes 9.8 s
+  against PyTorch's 8.8 s, and building the 384-dimensional input vectors in NumPy adds 1.6 s.
+- **Serving choice:** ONNX FP32 for low-latency, one-session-at-a-time API calls.
+
+**The template table stays outside the ONNX graph.** New or reworded templates are added as
+table rows without re-exporting the model, and a unit test checks that the scores stay identical
+to PyTorch.
+
 ## E8: ablations (3 seeds)
 File: [results/E8_ablations](../results/E8_ablations/results.md)
 

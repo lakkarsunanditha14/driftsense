@@ -1,0 +1,9 @@
+# Experiment E7: efficiency of PyTorch FP32 vs ONNX FP32 vs ONNX INT8 (CPU).
+sessions: data/processed/hdfs_sessions.parquet
+checkpoint: models/driftsense_seed0.pt
+onnx_dir: models/onnx              # exported models (served by the backend in P8.2)
+threads: 4
+latency_sessions: 1000             # random test sessions, scored one at a time
+warmup: 50
+seed: 0
+output: results/E7_efficiency

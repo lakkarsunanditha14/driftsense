@@ -1,0 +1,60 @@
+{
+  "engines": [
+    {
+      "engine": "pytorch_fp32",
+      "pr_auc": 0.9976203337365882,
+      "f1": 0.9736379613356766,
+      "threshold": 5.977574348449707,
+      "alerts": 1734,
+      "latency_ms_p50": 6.461299999500625,
+      "latency_ms_p95": 8.524295000461278,
+      "latency_ms_mean": 6.733513999955903,
+      "model_only_ms_p50": 3.871300001264899,
+      "model_only_ms_p95": 5.229115000656748,
+      "sessions_per_s": 11271.02530601805,
+      "lines_per_s": 173110.6524663226,
+      "peak_extra_ram_mb": 179.09375,
+      "alert_diff": 0,
+      "max_abs_diff": 0.0
+    },
+    {
+      "engine": "onnx_fp32",
+      "pr_auc": 0.9976203337365883,
+      "f1": 0.9736379613356766,
+      "threshold": 5.977573394775391,
+      "alerts": 1734,
+      "latency_ms_p50": 2.6621999986673472,
+      "latency_ms_p95": 4.346404997886565,
+      "latency_ms_mean": 2.7987651000075857,
+      "model_only_ms_p50": 1.0576999993645586,
+      "model_only_ms_p95": 1.8588000009913226,
+      "sessions_per_s": 9038.819773345203,
+      "lines_per_s": 138826.4107306921,
+      "peak_extra_ram_mb": 256.7890625,
+      "alert_diff": 0,
+      "max_abs_diff": 1.3828277587890625e-05
+    },
+    {
+      "engine": "onnx_int8",
+      "pr_auc": 0.9976296910912896,
+      "f1": 0.974208675263775,
+      "threshold": 5.963311195373535,
+      "alerts": 1732,
+      "latency_ms_p50": 2.5019499989866745,
+      "latency_ms_p95": 3.98351999974693,
+      "latency_ms_mean": 2.638237599901913,
+      "model_only_ms_p50": 0.9900499990180833,
+      "model_only_ms_p95": 2.3161349989095448,
+      "sessions_per_s": 9447.856266151284,
+      "lines_per_s": 145108.76501787387,
+      "peak_extra_ram_mb": 173.2734375,
+      "alert_diff": 2,
+      "max_abs_diff": 1.6692686080932617
+    }
+  ],
+  "size_bytes": {
+    "pytorch_fp32": 386969,
+    "onnx_fp32": 462863,
+    "onnx_int8": 221353
+  }
+}
