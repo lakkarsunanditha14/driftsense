@@ -13,6 +13,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi.staticfiles import StaticFiles
 
 from driftsense.serve.replay import replay_events
 from driftsense.serve.schemas import (
@@ -37,8 +38,11 @@ def default_embedder(bundle_dir: Path):
         return None
 
 
-def create_app(bundle_dir: Path | None = None, embedder="default") -> FastAPI:
+def create_app(
+    bundle_dir: Path | None = None, embedder="default", static_dir: Path | None = None
+) -> FastAPI:
     bundle_dir = Path(bundle_dir or os.environ.get("DRIFTSENSE_BUNDLE", "models/serving"))
+    static_dir = Path(static_dir or os.environ.get("DRIFTSENSE_STATIC", "frontend/dist"))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -115,6 +119,11 @@ def create_app(bundle_dir: Path | None = None, embedder="default") -> FastAPI:
             await websocket.close()
         except WebSocketDisconnect:
             return  # the browser went away: stop replaying
+
+    # The built dashboard (npm run build), served at / so the API and the dashboard share
+    # one address. Mounted last: every API route above wins over a file of the same name.
+    if (static_dir / "index.html").exists():
+        app.mount("/", StaticFiles(directory=static_dir, html=True), name="dashboard")
 
     return app
 

@@ -208,3 +208,25 @@ def test_session_tracker_groups_lines_by_block(bundle):
     provisional = tracker.due()  # blk_1 has been quiet for 39 s > 1 s
     assert [e["block_id"] for e in provisional] == ["blk_1"] and not provisional[0]["final"]
     assert tracker.due() == []  # nothing new to score
+
+
+def test_dashboard_is_served_next_to_the_api(bundle, tmp_path):
+    from fastapi.testclient import TestClient
+
+    from driftsense.serve.app import create_app
+
+    (tmp_path / "index.html").write_text("<!doctype html><title>DriftSense</title>")
+    app = create_app(bundle[0], embedder=None, static_dir=tmp_path)
+    with TestClient(app) as c:
+        assert "DriftSense" in c.get("/").text
+        assert c.get("/health").json()["status"] == "ok"  # API routes still win
+
+
+def test_no_dashboard_without_a_build(bundle, tmp_path):
+    from fastapi.testclient import TestClient
+
+    from driftsense.serve.app import create_app
+
+    with TestClient(create_app(bundle[0], embedder=None, static_dir=tmp_path)) as c:
+        assert c.get("/").status_code == 404
+        assert c.get("/health").status_code == 200

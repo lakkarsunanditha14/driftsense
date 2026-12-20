@@ -1,0 +1,11 @@
+# Send only what the image needs to the Docker build.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+!frontend/
+!models/serving/
+**/__pycache__
+frontend/node_modules
+frontend/dist
