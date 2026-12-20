@@ -69,6 +69,7 @@ def main() -> None:
         repo_id=SPACE_ID,
         repo_type="space",
         folder_path=SITE,
+        delete_patterns=["assets/*"],  # drop old hashed bundles from earlier uploads
         commit_message="Deploy the DriftSense static demo",
     )
     api.upload_file(

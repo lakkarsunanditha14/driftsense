@@ -1,0 +1,145 @@
+# DriftSense
+
+**Drift-robust, calibrated log anomaly detection.** DriftSense reads each log message by its
+*meaning* rather than its exact wording. So when a software update rewords its log messages,
+the detector keeps working, where count- and ID-based detectors collapse.
+
+**Live demo:** https://huggingface.co/spaces/nanditha-lakkarsu/driftsense
+(a static demo that plays back a recording of the real model; see [Run it](#run-it) for the
+live service)
+
+CPU-only, built on a ₹0 budget. Every number below is measured and comes from the files in
+[`results/`](results/); the full write-up is [`docs/experiments.md`](docs/experiments.md).
+
+## The problem
+
+Log anomaly detectors learn from message *templates* such as `Receiving block <*> src: <*>`.
+Real systems change those messages over time: a developer rewords one, adds a word, or adds a
+new message. A detector that treats each template as an ID sees an unknown ID, and its accuracy
+falls apart, even though nothing is actually wrong.
+
+## What DriftSense does
+
+| Part | What it is |
+|---|---|
+| **Semantic sessions** | Each log line becomes a MiniLM sentence embedding of its template, plus the time gap to the previous line. A small Transformer (1 layer, 64-d, 77k parameters) with attention pooling scores the whole session. |
+| **C1: DriftBench** | A seeded benchmark of "software update" changes applied to the test logs: reworded, word added, word removed, split, merged, new message and reordered, at 5–30% of lines. |
+| **C2: Conformal alerts** | A conformal p-value for every session, from 55,468 normal calibration sessions. |
+| **C3: Drift monitor and adaptation** | An MMD test on session embeddings raises a drift alarm. Label-free recalibration (A1) then recovers most of the loss. |
+| **C4: Explanations** | Attention weights and line occlusion point to the lines behind an alert, and both are tested for faithfulness. |
+| **Serving** | ONNX Runtime (about 3 ms per session), a FastAPI service with a WebSocket live stream, and a React dashboard. |
+
+```mermaid
+flowchart LR
+    A[Raw log lines] --> B[Drain parser<br/>fit on train only]
+    B --> C[MiniLM template<br/>embeddings + time gaps]
+    C --> D[Transformer<br/>+ attention pooling]
+    D --> E[Score, alert,<br/>conformal p-value]
+    D --> F[Explanations:<br/>attention, occlusion]
+    C --> G[Drift monitor<br/>MMD] --> H[Recalibrate<br/>no labels]
+    E --> I[ONNX + FastAPI<br/>REST + WebSocket] --> J[React dashboard]
+```
+
+## Results (HDFS, 575,061 sessions, chronological split)
+
+Protocol: 60/10/10/20 chronological split, the parser is fitted on training lines only,
+thresholds are chosen on validation, and results are the mean over 5 seeds unless stated.
+
+**Robustness to log changes (E2, F1 with 20% of lines changed):**
+
+| Change | DriftSense | LightGBM | DeepLog | Isolation Forest | PCA |
+|---|---|---|---|---|---|
+| None (clean) | 0.973 | **0.991** | 0.718 | 0.568 | 0.873 |
+| Reworded (synonym) | **0.973** | 0.056 | 0.023 | 0.369 | 0.030 |
+| Word added | **0.972** | 0.056 | 0.025 | 0.361 | 0.030 |
+| Word removed | **0.973** | 0.056 | 0.024 | 0.365 | 0.030 |
+| Split into two wordings | **0.973** | 0.056 | 0.024 | 0.360 | 0.030 |
+| Merged messages | **0.581** | 0.051 | 0.025 | 0.304 | 0.033 |
+| New message | 0.145 | **0.933** | 0.099 | 0.553 | 0.126 |
+| Reordered lines | 0.963 | **0.991** | 0.604 | 0.568 | 0.873 |
+
+**What this shows, honestly:**
+- On unchanged logs **LightGBM is best** (F1 0.991 vs 0.973). DriftSense's advantage is
+  robustness, not clean accuracy.
+- Under rewording, which is the most common kind of log change, DriftSense keeps its clean F1
+  while every ID-based model drops below 0.06.
+- **A brand-new message is DriftSense's weak spot** (0.145): an extra line it has never seen
+  looks anomalous. The drift monitor catches this change (100% of windows at 20%), and
+  label-free recalibration recovers 75% of the loss (E4).
+- **Conformal guarantee:** exact on exchangeable data (a 5% target gives 5.02%), but it breaks on
+  the later test period (59%), because session timing itself drifts (E3).
+- **Second system (BGL):** DriftSense has the best PR-AUC (0.532 vs LightGBM 0.487), but
+  reusing the HDFS model with few BGL labels does not beat training from scratch (E5).
+- **Ablation (E8):** with template IDs instead of meanings, F1 under rewording falls from 0.960
+  to 0.387.
+- **Speed (E7):** ONNX Runtime scores one session in about 2.7 ms (median) with the same alerts
+  as PyTorch. The 8-bit model is 216 KB with 2 alerts out of 115k changed.
+
+## Run it
+
+Needs Python 3.11 with [uv](https://docs.astral.sh/uv/), and Node.js 22 or newer for the dashboard.
+
+```powershell
+uv sync                                                # install
+uv run pytest                                          # 98 tests
+uv run uvicorn driftsense.serve.app:app --port 8000    # API: http://localhost:8000/docs
+```
+
+```powershell
+cd frontend
+npm install
+npm run dev                                            # dashboard: http://localhost:5173
+```
+
+The API needs the model bundle in `models/serving/`, which you build from the data (see below).
+`npm run build` makes the API serve the dashboard itself at `/`. The `Dockerfile` packages both
+(port 7860), and the CI workflow builds it on every push.
+
+## Reproduce
+
+1. Get **HDFS_v1** (and **BGL** for E5) from [Loghub](https://github.com/logpai/loghub)
+   (Zenodo) into `data/raw/`. DVC pointer files record the exact archives.
+2. Build the data, train, evaluate:
+
+```powershell
+uv run python -m driftsense.data.ingest --input data/raw/HDFS_v1/HDFS.log --output data/interim/hdfs_lines
+uv run python -m driftsense.data.split --lines data/interim/hdfs_lines --out data/interim
+uv run python -m driftsense.data.parse --lines data/interim/hdfs_lines --split data/interim/hdfs_split.json --out data/interim
+uv run python -m driftsense.data.sessions --interim data/interim --labels data/raw/HDFS_v1/preprocessed/anomaly_label.csv --out data/processed
+uv run python -m driftsense.data.validate data/processed/hdfs_sessions.parquet
+uv run python -m driftsense.features.embeddings
+uv run python -m driftsense.evaluate.run_driftsense --config configs/e1_driftsense_full.yaml
+```
+
+Each experiment then has its own config: `run_baselines` (E1), `run_e2` (E2), `run_conformal`
+(E3), `run_adaptation` (E4), `run_e5` (E5), `run_explain` (E6), `run_efficiency` (E7) and
+`run_ablations` (E8), all as `uv run python -m driftsense.evaluate.<name> --config configs/<file>.yaml`.
+Serving: `driftsense.serve.bundle`, then `driftsense.serve.replay`, both with
+`--config configs/serve.yaml`.
+
+## Repository
+
+```
+src/driftsense/   data (ingest, Drain, sessions), features, models, drift, evaluate, explain, export, serve
+configs/          one YAML file per experiment
+results/          saved results of every experiment
+frontend/         React + TypeScript dashboard
+docs/             experiments.md (results), CHANGELOG_SCOPE.md (every change of plan and why)
+deploy/           Hugging Face Space upload
+```
+
+## Licence and data notice
+
+The code in this repository is released under the [MIT licence](LICENSE). The licence covers
+the code only, not the log data described below.
+
+Log data comes from **Loghub** (https://github.com/logpai/loghub): HDFS (Xu et al.,
+"Detecting Large-Scale System Problems by Mining Console Logs", SOSP 2009) and BGL. Loghub's
+datasets are freely available for research or academic work, provided that any use or
+distribution refers to the loghub repository and cites the loghub paper:
+
+> Jieming Zhu, Shilin He, Pinjia He, Jinyang Liu, Michael R. Lyu. "Loghub: A Large Collection
+> of System Log Datasets for AI-driven Log Analytics." IEEE ISSRE, 2023.
+
+The raw logs are not stored in this repository. This is a non-commercial student research
+project.
