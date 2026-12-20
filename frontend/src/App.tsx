@@ -3,6 +3,8 @@ import { api, type Health, type ReplayInfo } from './api'
 import './app.css'
 import { LiveMonitor } from './LiveMonitor'
 import { ScoreLogs } from './ScoreLogs'
+import { DriftLab } from './DriftLab'
+import { Benchmarks } from './Benchmarks'
 
 type Status =
   | { kind: 'checking' }
@@ -11,11 +13,13 @@ type Status =
 
 const number = new Intl.NumberFormat('en')
 
-type View = 'live' | 'score' | 'model'
+type View = 'live' | 'score' | 'drift' | 'bench' | 'model'
 
 const VIEWS: { id: View; name: string }[] = [
   { id: 'live', name: 'Live monitor' },
   { id: 'score', name: 'Score logs' },
+  { id: 'drift', name: 'Drift lab' },
+  { id: 'bench', name: 'Benchmarks' },
   { id: 'model', name: 'Model' },
 ]
 
@@ -40,6 +44,9 @@ function App() {
       cancelled = true
     }
   }, [attempt])
+
+  // Drift lab and Benchmarks show saved results, so they work without the service.
+  const needsService = view !== 'drift' && view !== 'bench'
 
   const checkAgain = () => {
     setStatus({ kind: 'checking' })
@@ -74,10 +81,12 @@ function App() {
           <LiveMonitor threshold={status.health.model.alert_threshold} replay={status.replay} />
         )}
         {status.kind === 'online' && view === 'score' && <ScoreLogs />}
+        {view === 'drift' && <DriftLab />}
+        {view === 'bench' && <Benchmarks />}
         {status.kind === 'online' && view === 'model' && (
           <Ready health={status.health} replay={status.replay} />
         )}
-        {status.kind === 'offline' && (
+        {status.kind === 'offline' && needsService && (
           <section className="lead">
             <h1>The dashboard can’t reach the scoring service.</h1>
             <p>
@@ -90,7 +99,7 @@ function App() {
             </button>
           </section>
         )}
-        {status.kind === 'checking' && <p className="lead">Checking the scoring service…</p>}
+        {status.kind === 'checking' && needsService && <p className="lead">Checking the scoring service…</p>}
       </main>
     </div>
   )

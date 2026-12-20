@@ -55,3 +55,12 @@ body {
     transition: none !important;
   }
 }
+
+/* Model colours for result charts: reference categorical slots 1-5 in fixed order. */
+:root {
+  --m-driftsense: #257de0;
+  --m-lightgbm: #f47230;
+  --m-deeplog: #00b894;
+  --m-iforest_unsup: #f2a600;
+  --m-pca_semi: #ee7fac;
+}
