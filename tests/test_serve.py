@@ -190,6 +190,7 @@ def test_live_stream_scores_every_block(client):
     final = {e["block_id"]: e for e in events if e["type"] == "session" and e["final"]}
     assert final["blk_1"]["alert"] is False and final["blk_2"]["alert"] is True
     assert final["blk_2"]["label"] == 1 and final["blk_2"]["n_lines"] == 3
+    assert len(final["blk_2"]["lines"]) == 3 and final["blk_1"]["lines"] is None
     done = events[-1]
     assert done["true_alerts"] == 1 and done["false_alerts"] == 0 and done["recall"] == 1.0
     assert any(e["type"] == "tick" for e in events)

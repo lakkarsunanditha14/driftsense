@@ -119,6 +119,13 @@ class SessionTracker:
                 {k: line[k] for k in ("position", "text", "attention")}
                 for line in result["top_lines"]
             ],
+            # alerts carry every line so the dashboard can show the whole session
+            "lines": [
+                {k: line[k] for k in ("position", "text", "attention", "is_new_template")}
+                for line in result["lines"]
+            ]
+            if result["alert"]
+            else None,
         }
 
     def due(self) -> list[dict]:

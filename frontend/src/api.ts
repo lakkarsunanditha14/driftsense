@@ -65,3 +65,63 @@ export const api = {
       body: JSON.stringify({ lines, top_k: topK }),
     }),
 }
+
+// ---- live stream (/ws/stream), see src/driftsense/serve/replay.py ----
+
+export interface StreamLine {
+  position: number
+  text: string
+  attention: number
+  is_new_template?: boolean
+}
+
+export interface StreamSession {
+  type: 'session'
+  block_id: string
+  final: boolean
+  n_lines: number
+  score: number
+  alert: boolean
+  p_value: number
+  changed: boolean
+  n_new_templates: number
+  label: 0 | 1 | null
+  first_seen: string
+  log_time: string
+  top_lines: StreamLine[]
+  lines: StreamLine[] | null
+}
+
+export interface StreamTick {
+  type: 'tick'
+  log_time: string | null
+  lines: number
+  blocks: number
+  scored: number
+  alerts: number
+}
+
+export interface StreamDone {
+  type: 'done'
+  blocks: number
+  anomalies: number
+  alerts: number
+  true_alerts: number
+  false_alerts: number
+  missed: number
+  precision: number
+  recall: number
+  provisional_verdicts: number
+  normal_blocks_with_a_provisional_alert: number
+}
+
+export type StreamEvent =
+  | StreamSession
+  | StreamTick
+  | StreamDone
+  | { type: 'error'; detail: string }
+
+export function streamUrl(speed: number): string {
+  const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws'
+  return `${scheme}://${window.location.host}/ws/stream?speed=${speed}&idle_s=60`
+}

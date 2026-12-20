@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api, type Health, type ReplayInfo } from './api'
 import './app.css'
+import { LiveMonitor } from './LiveMonitor'
+import { ScoreLogs } from './ScoreLogs'
 
 type Status =
   | { kind: 'checking' }
@@ -9,10 +11,18 @@ type Status =
 
 const number = new Intl.NumberFormat('en')
 
+type View = 'live' | 'score' | 'model'
+
+const VIEWS: { id: View; name: string }[] = [
+  { id: 'live', name: 'Live monitor' },
+  { id: 'score', name: 'Score logs' },
+  { id: 'model', name: 'Model' },
+]
+
 function App() {
   const [status, setStatus] = useState<Status>({ kind: 'checking' })
-
   const [attempt, setAttempt] = useState(0)
+  const [view, setView] = useState<View>('live')
 
   // Ask the API for its status whenever `attempt` changes (first load, "Check again").
   useEffect(() => {
@@ -40,6 +50,18 @@ function App() {
     <div className="shell">
       <header className="bar">
         <span className="wordmark">DriftSense</span>
+        <nav className="views" aria-label="Views">
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              aria-current={view === v.id ? 'page' : undefined}
+              onClick={() => setView(v.id)}
+            >
+              {v.name}
+            </button>
+          ))}
+        </nav>
         <span className={`link-state link-${status.kind}`} role="status">
           {status.kind === 'online' && 'Scoring service connected'}
           {status.kind === 'offline' && 'Scoring service unreachable'}
@@ -48,7 +70,13 @@ function App() {
       </header>
 
       <main className="page">
-        {status.kind === 'online' && <Ready health={status.health} replay={status.replay} />}
+        {status.kind === 'online' && view === 'live' && (
+          <LiveMonitor threshold={status.health.model.alert_threshold} replay={status.replay} />
+        )}
+        {status.kind === 'online' && view === 'score' && <ScoreLogs />}
+        {status.kind === 'online' && view === 'model' && (
+          <Ready health={status.health} replay={status.replay} />
+        )}
         {status.kind === 'offline' && (
           <section className="lead">
             <h1>The dashboard can’t reach the scoring service.</h1>

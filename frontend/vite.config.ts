@@ -3,7 +3,8 @@ import { defineConfig } from 'vite'
 
 // The API (uvicorn) runs on port 8000. In development the dashboard runs on Vite's port
 // and forwards API calls there, so the browser only ever talks to one address.
-const API = 'http://127.0.0.1:8000'
+// Set DRIFTSENSE_API to point at a service on another address.
+const API = process.env.DRIFTSENSE_API ?? 'http://127.0.0.1:8000'
 
 export default defineConfig({
   plugins: [react()],
