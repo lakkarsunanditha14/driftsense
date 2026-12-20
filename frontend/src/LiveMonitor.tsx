@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ReplayInfo } from './api'
+import { DEMO, type ReplayInfo } from './api'
 import { ScorePlot } from './ScorePlot'
 import { SessionInspector } from './SessionInspector'
 import { useStream, type Flagged } from './useStream'
@@ -47,6 +47,8 @@ export function LiveMonitor({ threshold, replay }: { threshold: number; replay: 
           <p className="sub">
             Replays {number.format(replay.lines)} real HDFS log lines from {number.format(replay.blocks)}{' '}
             storage blocks, scoring each block as its lines arrive.
+            {DEMO &&
+              ' This online demo plays back a recording of the real model doing exactly that on a laptop.'}
           </p>
         </div>
         <div className="controls">

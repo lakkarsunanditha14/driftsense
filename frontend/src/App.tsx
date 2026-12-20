@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, type Health, type ReplayInfo } from './api'
+import { api, DEMO, type Health, type ReplayInfo } from './api'
 import './app.css'
 import { LiveMonitor } from './LiveMonitor'
 import { ScoreLogs } from './ScoreLogs'
@@ -70,7 +70,7 @@ function App() {
           ))}
         </nav>
         <span className={`link-state link-${status.kind}`} role="status">
-          {status.kind === 'online' && 'Scoring service connected'}
+          {status.kind === 'online' && (DEMO ? 'Recorded demo' : 'Scoring service connected')}
           {status.kind === 'offline' && 'Scoring service unreachable'}
           {status.kind === 'checking' && 'Connecting…'}
         </span>
@@ -101,6 +101,15 @@ function App() {
         )}
         {status.kind === 'checking' && needsService && <p className="lead">Checking the scoring service…</p>}
       </main>
+
+      <footer className="credits">
+        <p>
+          Log data: HDFS logs (Xu et al., SOSP 2009) from{' '}
+          <a href="https://github.com/logpai/loghub">Loghub</a>, free for research or academic
+          work. Zhu et al., “Loghub: A Large Collection of System Log Datasets for AI-driven Log
+          Analytics”, ISSRE 2023. A non-commercial student research project.
+        </p>
+      </footer>
     </div>
   )
 }

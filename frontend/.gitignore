@@ -9,6 +9,9 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-demo
+# made by `python -m driftsense.serve.record_demo` (real-model recording, HDFS-derived)
+public/demo/
 dist-ssr
 *.local
 

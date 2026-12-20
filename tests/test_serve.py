@@ -230,3 +230,19 @@ def test_no_dashboard_without_a_build(bundle, tmp_path):
     with TestClient(create_app(bundle[0], embedder=None, static_dir=tmp_path)) as c:
         assert c.get("/").status_code == 404
         assert c.get("/health").status_code == 200
+
+
+def test_demo_recording_drops_line_text_only_for_non_alerts():
+    from driftsense.serve.record_demo import compact
+
+    alert = {"type": "session", "alert": True, "top_lines": [1], "lines": [1, 2]}
+    normal = {"type": "session", "alert": False, "top_lines": [1], "lines": None, "score": -9}
+    assert compact(alert) == alert
+    assert compact(normal) == {
+        "type": "session",
+        "alert": False,
+        "top_lines": [],
+        "lines": None,
+        "score": -9,
+    }
+    assert compact({"type": "tick", "lines": 5}) == {"type": "tick", "lines": 5}

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  api,
+  DEMO,
   streamUrl,
   type StreamDone,
   type StreamEvent,
@@ -41,7 +43,7 @@ export function useStream() {
   const flaggedMap = useRef(new Map<string, Flagged>())
   const latestTick = useRef<StreamTick | null>(null)
   const dirty = useRef(false)
-  const socket = useRef<WebSocket | null>(null)
+  const stopper = useRef<() => void>(() => {})
 
   const flush = useCallback(() => {
     if (!dirty.current) return
@@ -56,11 +58,11 @@ export function useStream() {
     setVersion((v) => v + 1)
   }, [])
 
-  useEffect(() => () => socket.current?.close(), [])
+  useEffect(() => () => stopper.current(), [])
 
   const start = useCallback(
     (speed: number) => {
-      socket.current?.close()
+      stopper.current()
       points.current = []
       flaggedMap.current = new Map()
       latestTick.current = null
@@ -70,14 +72,12 @@ export function useStream() {
       setPhase('running')
       flush()
 
-      const ws = new WebSocket(streamUrl(speed))
-      socket.current = ws
       let seq = 0
       let finished = false
+      let stopped = false
       const timer = window.setInterval(flush, FLUSH_MS)
 
-      ws.onmessage = (message) => {
-        const event = JSON.parse(message.data as string) as StreamEvent
+      const handle = (event: StreamEvent) => {
         dirty.current = true
         if (event.type === 'session') {
           seq += 1
@@ -100,20 +100,78 @@ export function useStream() {
           setError(event.detail)
         }
       }
-      ws.onerror = () => {
-        setError('The live stream could not connect. Check that the scoring service is running.')
-      }
-      ws.onclose = () => {
+      const end = () => {
         window.clearInterval(timer)
-        if (socket.current !== ws) return // a newer replay has started
+        if (stopped) return // a newer replay has started
+        stopped = true
         flush()
         setPhase(finished ? 'done' : 'stopped')
       }
+
+      if (DEMO) {
+        // play the recording against its own log clock, like the server does
+        let cancelled = false
+        stopper.current = () => {
+          cancelled = true
+          end()
+        }
+        void api
+          .replayEvents()
+          .then(async (events) => {
+            const pace = playbackClock(speed)
+            for (const event of events) {
+              if (cancelled) return
+              const wait = pace(event)
+              if (wait > 0) await new Promise((r) => window.setTimeout(r, wait))
+              if (cancelled) return
+              handle(event)
+            }
+            end()
+          })
+          .catch((e: Error) => {
+            setError(e.message)
+            end()
+          })
+        return
+      }
+
+      const ws = new WebSocket(streamUrl(speed))
+      stopper.current = () => ws.close()
+      ws.onmessage = (message) => handle(JSON.parse(message.data as string) as StreamEvent)
+      ws.onerror = () => {
+        setError('The live stream could not connect. Check that the scoring service is running.')
+      }
+      ws.onclose = end
     },
     [flush],
   )
 
-  const stop = useCallback(() => socket.current?.close(), [])
+  const stop = useCallback(() => stopper.current(), [])
 
   return { phase, tick, done, flagged, error, version, points, start, stop }
+}
+
+/** Milliseconds to wait before playing `event`: log time / speed, never more than 2 s
+ * for a quiet stretch of the log (the server's replay does the same). */
+function playbackClock(speed: number) {
+  const MAX_WAIT_MS = 2000
+  let logStart: number | null = null
+  let wallStart = 0
+  let clock = 0
+  return (event: StreamEvent): number => {
+    if (!('log_time' in event) || !event.log_time) return 0
+    clock = Math.max(clock, Date.parse(event.log_time.replace(' ', 'T')))
+    if (logStart === null) {
+      logStart = clock
+      wallStart = performance.now()
+      return 0
+    }
+    const due = wallStart + (clock - logStart) / speed
+    let wait = due - performance.now()
+    if (wait > MAX_WAIT_MS) {
+      wallStart -= wait - MAX_WAIT_MS
+      wait = MAX_WAIT_MS
+    }
+    return wait
+  }
 }

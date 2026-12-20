@@ -6,7 +6,9 @@ import { defineConfig } from 'vite'
 // Set DRIFTSENSE_API to point at a service on another address.
 const API = process.env.DRIFTSENSE_API ?? 'http://127.0.0.1:8000'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // the static demo is served from a sub-path, so it uses relative asset paths
+  base: mode === 'demo' ? './' : '/',
   plugins: [react()],
   server: {
     proxy: {
@@ -17,4 +19,4 @@ export default defineConfig({
       '/ws': { target: API, ws: true },
     },
   },
-})
+}))

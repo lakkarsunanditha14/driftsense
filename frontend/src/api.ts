@@ -55,15 +55,42 @@ async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>
 }
 
+/** The static online demo (`npm run build:demo`) has no Python server: it plays back a
+ * recording of the real model, made by `python -m driftsense.serve.record_demo`. */
+export const DEMO = import.meta.env.VITE_DEMO === '1'
+
+const demoUrl = (file: string) => `${import.meta.env.BASE_URL}demo/${file}`
+
+interface Snapshot {
+  health: Health
+  replay: ReplayInfo
+  scores: Record<string, ScoreResult>
+}
+
+let snapshot: Promise<Snapshot> | null = null
+const loadSnapshot = () => (snapshot ??= getJson<Snapshot>(demoUrl('snapshot.json')))
+
+export const DEMO_NO_SERVER =
+  'Scoring your own log lines needs the DriftSense server, which this free online demo ' +
+  'does not run. Load one of the two example sessions, or run DriftSense on your own ' +
+  'computer (see the README).'
+
 export const api = {
-  health: () => getJson<Health>('/health'),
-  replay: () => getJson<ReplayInfo>('/replay'),
-  score: (lines: string[], topK = 3) =>
-    getJson<ScoreResult>('/score', {
+  health: () => (DEMO ? loadSnapshot().then((s) => s.health) : getJson<Health>('/health')),
+  replay: () => (DEMO ? loadSnapshot().then((s) => s.replay) : getJson<ReplayInfo>('/replay')),
+  score: async (lines: string[], topK = 3, example?: string) => {
+    if (DEMO) {
+      const recorded = example ? (await loadSnapshot()).scores[example] : undefined
+      if (!recorded) throw new Error(DEMO_NO_SERVER)
+      return recorded
+    }
+    return getJson<ScoreResult>('/score', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ lines, top_k: topK }),
-    }),
+    })
+  },
+  replayEvents: () => getJson<StreamEvent[]>(demoUrl('replay_events.json')),
 }
 
 // ---- live stream (/ws/stream), see src/driftsense/serve/replay.py ----

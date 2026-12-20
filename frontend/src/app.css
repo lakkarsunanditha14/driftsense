@@ -890,3 +890,32 @@ tbody th {
     grid-row: 2;
   }
 }
+
+/* ---- data credit (required by the Loghub terms) ---- */
+
+.credits {
+  padding: 1.5rem clamp(1rem, 4vw, 3rem) 2rem;
+  border-top: 1px solid var(--rule);
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.credits p {
+  margin: 0;
+  max-width: 60em;
+}
+
+.credits a {
+  color: var(--ink);
+}
+
+/* ---- recorded demo ---- */
+
+.demo-note {
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.9rem;
+  max-width: 44em;
+  background: var(--panel);
+  border-left: 4px solid var(--provisional);
+  font-size: var(--step--1);
+}

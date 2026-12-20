@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { api, type ScoreResult } from './api'
+import { api, DEMO, type ScoreResult } from './api'
 import { normal, withError } from './examples'
 import { LineList } from './LineList'
 
@@ -8,6 +8,7 @@ export function ScoreLogs() {
   const [result, setResult] = useState<ScoreResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [example, setExample] = useState<string | undefined>(undefined)
 
   const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
 
@@ -15,7 +16,7 @@ export function ScoreLogs() {
     setBusy(true)
     setError(null)
     try {
-      setResult(await api.score(lines))
+      setResult(await api.score(lines, 3, example))
     } catch (e) {
       setResult(null)
       setError((e as Error).message)
@@ -24,9 +25,11 @@ export function ScoreLogs() {
     }
   }
 
-  const load = (example: string[]) => {
-    setText(example.join('\n'))
+  const load = (name: 'normal' | 'withError') => {
+    setText((name === 'normal' ? normal : withError).join('\n'))
+    setExample(name)
     setResult(null)
+    setError(null)
   }
 
   return (
@@ -36,11 +39,17 @@ export function ScoreLogs() {
         Paste the lines of one HDFS block session, oldest first. Timestamps in the lines are
         used for the gaps between them.
       </p>
+      {DEMO && (
+        <p className="demo-note">
+          In this online demo the two examples show the real model’s recorded answers.
+          Scoring other lines needs DriftSense running on your own computer.
+        </p>
+      )}
       <div className="examples">
-        <button type="button" className="secondary" onClick={() => load(normal)}>
+        <button type="button" className="secondary" onClick={() => load('normal')}>
           Load a normal session
         </button>
-        <button type="button" className="secondary" onClick={() => load(withError)}>
+        <button type="button" className="secondary" onClick={() => load('withError')}>
           Load it with a write error added
         </button>
       </div>
@@ -48,7 +57,10 @@ export function ScoreLogs() {
         <span className="visually-hidden">Log lines</span>
         <textarea
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value)
+            setExample(undefined)
+          }}
           rows={10}
           spellCheck={false}
           placeholder="081111 075650 23691 INFO dfs.DataNode$DataXceiver: Receiving block blk_…"
