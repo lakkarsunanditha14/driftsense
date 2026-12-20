@@ -2,7 +2,8 @@
 
     session lines -> templates -> frozen MiniLM vectors e_i (384, cached lookup table)
     x_i = Linear(e_i -> d) + TimeGapEnc(gap_i) + PositionalEnc(i)
-    H   = TransformerEncoder(x)          2 layers, 4 heads, d=128, ff=256, dropout 0.1
+    H   = TransformerEncoder(x)          final (tuned) model: 1 layer, 4 heads, d=64, ff=128,
+                                         dropout 0 (see configs/e1_driftsense_full.yaml)
     s   = AttentionPool(H)               weights alpha_i are kept for explanations (C4)
     p   = sigmoid(MLP(s))                anomaly probability of the whole session
 

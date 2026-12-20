@@ -1,0 +1,149 @@
+# DriftSense architecture
+
+DriftSense has two halves:
+
+- **Offline pipeline:** turns raw logs into sessions, trains the models and runs the
+  experiments (E1 to E8).
+- **Online service:** scores logs as they arrive and shows them in a dashboard.
+
+They share one package, `src/driftsense/`. The service loads a single folder,
+`models/serving/`, that the offline side builds.
+
+```mermaid
+flowchart TB
+    subgraph offline [Offline pipeline]
+        raw[HDFS.log<br/>Loghub] --> ingest[data.ingest<br/>lines to Parquet]
+        ingest --> split[data.split<br/>chronological 60/10/10/20]
+        split --> parse[data.parse<br/>Drain, fit on train only]
+        parse --> sess[data.sessions<br/>group by block, time gaps, labels]
+        parse --> emb[features.embeddings<br/>MiniLM, cached per template]
+        sess --> train[models.driftsense<br/>Transformer training]
+        emb --> train
+        train --> evals[evaluate.run_*<br/>E1 to E8, results/]
+        train --> bundle[serve.bundle<br/>ONNX model, templates, thresholds]
+    end
+    subgraph online [Online service]
+        bundle --> svc[serve.service<br/>parse, embed, score, explain]
+        svc --> api[serve.app<br/>FastAPI: REST and WebSocket]
+        api --> ui[frontend<br/>React dashboard]
+    end
+```
+
+## Offline pipeline
+
+| Step | Module | Input | Output |
+|---|---|---|---|
+| Ingest | `data.ingest` | `data/raw/HDFS_v1/HDFS.log` | one row per line: time, level, component, text, block IDs |
+| Split | `data.split` | lines | chronological split by the time of each block's first line |
+| Parse | `data.drain` + `data.parse` | training lines only | template per line; unseen lines get the "unknown" ID |
+| Sessions | `data.sessions` | parsed lines + labels | 575,061 sessions: template IDs, time gaps, label |
+| Validate | `data.validate` | sessions | schema and leakage checks |
+| Embed | `features.embeddings` | template texts | 384-d MiniLM vectors, cached on disk by text |
+| Train | `models.driftsense` | sessions + vectors | model checkpoint per seed |
+| Baselines | `models.baselines`, `models.deeplog` | counts / ID sequences | LightGBM, Isolation Forest, PCA, DeepLog |
+| Drift | `drift.driftbench`, `drift.monitor`, `drift.adapt` | test sessions | changed logs, drift alarms, recalibration |
+| Explain | `explain.explain` | model + session | attention and occlusion scores per line |
+| Export | `export.onnx_model` | checkpoint | ONNX FP32 and INT8 graphs |
+
+Three rules keep the results honest:
+
+1. **Split by time, not at random.** A random split inflates clean F1 by about 3.5 points (E8).
+2. **Fit the parser on training lines only.** Otherwise the test logs leak into the templates.
+3. **Choose thresholds on validation, never on test.**
+
+Every experiment reads one YAML file in `configs/` and writes `results/<name>/`. Runs are also
+logged to a local MLflow database.
+
+## The model
+
+```
+session lines -> template rows -> frozen MiniLM vectors (384)
+              -> Linear to 64-d + time-gap encoding + position
+              -> 1 Transformer layer (4 heads) -> attention pooling -> MLP -> probability
+```
+
+The template table is a lookup table *outside* the network. Adding a new or reworded message
+only adds a row, so the ONNX graph never needs re-exporting. A unit test checks that ONNX and
+PyTorch give the same scores. See the [model card](model_card.md) for training details.
+
+## Online service
+
+**The bundle** (`models/serving/`, built by `serve.bundle`):
+- `model.onnx`: the ONNX FP32 model;
+- `templates.json`: template texts, which rebuild the Drain parser exactly;
+- `vectors.npz`: the MiniLM vector of every template;
+- `calibration.json`: the alert threshold (best F1 on validation) and the sorted
+  calibration-normal scores for conformal p-values.
+
+**`serve.service`** does the work for each request:
+
+1. Parse each line with the rebuilt Drain parser.
+2. If a message is new, embed its text with MiniLM and add it to the table (this is how the
+   service "learns" a template online).
+3. Score the session with ONNX Runtime, about 3 ms.
+4. Return the score, the alert, the conformal p-value and, for each line, its attention
+   weight and whether its template is new.
+
+**`serve.app`** (FastAPI) exposes it:
+
+| Endpoint | What it does |
+|---|---|
+| `GET /health` | status, version and facts about the loaded model |
+| `POST /score` | score one session sent as raw log lines |
+| `GET /templates` | the known templates, including ones learned while serving |
+| `GET /replay` | facts about the built-in replay log |
+| `WS /ws/stream?speed=&idle_s=` | live stream: replays real test logs at a chosen speed |
+| `/` | the built React dashboard, when `frontend/dist` exists |
+
+### Live stream
+
+`serve.replay` holds the first 5 minutes of the test split: 3,009 blocks, 57,176 lines and
+147 anomalies. It plays them back as if they were arriving now.
+
+1. `SessionTracker` groups lines by block ID.
+2. When a block has been quiet for `idle_s` seconds of log time (default 60), it is scored
+   and gets a **provisional** verdict.
+3. At the end, every block gets its **final** verdict.
+
+Final verdicts equal the offline scores (largest difference 5.5e-5). In the full replay,
+147 of 147 anomalies are caught with 0 final false alarms.
+
+### Dashboard
+
+The dashboard is React 19 + TypeScript, built with Vite. It has five views:
+
+| View | What it shows |
+|---|---|
+| Live monitor | streaming score chart and the flagged-session feed, with the lines behind each alert |
+| Score logs | paste or pick log lines and score them |
+| Drift lab | E2 curves for every model and change type |
+| Benchmarks | E1, E5, E7 and E8 results |
+| Model | how the model works |
+
+The Drift lab and Benchmarks data comes from `results/` through `serve.dashboard_data`.
+
+## Deployment
+
+| Target | How | Why |
+|---|---|---|
+| Local | `uvicorn driftsense.serve.app:app` + `npm run dev` | development |
+| Docker | multi-stage `Dockerfile`: build the dashboard with Node, install the `serve` dependency group with uv (CPU-only torch), then copy the bundle; port 7860 | the full live service in one image |
+| GitHub Actions | `.github/workflows/ci.yml`: ruff, pytest, dashboard lint and build, Docker build | every push |
+| Hugging Face Space | static site: the dashboard built in demo mode plays a recording of the real model (`serve.record_demo`) | Docker Spaces need a paid plan; a static Space is free |
+
+The demo recording is the real model's output on the replay log, not made-up data. In the
+static demo, only scoring of new, custom lines needs the live service.
+
+## What is offline only
+
+The **drift monitor** and **recalibration** (C3) run in the experiments (`results/P6_monitor`,
+`results/E4_adaptation`). They are not yet part of the live service. Wiring them in means
+keeping a rolling window of 1,000 scored sessions and raising an alarm when the unknown-line
+rate, the MMD on session vectors or the score distribution moves past its threshold.
+
+## Tests and quality
+
+- 98 pytest tests: parsing, sessions, the model, conformal, DriftBench, the monitor, ONNX
+  parity, the API, the stream and the demo recording.
+- ruff for lint and format, and pre-commit hooks.
+- `docs/CHANGELOG_SCOPE.md` records every change of plan and why.

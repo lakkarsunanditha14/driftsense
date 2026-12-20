@@ -10,6 +10,8 @@ live service)
 
 CPU-only, built on a ₹0 budget. Every number below is measured and comes from the files in
 [`results/`](results/); the full write-up is [`docs/experiments.md`](docs/experiments.md).
+How the parts fit together: [`docs/architecture.md`](docs/architecture.md). What the model is,
+and where not to use it: [`docs/model_card.md`](docs/model_card.md).
 
 ## The problem
 
@@ -25,7 +27,7 @@ falls apart, even though nothing is actually wrong.
 | **Semantic sessions** | Each log line becomes a MiniLM sentence embedding of its template, plus the time gap to the previous line. A small Transformer (1 layer, 64-d, 77k parameters) with attention pooling scores the whole session. |
 | **C1: DriftBench** | A seeded benchmark of "software update" changes applied to the test logs: reworded, word added, word removed, split, merged, new message and reordered, at 5–30% of lines. |
 | **C2: Conformal alerts** | A conformal p-value for every session, from 55,468 normal calibration sessions. |
-| **C3: Drift monitor and adaptation** | An MMD test on session embeddings raises a drift alarm. Label-free recalibration (A1) then recovers most of the loss. |
+| **C3: Drift monitor and adaptation** | An MMD test on session embeddings raises a drift alarm. Label-free recalibration (A1) then recovers most of the loss. Evaluated offline; not yet wired into the live service. |
 | **C4: Explanations** | Attention weights and line occlusion point to the lines behind an alert, and both are tested for faithfulness. |
 | **Serving** | ONNX Runtime (about 3 ms per session), a FastAPI service with a WebSocket live stream, and a React dashboard. |
 
@@ -124,7 +126,8 @@ src/driftsense/   data (ingest, Drain, sessions), features, models, drift, evalu
 configs/          one YAML file per experiment
 results/          saved results of every experiment
 frontend/         React + TypeScript dashboard
-docs/             experiments.md (results), CHANGELOG_SCOPE.md (every change of plan and why)
+docs/             experiments.md (results), architecture.md, model_card.md,
+                  CHANGELOG_SCOPE.md (every change of plan and why)
 deploy/           Hugging Face Space upload
 ```
 
