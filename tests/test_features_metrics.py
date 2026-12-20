@@ -84,6 +84,11 @@ def test_every_baseline_separates_an_easy_problem(name):
 
     train, val, test = make(400, 40), make(200, 20), make(200, 20)
     params = {"n_estimators": 50} if name in ("iforest", "lightgbm") else {}
+    if name == "pca":
+        # The toy tf-idf rows sum to 1, so they span only 5 directions, and 95% variance
+        # keeps all 5: the residual is then rounding noise and differs between Windows and
+        # Linux. Keeping 60% (3 directions) leaves a real residual to score.
+        params = {"variance": 0.6}
     model = MODELS[name](**params).fit(train, val, seed=0)
     thr = best_f1_threshold(val.labels, model.score(val))
     assert (

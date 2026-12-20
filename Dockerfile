@@ -25,7 +25,7 @@ RUN useradd --create-home --uid 1000 user
 WORKDIR /app
 
 # dependencies first (cached between builds): main + the `serve` group only
-COPY pyproject.toml uv.lock README.md ./
+COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --frozen --no-default-groups --group serve --no-install-project
 COPY src/ src/
 RUN uv sync --frozen --no-default-groups --group serve
