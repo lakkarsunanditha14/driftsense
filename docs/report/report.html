@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DriftSense: technical report</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 19mm 20mm 19mm;
+    @bottom-center { content: counter(page) " / " counter(pages); font: 8.5pt Cambria, Georgia, serif; color: #56677a; }
+  }
+  :root { --ink: #15263a; --muted: #56677a; --rule: #c9d3dc; --accent: #257de0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: Cambria, Georgia, "Times New Roman", serif; font-size: 10.4pt; line-height: 1.42;
+         color: var(--ink); background: #fff; margin: 0; hyphens: auto; }
+  h1 { font-size: 19pt; line-height: 1.15; margin: 0 0 4pt; font-weight: 700; letter-spacing: -0.01em; }
+  .subtitle { font-size: 12pt; color: var(--muted); margin: 0 0 10pt; font-style: italic; }
+  .byline { font-size: 9.5pt; color: var(--muted); margin-bottom: 12pt; }
+  h2 { font-size: 12.5pt; margin: 15pt 0 5pt; break-after: avoid; }
+  h3 { font-size: 10.6pt; margin: 10pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 6pt; text-align: justify; }
+  .abstract { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 8pt 0; margin-bottom: 6pt; }
+  .abstract p { font-size: 9.9pt; }
+  .abstract b.lab { font-variant: small-caps; letter-spacing: 0.03em; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  table { border-collapse: collapse; margin: 4pt auto 4pt; font-size: 9pt; line-height: 1.3; break-inside: avoid; }
+  th, td { padding: 2.2pt 6pt; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { border-top: 1.2px solid var(--ink); border-bottom: 0.8px solid var(--ink); font-weight: 700; }
+  tbody tr:last-child td { border-bottom: 1.2px solid var(--ink); }
+  td.b, th.b { font-weight: 700; }
+  .left2 td:nth-child(2) { text-align: left; }
+  .sep td { border-top: 0.6px solid var(--rule); }
+  figure { margin: 6pt 0 8pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; }
+  figcaption, .tcap { font-size: 8.9pt; color: var(--muted); text-align: left; margin: 3pt 0 0; line-height: 1.35; }
+  .tcap { margin: 8pt 0 0; break-after: avoid; }
+  .tblock { break-inside: avoid; margin-bottom: 8pt; }
+  .wrap { display: flex; gap: 14pt; align-items: flex-start; break-inside: avoid; }
+  .wrap figure { flex: 0 0 44%; margin-top: 0; }
+  .wrap .txt { flex: 1; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.8pt; }
+  pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.5pt; line-height: 1.35; background: #f3f6f8;
+        border-left: 2px solid var(--rule); padding: 5pt 8pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; }
+  .refs { font-size: 8.9pt; line-height: 1.35; }
+  .refs li { margin-bottom: 2.5pt; }
+  .note { font-size: 9pt; color: var(--muted); }
+  a { color: inherit; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<h1>DriftSense</h1>
+<p class="subtitle">Drift-robust, calibrated log anomaly detection on a CPU budget</p>
+<p class="byline">Nanditha · B.Tech CSE (AI &amp; ML), final year · technical report, December 2026 ·
+code: MIT licence · data: Loghub (research use)</p>
+
+<div class="abstract">
+<p><b class="lab">Abstract.</b> Log anomaly detectors are usually trained on parsed message
+<i>templates</i> and treat each template as an ID. When a software update rewords a log
+message, these detectors see an unknown ID and their accuracy collapses, although nothing is
+wrong. DriftSense is a small session-level Transformer (77k trained parameters) that reads the
+<i>meaning</i> of each message through frozen MiniLM sentence embeddings. We pair it with four
+supporting pieces: a seeded drift benchmark (DriftBench), conformal alert thresholds, a
+label-free drift monitor with recalibration, and line-level explanations tested for
+faithfulness. On HDFS (575,061 sessions, chronological split, 5 seeds), DriftSense reaches
+F1 0.973 on clean data, below a count-based LightGBM (0.991). When 20% of log lines are
+reworded, it keeps F1 0.972&ndash;0.973 while every ID-based model falls below 0.06. We also
+report where it fails. A brand-new extra message drops F1 to 0.145. The drift monitor catches
+this case, and recalibration without labels recovers 75% of the loss. The conformal guarantee
+is exact on exchangeable data but breaks on the later test period. Reusing the HDFS model on
+a second system (BGL) does not help. The scorer runs in 2.7&nbsp;ms per session on a laptop
+CPU through ONNX Runtime, behind a FastAPI service with a live React dashboard.</p>
+</div>
+
+<h2>1&ensp;Introduction</h2>
+<p>Large systems write millions of log lines a day, and failures hide among them. Machine
+learning detectors for logs are trained on a parsed form: a parser such as Drain [3] turns
+<code>Receiving block blk_42 src: /10.0.0.1</code> into the template
+<code>Receiving block &lt;*&gt; src: &lt;*&gt;</code>. Most detectors then use only the
+template's ID, either as counts [2, 9] or as a sequence [1].</p>
+<p>Real systems change their messages. A developer adds a word, rewords a phrase, or adds a new
+message, and the parser then produces a template the model has never seen. Zhang et al. [4]
+called such logs <i>unstable</i> and showed that semantic vectors help with them. Le and
+Zhang [5] showed that results in this field also depend heavily on how the data is split.
+DriftSense builds on both lessons. Our goal is a detector that:</p>
+<ol>
+<li>stays accurate when wording changes;</li>
+<li>says how much to trust each alert;</li>
+<li>notices when the logs have changed;</li>
+<li>shows which lines caused an alert;</li>
+</ol>
+<p>and does all of this on a laptop CPU with no budget.</p>
+<p><b>Contributions.</b> Semantic template vectors are not new [4, 6]. To our knowledge,
+the contribution is the combination, the measurement and the system:</p>
+<ul>
+<li><b>C1, DriftBench:</b> seven seeded, benign &ldquo;software update&rdquo; changes applied
+to the test logs at 5&ndash;30% of lines. Every model sees the changed text through the same
+trained parser.</li>
+<li><b>C2, conformal alerting:</b> a p-value for every session from 55,468 normal calibration
+sessions. We measure where its guarantee holds and where it breaks.</li>
+<li><b>C3, drift monitor and adaptation:</b> a window-level alarm based on unknown-line rate,
+MMD [11] on session vectors and a score-distribution test. It is followed by
+recalibration that needs no labels.</li>
+<li><b>C4, tested explanations:</b> attention and line occlusion, each checked by removing the
+lines it blames.</li>
+</ul>
+<p>We report every result, including the ones that miss their targets.</p>
+
+<h2>2&ensp;Related work</h2>
+<p><b>ID-based detectors.</b> PCA on template count vectors [2] and invariant mining were
+early unsupervised methods. DeepLog [1] trains an LSTM to predict the next template ID and
+flags surprises. Both kinds of model only know the IDs seen in training. A
+&ldquo;try simpler&rdquo; study [10] showed that well-tuned simple models are strong
+baselines, so we include PCA, Isolation Forest [12] and LightGBM [13].</p>
+<p><b>Semantic detectors.</b> LogRobust [4] replaces IDs with TF-IDF-weighted word vectors and
+an attention Bi-LSTM, and injects synthetic instability into HDFS, which is our closest
+precedent. NeuralLog [6] skips parsing and feeds raw messages to a Transformer. DriftSense
+uses a parser and a small sentence encoder (MiniLM [7, 8]) so that one embedding per template
+is enough. This is what makes CPU-only serving cheap.</p>
+<p><b>Evaluation.</b> Le and Zhang [5] showed that random splits leak future information and
+that many reported results do not hold up. We use a chronological split throughout and
+measure the leak (Section 6.7).</p>
+<p><b>Calibration and shift.</b> Conformal prediction [14, 15] turns scores on held-out normal
+data into thresholds with a finite-sample false-alarm guarantee, under exchangeability. MMD
+two-sample tests [11] are a standard way to detect dataset shift [16].</p>
+
+<h2>3&ensp;Data and protocol</h2>
+<p><b>HDFS_v1</b> [2, 17] holds 11,175,629 log lines from a Hadoop cluster, labelled per block.
+We group lines by block ID into 575,061 sessions (2.93% anomalous). The parser finds 44
+templates.</p>
+<p><b>Split.</b> Each session takes the time of its first line. Cut-points at the 60/70/80%
+quantiles give the train, validation, calibration and test splits (Table&nbsp;1). The anomaly
+rate halves from training (3.2%) to test (1.5%), and test sessions are shorter and faster.
+That is a real time shift, and it matters in Section 6.3.</p>
+<div class="tblock">
+<p class="tcap">Table 1. Chronological split of HDFS sessions.</p>
+<table>
+<thead><tr><th>Split</th><th>Sessions</th><th>Anomalies</th><th>Lines</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td>Train (60%)</td><td>345,024</td><td>11,158</td><td>7,286,265</td><td style="text-align:left">fitting the parser and the models</td></tr>
+<tr><td>Validation (10%)</td><td>57,508</td><td>1,957</td><td>1,030,168</td><td style="text-align:left">early stopping, thresholds, tuning</td></tr>
+<tr><td>Calibration (10%)</td><td>57,511</td><td>2,043</td><td>1,092,645</td><td style="text-align:left">conformal scores (normals only)</td></tr>
+<tr><td>Test (20%)</td><td>115,018</td><td>1,680</td><td>1,766,551</td><td style="text-align:left">all reported results</td></tr>
+</tbody></table>
+</div>
+<p><b>Rules.</b> We follow three rules throughout:</p>
+<ul>
+<li>The parser is fitted on training lines only.</li>
+<li>Thresholds are chosen on validation (best F1), never on test.</li>
+<li>Results are means over 5 seeds unless stated, with 95% bootstrap or across-seed
+intervals.</li>
+</ul>
+<p>Data contracts (Pandera plus cross-row checks) confirm that the split is truly chronological.
+<b>BGL</b> [17] is the second system: 4,747,963 lines in 27,670 windows of 60&nbsp;s with 294
+templates, split the same way.</p>
+
+<h2>4&ensp;Method</h2>
+<h3>4.1&ensp;Session scorer</h3>
+<pre>line  -&gt; Drain template -&gt; frozen MiniLM vector e (384-d, computed once per template)
+x_i   = Linear(e_i -&gt; 64) + GapMLP(log(1 + gap_i)) + Position(i)
+H     = TransformerEncoder(x)    1 layer, 4 heads, d = 64, feed-forward 128, pre-norm
+s     = sum_i alpha_i H_i        alpha = softmax(MLP(H)), kept for explanations
+p     = sigmoid(MLP(s))          anomaly probability of the whole session</pre>
+<p>The model never sees a template ID. A reworded message produces a nearby vector, and a
+line the parser cannot match gets a learned &ldquo;unknown&rdquo; vector. The template table
+sits outside the network, so the service can add a new message's vector as a table row
+without retraining or re-exporting.</p>
+<p>Because the model reads the whole session, it can also notice that something is
+<i>missing</i>, which a next-event predictor cannot (Section 7). Sessions are cut to 128
+lines.</p>
+<p>Training uses class-weighted binary cross-entropy and AdamW (learning rate
+6.4&times;10<sup>-4</sup>, weight decay 0.01, batch 128) for at most 8 epochs, with early
+stopping on validation PR-AUC. The hyperparameters came from a 20-trial Optuna search (on a
+10% training subsample, scored on validation). One seed trains in minutes on 4 CPU threads.</p>
+
+<h3>4.2&ensp;Conformal alerting (C2)</h3>
+<p>Let <i>S</i> be the sorted scores of the <i>n</i> = 55,468 normal calibration sessions.
+A new session with score <i>s</i> gets the p-value
+<i>p</i> = (1 + |{<i>S<sub>j</sub></i> &ge; <i>s</i>}|) / (<i>n</i> + 1).</p>
+<p>Alerting when <i>p</i> &le; &alpha; gives a false-alarm rate of at most &alpha;, provided
+that normal test sessions are exchangeable with the calibration ones [14].</p>
+
+<h3>4.3&ensp;Drift monitor and adaptation (C3)</h3>
+<p>The monitor compares each window of 1,000 sessions with a reference window using three
+signals:</p>
+<ul>
+<li>the share of lines the parser cannot match;</li>
+<li>an unbiased RBF-kernel MMD&sup2; [11] between the mean MiniLM vectors of sessions
+(median-heuristic bandwidth);</li>
+<li>a Kolmogorov&ndash;Smirnov statistic on the model's scores.</li>
+</ul>
+<p>Each signal's alarm threshold is its maximum on clean validation windows plus a 25%
+margin. After an alarm, four adaptation levels are compared:</p>
+<ul>
+<li><b>A0:</b> do nothing.</li>
+<li><b>A1:</b> recalibrate the threshold on recent traffic. This needs no labels and about
+1&nbsp;s.</li>
+<li><b>A2:</b> fine-tune the output head on 50 labels.</li>
+<li><b>A3:</b> retrain fully.</li>
+</ul>
+
+<h3>4.4&ensp;Explanations (C4)</h3>
+<p><i>Attention</i> ranks lines by the pooling weights &alpha;. <i>Occlusion</i> removes one
+line at a time and ranks lines by how much the score drops.</p>
+<p>To test faithfulness, we take caught anomalies and remove the top-<i>k</i> lines each
+method blames. We then compare the score drop with removing <i>k</i> random lines.</p>
+
+<h2>5&ensp;DriftBench (C1)</h2>
+<p>DriftBench simulates a partial software rollout on the <i>test</i> split only. Each template
+gets one fixed new wording, and each of its lines uses the new wording with probability
+<i>r</i>. The seven operators are:</p>
+<ul>
+<li><b>insert:</b> add a word.</li>
+<li><b>delete:</b> remove a word.</li>
+<li><b>synonym:</b> replace a word from a fixed list.</li>
+<li><b>split:</b> two new variants of one message.</li>
+<li><b>merge:</b> a template is replaced by its most similar other template.</li>
+<li><b>unseen:</b> a brand-new benign message is inserted into a share <i>r</i> of
+sessions.</li>
+<li><b>order:</b> adjacent lines are swapped with probability <i>r</i>.</li>
+</ul>
+<p>Labels never change, so a robust model should keep its scores. Each changed line passes
+through the trained parser, as it would in production. If it matches a known template, it
+gets that ID. If not, it is &ldquo;unknown&rdquo; to the ID-based models, while DriftSense
+embeds the new text.</p>
+
+<h2>6&ensp;Results</h2>
+<h3>6.1&ensp;Clean data (E1)</h3>
+<div class="tblock">
+<p class="tcap">Table 2. Clean HDFS test split (5 seeds; DeepLog uses top-<i>g</i> next-event
+prediction).</p>
+<table class="left2">
+<thead><tr><th>Model</th><th style="text-align:left">Input</th><th>PR-AUC</th><th>F1</th></tr></thead>
+<tbody>
+<tr><td>LightGBM (supervised)</td><td>template counts</td><td class="b">0.9997</td><td class="b">0.991</td></tr>
+<tr><td>DriftSense (ours)</td><td>MiniLM vectors + gaps</td><td>0.996</td><td>0.973</td></tr>
+<tr><td>PCA (semi-supervised)</td><td>template counts</td><td>0.931</td><td>0.873</td></tr>
+<tr><td>Isolation Forest</td><td>template counts</td><td>0.737</td><td>0.568</td></tr>
+<tr><td>DeepLog LSTM</td><td>template ID sequence</td><td>0.607</td><td>0.718</td></tr>
+</tbody></table>
+</div>
+<p>On unchanged logs, counts plus gradient boosting is the best model. DriftSense is second,
+with 18 misses out of 1,680 anomalies and 72 false alarms among 113,338 normal sessions
+(seed&nbsp;0). Its advantage, shown next, is robustness rather than clean accuracy.</p>
+
+<h3>6.2&ensp;Robustness under DriftBench (E2)</h3>
+<figure>
+<img src="figures/fig_degradation.png" alt="Seven panels of test F1 against the share of log lines changed, one per DriftBench operator, for five models.">
+<figcaption>Figure 1. Test F1 against the share of log lines changed, one panel per DriftBench
+operator (mean over seeds). DriftSense (thick blue) stays flat under insert, delete, synonym
+and split, while the ID-based models collapse at 5%. Under <i>unseen</i>, LightGBM wins.</figcaption>
+</figure>
+<div class="tblock">
+<p class="tcap">Table 3. F1 with 20% of lines changed (5 seeds). Reworded = insert, delete, synonym and split, which give near-identical results.</p>
+<table>
+<thead><tr><th>Change</th><th>DriftSense</th><th>LightGBM</th><th>DeepLog</th><th>Isol. Forest</th><th>PCA</th></tr></thead>
+<tbody>
+<tr><td>None (clean)</td><td>0.973</td><td class="b">0.991</td><td>0.718</td><td>0.568</td><td>0.873</td></tr>
+<tr><td>Reworded</td><td class="b">0.972&ndash;0.973</td><td>0.056</td><td>0.023&ndash;0.025</td><td>0.360&ndash;0.369</td><td>0.030</td></tr>
+<tr><td>Merged messages</td><td class="b">0.581</td><td>0.051</td><td>0.025</td><td>0.304</td><td>0.033</td></tr>
+<tr><td>New message (unseen)</td><td>0.145</td><td class="b">0.933</td><td>0.099</td><td>0.553</td><td>0.126</td></tr>
+<tr><td>Reordered lines</td><td>0.963</td><td class="b">0.991</td><td>0.604</td><td>0.568</td><td>0.873</td></tr>
+</tbody></table>
+</div>
+<p>Under rewording, DriftSense's F1 changes by about 0.000 (95% interval about &plusmn;0.004).
+LightGBM loses 0.93 and DeepLog 0.69, so the intervals do not overlap. This meets our first
+success target.</p>
+<p>Merge and unseen do not meet it. Merge replaces a step with a <i>different</i> step, and
+unseen adds an extra line. In both cases the structure of the session changes, not just its
+wording. Section 7 explains why this hurts DriftSense.</p>
+
+<h3>6.3&ensp;Conformal thresholds (E3)</h3>
+<div class="wrap">
+<figure>
+<img src="figures/calibration_curve.png" alt="Measured false-alarm rate on the test split against the target alpha; the curve lies far above the ideal diagonal.">
+<figcaption>Figure 2. Target &alpha; against the measured false-alarm rate on the later test
+period (seed 0). The dashed line is ideal.</figcaption>
+</figure>
+<div class="txt">
+<p><b>The method is exact when its assumption holds.</b> Calibrating on a random half of the
+calibration normals and testing on the other half gives measured rates of 0.12%, 0.52%,
+1.03%, 2.06% and 5.02% for targets of 0.1%, 0.5%, 1%, 2% and 5%.</p>
+<p><b>On the real test period, it breaks.</b> A 5% target gives 59.3% false alarms, and even
+1% gives 6.8%. Normal test sessions are shorter (15.4 vs 19.0 lines) and much faster
+(990&nbsp;s vs 4,005&nbsp;s) than calibration sessions. Time alone has made the data
+non-exchangeable.</p>
+<p>So the second success target is <b>not met</b> on HDFS. The p-value is still useful as a
+<i>ranking</i>, and the service reports it next to the validation threshold. But the
+guarantee needs recent calibration data, which is exactly the job of C3.</p>
+</div>
+</div>
+
+<h3>6.4&ensp;Drift monitor and adaptation (C3, E4)</h3>
+<div class="tblock">
+<p class="tcap">Table 4. Left: share of 1,000-session windows that raise a drift alarm. Right: F1 after each adaptation level, at 30% drift.</p>
+<table style="display:inline-table; margin-right:14pt">
+<thead><tr><th>Situation</th><th>Alarm rate</th></tr></thead>
+<tbody>
+<tr><td>Clean validation windows</td><td>0%</td></tr>
+<tr><td>Insert, delete, synonym, split &ge;5%</td><td>100%</td></tr>
+<tr><td>Unseen at 10% / 20%</td><td>76% / 100%</td></tr>
+<tr><td>Merge, order</td><td>0%</td></tr>
+<tr><td>Real test-period timing shift</td><td>2%</td></tr>
+</tbody></table>
+<table style="display:inline-table">
+<thead><tr><th>Level</th><th>Unseen</th><th>Merge</th></tr></thead>
+<tbody>
+<tr><td>A0 nothing</td><td>0.089</td><td>0.300</td></tr>
+<tr><td>A1 recalibrate, 0 labels</td><td class="b">0.764</td><td class="b">0.815</td></tr>
+<tr><td>A2 head fine-tune, 50 labels</td><td>0.757</td><td>0.811</td></tr>
+<tr><td>A3 full retrain, 23k labels</td><td>0.995</td><td>0.983</td></tr>
+</tbody></table>
+</div>
+<p>The monitor gives no false alarms on clean data. It catches every wording change, mostly
+through the unknown-line rate, and it catches the harmful <i>unseen</i> change at 20%. Its
+blind spots are changes that introduce no new text (merge and order) and the pure timing
+shift of Section 6.3.</p>
+<p>After an alarm, label-free recalibration (A1) recovers 75% of the F1 loss for both unseen
+and merge, which meets the third success target. Fine-tuning the head on 50 labels (A2) never
+beats A1, because it over-fits the few anomalies. Full retraining (A3) recovers everything
+but needs labels and 8&ndash;15 CPU-minutes.</p>
+<p>A caveat: recalibrating when there is <i>no</i> drift lowers F1 from 0.99 to 0.82. A1
+should therefore run only after an alarm.</p>
+
+<h3>6.5&ensp;Second system and transfer (E5)</h3>
+<p>On BGL (3 seeds, HDFS settings, no BGL tuning), 61% of test windows contain templates never
+seen in training. This is natural drift.</p>
+<ul>
+<li>DriftSense ranks anomalies best: PR-AUC 0.532 &plusmn; 0.042, against LightGBM's
+0.487 &plusmn; 0.003.</li>
+<li>Its F1 is lower (0.365 vs 0.504), because the validation-chosen threshold transfers poorly:
+the anomaly rate moves from 2.3% to 7%.</li>
+<li>Reusing the HDFS model with a fine-tuned head and 1% or 5% of BGL labels is worse than
+training from scratch (PR-AUC 0.122 vs 0.244 at 5%). LightGBM on the same few labels is
+best.</li>
+</ul>
+<p>Semantic vectors make a model robust to rewording <i>within</i> a system. But what
+&ldquo;normal&rdquo; looks like is system-specific, so this transfer goal is not met.</p>
+
+<h3>6.6&ensp;Explanations (E6) and efficiency (E7)</h3>
+<p><b>Explanations.</b> We used 500 correctly flagged anomalies with at least 6 lines.
+Removing the top-1 line chosen by occlusion lowers the score (logit) by 11.96, against 5.20
+for a random line: a gap of +6.8. Attention's gap is +5.5. For the top 2 lines, the gaps are
++6.4 for attention and only +0.6 for occlusion. Both methods are faithful:</p>
+<ul>
+<li>occlusion finds the single most important line;</li>
+<li>attention finds groups of lines, such as a repeated error, where removing one copy barely
+changes the score.</li>
+</ul>
+<div class="tblock">
+<p class="tcap">Table 5. Scoring speed on the laptop CPU (Intel i5-8350U, 4 threads), test split.</p>
+<table>
+<thead><tr><th>Engine</th><th>Size</th><th>Test F1</th><th>p95 per session</th><th>Batch throughput</th></tr></thead>
+<tbody>
+<tr><td>PyTorch FP32</td><td>378 KB</td><td>0.9736</td><td>6.69 ms</td><td>12.3k /s</td></tr>
+<tr><td>ONNX Runtime FP32</td><td>452 KB</td><td>0.9736 (identical alerts)</td><td class="b">2.77 ms</td><td>10.1k /s</td></tr>
+<tr><td>ONNX Runtime INT8</td><td class="b">216 KB</td><td>0.9742 (2 of 115k alerts differ)</td><td>2.96 ms</td><td>9.9k /s</td></tr>
+</tbody></table>
+</div>
+<p><b>Efficiency.</b> ONNX FP32 reproduces PyTorch exactly (largest score difference
+10<sup>-5</sup>) and is 2.4&times; faster per single session, which is what one API call
+costs. INT8 halves the size but is not faster: at 77k parameters, quantising and
+de-quantising cost as much as they save. The service therefore uses ONNX FP32.</p>
+
+<h3>6.7&ensp;Ablations (E8, 3 seeds)</h3>
+<div class="tblock">
+<p class="tcap">Table 6. Removing one component at a time (F1; drift at 20%).</p>
+<table>
+<thead><tr><th>Variant</th><th>Clean</th><th>Synonym</th><th>Merge</th></tr></thead>
+<tbody>
+<tr><td>Full DriftSense</td><td>0.959</td><td class="b">0.960</td><td>0.331</td></tr>
+<tr><td>Template IDs instead of MiniLM vectors</td><td>0.984</td><td>0.387 &plusmn; 0.34</td><td>0.167</td></tr>
+<tr><td>No time-gap input</td><td>0.969</td><td>0.968</td><td>0.363</td></tr>
+<tr><td>Mean pooling instead of attention</td><td>0.948</td><td>0.947</td><td class="b">0.745</td></tr>
+<tr><td>Focal loss [18] instead of weighted BCE</td><td>0.947</td><td>0.948</td><td>0.404</td></tr>
+<tr class="sep"><td>Random split (leakage check)</td><td class="b">0.994</td><td>&ndash;</td><td>&ndash;</td></tr>
+</tbody></table>
+</div>
+<p>Four findings stand out:</p>
+<ul>
+<li><b>The semantic vectors are what makes the model robust.</b> With IDs, clean F1 is
+higher, but F1 under rewording falls to 0.39.</li>
+<li>Time gaps do not help on HDFS.</li>
+<li>Attention pooling trades merge robustness for explanations. Mean pooling handles merge
+far better.</li>
+<li>A random split inflates clean F1 by about 3.5 points, which confirms [5].</li>
+</ul>
+
+<h2>7&ensp;Error analysis</h2>
+<p><b>Why <i>unseen</i> breaks DriftSense.</b> The cause is structure, not meaning:</p>
+<ul>
+<li>Inserting one <i>known, normal</i> line (&ldquo;Verification succeeded&rdquo;) into normal
+sessions raises false alarms from 0.29% to 83%.</li>
+<li>A genuinely unknown line gives 84%, almost the same.</li>
+<li>A new message semantically close to a normal one (cosine 0.79) also gives 84%.</li>
+</ul>
+<p>The model has learned HDFS's rigid session structure, so any extra line looks anomalous.
+Rewording keeps the structure, which is why it survives that. Two fixes are possible:
+recalibration after an alarm (shown above), or, as future work, training with random benign
+line insertions.</p>
+<p><b>Why merge hurts.</b> The most damaging replacements swap structurally different steps,
+for example <code>NameSystem.delete</code> for <code>NameSystem.addStoredBlock</code>. Some
+merges map a normal message onto an error message. Those are not truly benign, so part of the
+merge damage is a limitation of DriftBench's word-overlap rule.</p>
+<p><b>Why LightGBM survives unseen but not rewording.</b> Its unknown-template count feature
+has zero gain, because training had no unknown lines, so an extra unknown line is invisible to
+it. A reworded line, however, also <i>removes</i> a known count that the trees depend on.</p>
+<p><b>Why DeepLog misses short sessions.</b> Its recall is 0% on the 463 test anomalies with at
+most 2 lines and 100% on longer ones. Next-event prediction cannot notice that the rest of a
+session is missing.</p>
+
+<h2>8&ensp;System</h2>
+<p>A serving bundle holds the ONNX model, the template texts (which rebuild the Drain parser
+exactly), the MiniLM table and the calibration scores. A FastAPI service offers:</p>
+<ul>
+<li>REST scoring with per-line attention and new-template flags;</li>
+<li>online learning of new templates (embedding the new text, with no retraining);</li>
+<li>a WebSocket stream that replays the first five minutes of the test split (3,009 blocks,
+57,176 lines).</li>
+</ul>
+<p>In the replay, all 147 anomalies are caught with zero final false alarms, and final scores
+match the offline ones to within 5.5&times;10<sup>-5</sup>.</p>
+<p>A React and TypeScript dashboard shows the live stream, a scoring page, the DriftBench
+curves and the benchmarks. A multi-stage Dockerfile and GitHub Actions CI (ruff, 98 pytest
+tests, a dashboard build and a Docker build) make the system reproducible.</p>
+<p>A free static Hugging Face Space plays back a recording of the real model's stream. The
+drift monitor and recalibration are evaluated offline and are not yet wired into the live
+service.</p>
+
+<h2>9&ensp;Limitations and threats to validity</h2>
+<ul>
+<li><b>Synthetic drift.</b> DriftBench changes are simulated. Real updates may combine
+operators or change behaviour as well as wording. BGL's natural drift (Section 6.5) is our
+only real-drift check.</li>
+<li><b>One main system.</b> HDFS sessions are short and highly regular. Results on
+less-structured logs may differ, as BGL suggests.</li>
+<li><b>Supervision.</b> DriftSense, like LightGBM and LogRobust, needs labelled anomalies to
+train. The unsupervised baselines solve a harder problem.</li>
+<li><b>Seeds and tuning.</b> The model has 5 seeds; ablations and BGL have 3. The
+hyperparameters were tuned on HDFS validation only. The baselines used fixed, standard
+settings, while DriftSense had a 20-trial search, so the baseline numbers may be slightly pessimistic.</li>
+<li><b>The conformal guarantee</b> holds only on exchangeable data, which the HDFS time shift
+violates.</li>
+</ul>
+
+<h2>10&ensp;Conclusion</h2>
+<p>Reading log messages by meaning rather than by ID makes a session detector immune to the
+most common kind of log change, rewording, at a small cost in clean accuracy. The same model
+is fragile to structural change: extra or merged lines. For those cases, a cheap drift monitor
+plus label-free recalibration recovers most of the loss.</p>
+<p>Conformal thresholds work as promised only while the data stays exchangeable, and on real
+logs, time alone breaks that. The whole system trains and serves on a laptop CPU in about
+3&nbsp;ms per session.</p>
+<p>Next steps:</p>
+<ul>
+<li>training with benign line insertions;</li>
+<li>wiring the monitor into the live service;</li>
+<li>evaluating on logs that drifted naturally across real software versions.</li>
+</ul>
+
+<h2>References</h2>
+<ol class="refs">
+<li>M. Du, F. Li, G. Zheng, V. Srikumar. DeepLog: Anomaly detection and diagnosis from system logs through deep learning. ACM CCS, 2017.</li>
+<li>W. Xu, L. Huang, A. Fox, D. Patterson, M. I. Jordan. Detecting large-scale system problems by mining console logs. ACM SOSP, 2009.</li>
+<li>P. He, J. Zhu, Z. Zheng, M. R. Lyu. Drain: An online log parsing approach with fixed depth tree. IEEE ICWS, 2017.</li>
+<li>X. Zhang et al. Robust log-based anomaly detection on unstable log data (LogRobust). ESEC/FSE, 2019.</li>
+<li>V.-H. Le, H. Zhang. Log-based anomaly detection with deep learning: How far are we? ICSE, 2022.</li>
+<li>V.-H. Le, H. Zhang. Log-based anomaly detection without log parsing (NeuralLog). ASE, 2021.</li>
+<li>W. Wang et al. MiniLM: Deep self-attention distillation for task-agnostic compression of pre-trained Transformers. NeurIPS, 2020.</li>
+<li>N. Reimers, I. Gurevych. Sentence-BERT: Sentence embeddings using Siamese BERT-networks. EMNLP, 2019.</li>
+<li>S. He, J. Zhu, P. He, M. R. Lyu. Experience report: System log analysis for anomaly detection. ISSRE, 2016.</li>
+<li>Try with simpler: An evaluation of improved principal component analysis in log-based anomaly detection. arXiv:2308.12612, 2023.</li>
+<li>A. Gretton, K. M. Borgwardt, M. J. Rasch, B. Sch&ouml;lkopf, A. Smola. A kernel two-sample test. JMLR, 2012.</li>
+<li>F. T. Liu, K. M. Ting, Z.-H. Zhou. Isolation forest. IEEE ICDM, 2008.</li>
+<li>G. Ke et al. LightGBM: A highly efficient gradient boosting decision tree. NeurIPS, 2017.</li>
+<li>V. Vovk, A. Gammerman, G. Shafer. Algorithmic Learning in a Random World. Springer, 2005.</li>
+<li>A. N. Angelopoulos, S. Bates. A gentle introduction to conformal prediction and distribution-free uncertainty quantification. arXiv:2107.07511, 2021.</li>
+<li>S. Rabanser, S. G&uuml;nnemann, Z. C. Lipton. Failing loudly: An empirical study of methods for detecting dataset shift. NeurIPS, 2019.</li>
+<li>J. Zhu, S. He, P. He, J. Liu, M. R. Lyu. Loghub: A large collection of system log datasets for AI-driven log analytics. IEEE ISSRE, 2023. https://github.com/logpai/loghub</li>
+<li>T.-Y. Lin, P. Goyal, R. Girshick, K. He, P. Doll&aacute;r. Focal loss for dense object detection. ICCV, 2017.</li>
+</ol>
+<p class="note">Every number in this report comes from the result files in the repository's
+<code>results/</code> folder and is listed with its source in <code>docs/experiments.md</code>.</p>
+
+</body>
+</html>

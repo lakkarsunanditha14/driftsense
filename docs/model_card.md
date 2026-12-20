@@ -93,8 +93,10 @@ Full tables and confidence intervals: [`experiments.md`](experiments.md).
 Two methods name the lines behind an alert: attention weights and line occlusion (remove a
 line, re-score). Both were tested for faithfulness on 500 caught anomalies (E6):
 
-- **Occlusion** is best for the single most important line: score drop +6.8 vs 0 for random.
-- **Attention** is better for groups of lines: +6.4 when removing the top 2.
+- **Occlusion** is best for the single most important line. Removing it lowers the score
+  (logit) by 11.96, against 5.20 for a random line: a gap of +6.8.
+- **Attention** is better for groups of lines: a gap of +6.4 over random when removing the
+  top 2.
 
 ## Data and ethics
 

@@ -10,6 +10,7 @@ live service)
 
 CPU-only, built on a ₹0 budget. Every number below is measured and comes from the files in
 [`results/`](results/); the full write-up is [`docs/experiments.md`](docs/experiments.md).
+The 8-page technical report: [`docs/report/DriftSense_report.pdf`](docs/report/DriftSense_report.pdf).
 How the parts fit together: [`docs/architecture.md`](docs/architecture.md). What the model is,
 and where not to use it: [`docs/model_card.md`](docs/model_card.md).
 
