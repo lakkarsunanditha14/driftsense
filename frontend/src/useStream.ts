@@ -73,6 +73,7 @@ export function useStream() {
       flush()
 
       let seq = 0
+      let clock = ''
       let finished = false
       let stopped = false
       const timer = window.setInterval(flush, FLUSH_MS)
@@ -82,7 +83,10 @@ export function useStream() {
         if (event.type === 'session') {
           seq += 1
           const kind: PointKind = event.alert ? (event.final ? 'alert' : 'provisional') : 'normal'
-          points.current.push({ score: event.score, kind, time: event.log_time })
+          // the axis shows the replay clock: final verdicts carry each block's own
+          // last-seen time, which can be earlier than lines already replayed
+          if (event.log_time > clock) clock = event.log_time
+          points.current.push({ score: event.score, kind, time: clock })
           const known = flaggedMap.current.get(event.block_id)
           if (event.alert || known) {
             flaggedMap.current.set(event.block_id, {
@@ -92,6 +96,7 @@ export function useStream() {
             })
           }
         } else if (event.type === 'tick') {
+          if (event.log_time && event.log_time > clock) clock = event.log_time
           latestTick.current = event
         } else if (event.type === 'done') {
           finished = true
