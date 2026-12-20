@@ -1,0 +1,57 @@
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+/* DriftSense tokens. Cool "instrument paper" ground, navy ink; colour is reserved for
+   the four states a log session can be in. */
+:root {
+  --paper: #eef2f4;
+  --panel: #f8fafb;
+  --ink: #15263a;
+  --muted: #56677a;
+  --rule: #c9d3dc;
+  --normal: #2f7d6d;
+  --alert: #c2255c;
+  --provisional: #a86c00;
+  --learned: #6b4fbb;
+
+  --ui: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', sans-serif;
+  --log: 'IBM Plex Mono', Consolas, monospace;
+
+  /* type scale (ratio 1.25) */
+  --step--1: 0.8rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.563rem;
+  --step-3: 1.953rem;
+  --step-4: 2.441rem;
+
+  font-family: var(--ui);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+:focus-visible {
+  outline: 3px solid var(--learned);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
