@@ -1,0 +1,20 @@
+# Experiment E9c (v1.1): drift-aware model selection on VALIDATION data only.
+# No training: scores the saved checkpoints. Test numbers are only read back from E2 / E9.
+sessions: data/processed/hdfs_sessions.parquet
+templates: data/interim/hdfs_templates.json
+embedding_cache: data/cache/minilm_cache.npz
+threads: 4
+candidates:
+  driftsense:                       # v1.0
+    checkpoint: models/driftsense_seed{seed}.pt
+    name: driftsense
+    test_results: results/E2_driftbench
+  driftsense_aug:                   # v1.1 (E9)
+    checkpoint: models/driftsense_aug_seed{seed}.pt
+    name: driftsense_aug
+    test_results: results/E9_augment
+seeds: [0, 1, 2, 3, 4]
+rate: 0.2
+mutation_seed: 1      # the test uses mutation seed 0
+shuffle_seed: 1
+output: results/E9c_selection
