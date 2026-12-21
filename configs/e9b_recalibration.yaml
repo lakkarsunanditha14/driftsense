@@ -1,0 +1,17 @@
+# Experiment E9b (v1.1): label-free recalibration after drift, for v1.0 and v1.1 models.
+# Reuses the saved checkpoints (no training). E4 protocol: the first 20% of the drifted
+# test period is unlabelled "recent traffic"; F1 is measured on the remaining 80%.
+sessions: data/processed/hdfs_sessions.parquet
+templates: data/interim/hdfs_templates.json
+embedding_cache: data/cache/minilm_cache.npz
+threads: 4
+models:
+  driftsense: models/driftsense_seed{seed}.pt          # v1.0
+  driftsense_aug: models/driftsense_aug_seed{seed}.pt  # v1.1 (E9)
+seeds: [0, 1, 2, 3, 4]
+operators: [insert, delete, synonym, split, merge, unseen, order]
+rates: [0.05, 0.1, 0.2, 0.3]
+mutation_seed: 0
+pool_share: 0.2
+alpha: 0.01          # A1 target false-alarm rate, as in E4
+output: results/E9b_recalibration

@@ -1,0 +1,292 @@
+[
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "clean",
+  "rate": 0.0,
+  "f1": 0.9561752988047809,
+  "pr_auc": 0.9994465737649383,
+  "precision": 0.916030534351145,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "insert",
+  "rate": 0.05,
+  "f1": 0.9504950495049505,
+  "pr_auc": 0.9994165247948676,
+  "precision": 0.9056603773584906,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "insert",
+  "rate": 0.1,
+  "f1": 0.9424964936886395,
+  "pr_auc": 0.9993508060768708,
+  "precision": 0.8912466843501327,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "insert",
+  "rate": 0.2,
+  "f1": 0.9172809172809173,
+  "pr_auc": 0.9992453609396084,
+  "precision": 0.8472012102874432,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "insert",
+  "rate": 0.3,
+  "f1": 0.896,
+  "pr_auc": 0.9990712931190572,
+  "precision": 0.8115942028985508,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "delete",
+  "rate": 0.05,
+  "f1": 0.9559032716927454,
+  "pr_auc": 0.999393002419743,
+  "precision": 0.9155313351498637,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "delete",
+  "rate": 0.1,
+  "f1": 0.9559032716927454,
+  "pr_auc": 0.9993882852475265,
+  "precision": 0.9155313351498637,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "delete",
+  "rate": 0.2,
+  "f1": 0.9556313993174061,
+  "pr_auc": 0.9992096195488527,
+  "precision": 0.9150326797385621,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "delete",
+  "rate": 0.3,
+  "f1": 0.9548167092924127,
+  "pr_auc": 0.9991398633833981,
+  "precision": 0.9135399673735726,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "synonym",
+  "rate": 0.05,
+  "f1": 0.9446162496485803,
+  "pr_auc": 0.9993322799529106,
+  "precision": 0.895045285029302,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "synonym",
+  "rate": 0.1,
+  "f1": 0.9315220404768505,
+  "pr_auc": 0.9992640733526683,
+  "precision": 0.8718214841722886,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "synonym",
+  "rate": 0.2,
+  "f1": 0.8926673751328373,
+  "pr_auc": 0.9992543804846762,
+  "precision": 0.8061420345489443,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "synonym",
+  "rate": 0.3,
+  "f1": 0.8454957221942627,
+  "pr_auc": 0.9991064971030107,
+  "precision": 0.7323452484742807,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "split",
+  "rate": 0.05,
+  "f1": 0.9496890898812889,
+  "pr_auc": 0.9993979652100834,
+  "precision": 0.9041980624327234,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "split",
+  "rate": 0.1,
+  "f1": 0.9432902863559798,
+  "pr_auc": 0.9993287079662937,
+  "precision": 0.8926673751328374,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "split",
+  "rate": 0.2,
+  "f1": 0.9364548494983278,
+  "pr_auc": 0.9992000849317184,
+  "precision": 0.8805031446540881,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "split",
+  "rate": 0.3,
+  "f1": 0.9090909090909091,
+  "pr_auc": 0.9988536046455319,
+  "precision": 0.8333333333333334,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "merge",
+  "rate": 0.05,
+  "f1": 0.955232392358141,
+  "pr_auc": 0.9964626352104295,
+  "precision": 0.9168035030103996,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "merge",
+  "rate": 0.1,
+  "f1": 0.952054794520548,
+  "pr_auc": 0.9926521143553322,
+  "precision": 0.9144736842105263,
+  "recall": 0.9928571428571429
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "merge",
+  "rate": 0.2,
+  "f1": 0.9427262313860251,
+  "pr_auc": 0.9815748878960386,
+  "precision": 0.9083885209713024,
+  "recall": 0.9797619047619047
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "merge",
+  "rate": 0.3,
+  "f1": 0.9250498717583358,
+  "pr_auc": 0.9682596922769968,
+  "precision": 0.8873701476216512,
+  "recall": 0.9660714285714286
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "unseen",
+  "rate": 0.05,
+  "f1": 0.9081081081081082,
+  "pr_auc": 0.9985336872205555,
+  "precision": 0.8316831683168316,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "unseen",
+  "rate": 0.1,
+  "f1": 0.8604353393085787,
+  "pr_auc": 0.997610989813975,
+  "precision": 0.755056179775281,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "unseen",
+  "rate": 0.2,
+  "f1": 0.7796610169491526,
+  "pr_auc": 0.9949591000567557,
+  "precision": 0.6391320898363152,
+  "recall": 0.9994047619047619
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "unseen",
+  "rate": 0.3,
+  "f1": 0.7322714379227581,
+  "pr_auc": 0.9939915317991553,
+  "precision": 0.5780227351016191,
+  "recall": 0.9988095238095238
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "order",
+  "rate": 0.05,
+  "f1": 0.9550881182490051,
+  "pr_auc": 0.999399829631417,
+  "precision": 0.9140369967355821,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "order",
+  "rate": 0.1,
+  "f1": 0.9548167092924127,
+  "pr_auc": 0.9994141379025212,
+  "precision": 0.9135399673735726,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "order",
+  "rate": 0.2,
+  "f1": 0.9488844959051116,
+  "pr_auc": 0.9993781233921567,
+  "precision": 0.9027404621171413,
+  "recall": 1.0
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 2,
+  "operator": "order",
+  "rate": 0.3,
+  "f1": 0.9499575911789653,
+  "pr_auc": 0.9994091681865398,
+  "precision": 0.9046849757673667,
+  "recall": 1.0
+ }
+]

@@ -25,9 +25,34 @@ from driftsense.evaluate.conformal import ConformalCalibrator
 from driftsense.models.driftsense import DriftSense, SessionBatcher
 
 
+def conformal_threshold(recent_scores: np.ndarray, alpha: float) -> float:
+    """A1 from scores: conformal threshold treating every recent session as normal."""
+    return ConformalCalibrator().fit(recent_scores).threshold(alpha)
+
+
+def shift_threshold(
+    recent_scores: np.ndarray, reference_scores: np.ndarray, threshold: float
+) -> float:
+    """A1-shift from scores: move `threshold` by the change in the median score."""
+    return threshold + float(np.median(recent_scores) - np.median(reference_scores))
+
+
 def recalibrate(model: DriftSense, recent: pl.DataFrame, alpha: float) -> float:
     """A1: conformal threshold from recent, unlabelled sessions (assumed mostly normal)."""
-    return ConformalCalibrator().fit(model.score(recent)).threshold(alpha)
+    return conformal_threshold(model.score(recent), alpha)
+
+
+def recalibrate_shift(
+    model: DriftSense, recent: pl.DataFrame, reference_scores: np.ndarray, threshold: float
+) -> float:
+    """A1-shift (v1.1): move the validation threshold by how far the typical score moved.
+
+    The median score of recent, unlabelled sessions is compared with the median on
+    validation. Failures are a few percent of sessions, so the median tracks normal
+    traffic. Unlike A1, it keeps the validation-chosen threshold's margin instead of
+    forcing a fixed share of alerts. Added after E9 showed threshold-only false alarms.
+    """
+    return shift_threshold(model.score(recent), reference_scores, threshold)
 
 
 def label_sample(recent: pl.DataFrame, k: int, seed: int) -> pl.DataFrame:

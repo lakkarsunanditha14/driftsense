@@ -1,7 +1,7 @@
 import numpy as np
 import polars as pl
 
-from driftsense.drift.adapt import finetune_head, label_sample, recalibrate
+from driftsense.drift.adapt import finetune_head, label_sample, recalibrate, recalibrate_shift
 from driftsense.models.driftsense import DriftSense
 
 
@@ -34,6 +34,18 @@ def test_recalibrate_controls_alarms_on_recent_traffic():
     recent = _sessions([[1, 2, 3]] * 30 + [[1, 4, 3]] * 30, [0] * 60)
     tau = recalibrate(model, recent, alpha=0.1)
     assert np.mean(model.score(recent) > tau) <= 0.1
+
+
+def test_recalibrate_shift_moves_threshold_by_the_median_shift():
+    model = _model()
+    reference = model.score(_sessions([[1, 2, 3]] * 20, [0] * 20))
+    recent = _sessions([[1, 4, 3]] * 20, [0] * 20)
+    tau = recalibrate_shift(model, recent, reference, threshold=1.0)
+    expected = 1.0 + np.median(model.score(recent)) - np.median(reference)
+    assert np.isclose(tau, expected, atol=1e-5)
+    # no drift: recent looks like the reference, so the threshold stays put
+    same = recalibrate_shift(model, _sessions([[1, 2, 3]] * 20, [0] * 20), reference, 1.0)
+    assert np.isclose(same, 1.0, atol=1e-5)
 
 
 def test_head_finetune_changes_only_the_head_and_learns_new_normal():
