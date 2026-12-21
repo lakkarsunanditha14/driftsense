@@ -51,7 +51,8 @@ export function DriftLab() {
   const at20 = series
     .map((s) => ({ name: s.name, clean: s.points[0].f1, f1: s.points[3].f1 }))
     .sort((a, b) => b.f1 - a.f1)
-  const ds = at20.find((s) => s.name === 'DriftSense')!
+  const ds = at20.find((s) => s.name === 'DriftSense v1.1')!
+  const old = at20.find((s) => s.name === 'DriftSense v1.0')!
   const best = at20[0]
 
   return (
@@ -79,10 +80,13 @@ export function DriftLab() {
       <p className="op-what">{op.what}</p>
 
       <p className="takeaway">
-        With 20% of lines changed, DriftSense scores {f3(ds.f1)} (unchanged logs: {f3(ds.clean)}).{' '}
-        {best.name === 'DriftSense'
+        With 20% of lines changed, the served DriftSense v1.1 model scores {f3(ds.f1)}{' '}
+        (unchanged logs: {f3(ds.clean)}; v1.0: {f3(old.f1)}).{' '}
+        {best.name === 'DriftSense v1.1'
           ? `The next best, ${at20[1].name}, scores ${f3(at20[1].f1)}.`
-          : `${best.name} does better here, at ${f3(best.f1)}.`}
+          : `${best.name} does better here, at ${f3(best.f1)}.`}{' '}
+        v1.1 is one model, chosen by a drift check on validation data; the others are means
+        over seeds.
       </p>
 
       <div className="legend chart-legend">

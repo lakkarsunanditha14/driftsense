@@ -60,13 +60,15 @@ export const results = data as unknown as {
   }[]
 }
 
-/** The five models compared under drift, in a fixed colour order (never by rank). */
+/** The models compared under drift, in a fixed colour order (never by rank). v1.1 takes
+ * slot 6 so the five original colours do not move. */
 export const MODELS = [
-  { id: 'driftsense', name: 'DriftSense' },
+  { id: 'driftsense', name: 'DriftSense v1.0' },
   { id: 'lightgbm', name: 'LightGBM' },
   { id: 'deeplog', name: 'DeepLog' },
   { id: 'iforest_unsup', name: 'Isolation Forest' },
   { id: 'pca_semi', name: 'PCA' },
+  { id: 'driftsense_v11', name: 'DriftSense v1.1' },
 ] as const
 
 export const modelColor = (id: string) =>

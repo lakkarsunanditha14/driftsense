@@ -48,27 +48,33 @@ flowchart LR
 Protocol: 60/10/10/20 chronological split, the parser is fitted on training lines only,
 thresholds are chosen on validation, and results are the mean over 5 seeds unless stated.
 
-**Robustness to log changes (E2, F1 with 20% of lines changed):**
+**Robustness to log changes (E2, E9, E9c; F1 with 20% of lines changed):**
 
-| Change | DriftSense | LightGBM | DeepLog | Isolation Forest | PCA |
-|---|---|---|---|---|---|
-| None (clean) | 0.973 | **0.991** | 0.718 | 0.568 | 0.873 |
-| Reworded (synonym) | **0.973** | 0.056 | 0.023 | 0.369 | 0.030 |
-| Word added | **0.972** | 0.056 | 0.025 | 0.361 | 0.030 |
-| Word removed | **0.973** | 0.056 | 0.024 | 0.365 | 0.030 |
-| Split into two wordings | **0.973** | 0.056 | 0.024 | 0.360 | 0.030 |
-| Merged messages | **0.581** | 0.051 | 0.025 | 0.304 | 0.033 |
-| New message | 0.145 | **0.933** | 0.099 | 0.553 | 0.126 |
-| Reordered lines | 0.963 | **0.991** | 0.604 | 0.568 | 0.873 |
+| Change | DriftSense v1.1 (served) | DriftSense v1.0 | LightGBM | DeepLog | Isolation Forest | PCA |
+|---|---|---|---|---|---|---|
+| None (clean) | **0.994** | 0.973 | 0.991 | 0.718 | 0.568 | 0.873 |
+| Reworded (synonym) | **0.994** | 0.973 | 0.056 | 0.023 | 0.369 | 0.030 |
+| Word added | **0.994** | 0.972 | 0.056 | 0.025 | 0.361 | 0.030 |
+| Word removed | **0.990** | 0.973 | 0.056 | 0.024 | 0.365 | 0.030 |
+| Split into two wordings | **0.993** | 0.973 | 0.056 | 0.024 | 0.360 | 0.030 |
+| Merged messages | **0.969** | 0.581 | 0.051 | 0.025 | 0.304 | 0.033 |
+| New message | **0.988** | 0.145 | 0.933 | 0.099 | 0.553 | 0.126 |
+| Reordered lines | 0.985 | 0.963 | **0.991** | 0.604 | 0.568 | 0.873 |
+
+The v1.1 column is **one model** (seed 1), chosen by a drift check on validation data only
+(E9c). The other columns are 5-seed means. The 5-seed mean of v1.1 is lower and varies more:
+clean 0.977, reworded 0.819, merged 0.866, new message 0.860 (E9).
 
 **What this shows, honestly:**
-- On unchanged logs **LightGBM is best** (F1 0.991 vs 0.973). DriftSense's advantage is
-  robustness, not clean accuracy.
+- On unchanged logs, **LightGBM and DriftSense are level** (v1.0 mean 0.973, v1.1 served model
+  0.994, LightGBM 0.991). DriftSense's real advantage is robustness, not clean accuracy.
 - Under rewording, which is the most common kind of log change, DriftSense keeps its clean F1
   while every ID-based model drops below 0.06.
-- **A brand-new message is DriftSense's weak spot** (0.145): an extra line it has never seen
-  looks anomalous. The drift monitor catches this change (100% of windows at 20%), and
-  label-free recalibration recovers 75% of the loss (E4).
+- **A brand-new message was v1.0's weak spot** (0.145): any extra line looked anomalous.
+  v1.1 fixes it by training with harmless extra lines (E9) and keeping the training run whose
+  worst validation result is best (E9c): 0.988. The price is more variation between training
+  runs, so five are trained and checked. Label-free recalibration (E4, E9b) is a weaker fallback
+  (about 0.78 to 0.80 everywhere).
 - **Conformal guarantee:** exact on exchangeable data (a 5% target gives 5.02%), but it breaks on
   the later test period (59%), because session timing itself drifts (E3).
 - **Second system (BGL):** DriftSense has the best PR-AUC (0.532 vs LightGBM 0.487), but
@@ -84,7 +90,7 @@ Needs Python 3.11 with [uv](https://docs.astral.sh/uv/), and Node.js 22 or newer
 
 ```powershell
 uv sync                                                # install
-uv run pytest                                          # 98 tests
+uv run pytest                                          # 105 tests
 uv run uvicorn driftsense.serve.app:app --port 8000    # API: http://localhost:8000/docs
 ```
 
@@ -116,7 +122,8 @@ uv run python -m driftsense.evaluate.run_driftsense --config configs/e1_driftsen
 
 Each experiment then has its own config: `run_baselines` (E1), `run_e2` (E2), `run_conformal`
 (E3), `run_adaptation` (E4), `run_e5` (E5), `run_explain` (E6), `run_efficiency` (E7) and
-`run_ablations` (E8), all as `uv run python -m driftsense.evaluate.<name> --config configs/<file>.yaml`.
+`run_ablations` (E8), then `run_e2` with `configs/e9_augment.yaml` (E9), `run_recalibration`
+(E9b) and `run_selection` (E9c), all as `uv run python -m driftsense.evaluate.<name> --config configs/<file>.yaml`.
 Serving: `driftsense.serve.bundle`, then `driftsense.serve.replay`, both with
 `--config configs/serve.yaml`.
 

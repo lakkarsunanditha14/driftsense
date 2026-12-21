@@ -63,4 +63,5 @@ body {
   --m-deeplog: #00b894;
   --m-iforest_unsup: #f2a600;
   --m-pca_semi: #ee7fac;
+  --m-driftsense_v11: #008a17; /* slot 6, v1.1 served model */
 }

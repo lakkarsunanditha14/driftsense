@@ -15,7 +15,8 @@ from pathlib import Path
 from statistics import mean, stdev
 
 MODEL_NAMES = {
-    "driftsense": "DriftSense",
+    "driftsense": "DriftSense v1.0",
+    "driftsense_v11": "DriftSense v1.1",
     "lightgbm": "LightGBM",
     "deeplog": "DeepLog",
     "iforest_unsup": "Isolation Forest",
@@ -68,7 +69,32 @@ def e2(results: Path) -> dict:
         }
         for r in data["summary"]
     ]
+    rows += served_v11(results)
     return {"rows": rows, "share_lines_changed": data["share_lines_changed"]}
+
+
+def served_v11(results: Path) -> list[dict]:
+    """The served v1.1 model: E9 seed 1, the one E9c picks on validation (one seed)."""
+    selection = _load(results, "E9c_selection")["driftsense_aug"]
+    seed = selection["seed"]
+    path = results / "E9_augment" / f"partial_seed{seed}.json"
+    runs = [
+        r for r in json.loads(path.read_text(encoding="utf-8")) if r["model"] == "driftsense_aug"
+    ]
+    clean = next(r["f1"] for r in runs if r["operator"] == "clean")
+    return [
+        {
+            "model": "driftsense_v11",
+            "operator": r["operator"],
+            "rate": r["rate"],
+            "seeds": 1,
+            "f1": r["f1"],
+            "f1_std": 0.0,
+            "drop": r["f1"] - clean,
+            "drop_ci": [r["f1"] - clean, r["f1"] - clean],
+        }
+        for r in runs
+    ]
 
 
 def e5(results: Path) -> list[dict]:
