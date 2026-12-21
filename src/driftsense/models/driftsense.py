@@ -94,6 +94,77 @@ class SessionBatcher:
             yield idx, self.batch(idx)
 
 
+def benign_templates(sessions: pl.DataFrame, max_anomaly_rate: float = 0.1) -> np.ndarray:
+    """Template ids that occur in normal sessions and rarely in anomalous ones (train only).
+
+    A template's anomaly rate is the share of sessions containing it that are anomalous.
+    Error messages sit near 1.0; everyday messages sit near the base rate (about 0.03).
+    """
+    stats = (
+        sessions.select(pl.col("template_ids").list.unique().alias("t"), "label")
+        .explode("t")
+        .filter(pl.col("t") >= 0)
+        .group_by("t")
+        .agg(pl.col("label").mean().alias("rate"), (pl.col("label") == 0).sum().alias("normal"))
+        .filter((pl.col("rate") <= max_anomaly_rate) & (pl.col("normal") > 0))
+        .sort("t")
+    )
+    return stats["t"].to_numpy().astype(np.int64)
+
+
+def blended_vectors(vectors: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarray:
+    """New, never-seen message vectors: blends of two different benign template vectors.
+
+    They stand in for brand-new benign messages during training without writing any new
+    text, so no DriftBench test message can leak into training.
+    """
+    if len(vectors) < 2 or n == 0:
+        return np.empty((0, vectors.shape[1]), dtype=np.float32)
+    i = rng.integers(0, len(vectors), n)
+    j = (i + rng.integers(1, len(vectors), n)) % len(vectors)  # always a different template
+    lam = rng.uniform(0.3, 0.7, n)[:, None]
+    mixed = lam * vectors[i] + (1 - lam) * vectors[j]
+    return (mixed / np.linalg.norm(mixed, axis=1, keepdims=True)).astype(np.float32)
+
+
+def insert_benign_lines(
+    batch: dict[str, torch.Tensor],
+    rng: np.random.Generator,
+    rate: float,
+    pool_rows: np.ndarray,
+    max_len: int,
+) -> dict[str, torch.Tensor]:
+    """Training augmentation: each session gets one extra benign line with probability `rate`.
+
+    The line goes at a random position, its row is drawn from `pool_rows`, and its time gap
+    is either 0 (logged with its neighbour) or a copy of one of the session's own gaps.
+    Labels never change: a harmless extra message is not a failure.
+    """
+    rows, gaps, mask = batch["rows"].numpy(), batch["gaps"].numpy(), batch["mask"].numpy()
+    lengths = (~mask).sum(axis=1)
+    hit = rng.random(len(rows)) < rate
+    if rate <= 0 or len(pool_rows) == 0 or not hit.any():
+        return batch
+    width = min(rows.shape[1] + 1, max_len)
+    new_rows = np.full((len(rows), width), PAD_ROW, dtype=rows.dtype)
+    new_gaps = np.zeros((len(rows), width), dtype=gaps.dtype)
+    new_len = np.empty(len(rows), dtype=np.int64)
+    for i in range(len(rows)):
+        r, g = rows[i, : lengths[i]], gaps[i, : lengths[i]]
+        if hit[i]:
+            pos = int(rng.integers(0, len(r) + 1))
+            gap = 0.0 if len(g) == 0 or rng.random() < 0.5 else float(rng.choice(g))
+            r = np.insert(r, pos, rng.choice(pool_rows))[:width]
+            g = np.insert(g, pos, gap)[:width]
+        new_rows[i, : len(r)], new_gaps[i, : len(g)], new_len[i] = r, g, len(r)
+    return {
+        "rows": torch.from_numpy(new_rows),
+        "gaps": torch.from_numpy(new_gaps),
+        "mask": torch.from_numpy(np.arange(width)[None, :] >= new_len[:, None]),
+        "labels": batch["labels"],
+    }
+
+
 class AttentionPool(nn.Module):
     """Learned weighted average over lines; the weights say which lines mattered."""
 
@@ -190,6 +261,9 @@ class DriftSense:
         batch_size: int = 128,
         epochs: int = 20,
         patience: int = 3,
+        augment_rate: float = 0.0,
+        augment_blend: float = 0.5,
+        augment_max_anomaly_rate: float = 0.1,
         log=print,
         epoch_callback=None,
     ):
@@ -209,6 +283,12 @@ class DriftSense:
         self.lr, self.weight_decay, self.batch_size = lr, weight_decay, batch_size
         self.epochs, self.patience, self.log = epochs, patience, log
         self.epoch_callback = epoch_callback  # e.g. Optuna pruning: (epoch, val_pr_auc)
+        # v1.1 benign-insertion augmentation (0 = off, the v1.0 model): `augment_rate` is the
+        # share of training sessions that get one extra benign line; `augment_blend` is the
+        # share of those lines that are blended, never-seen vectors instead of known ones.
+        self.augment_rate = augment_rate
+        self.augment_blend = augment_blend
+        self.augment_max_anomaly_rate = augment_max_anomaly_rate
 
     def _scores(self, data: SessionBatcher) -> np.ndarray:
         self.net_.eval()
@@ -234,7 +314,8 @@ class DriftSense:
         rng = np.random.default_rng(seed)
         train_b = SessionBatcher(train, self.table, self.arch["max_len"])
         val_b = SessionBatcher(val, self.table, self.arch["max_len"])
-        self.net_ = DriftSenseNet(self.table.vectors, **self.arch)
+        table, pool_rows = self._augment_pool(train, rng)
+        self.net_ = DriftSenseNet(table, **self.arch)
         n_pos = float(train_b.labels.sum())
         pos_weight = torch.tensor((len(train_b) - n_pos) / max(n_pos, 1.0))  # class weight
         optim = torch.optim.AdamW(
@@ -249,6 +330,10 @@ class DriftSense:
         for epoch in range(self.epochs):
             self.net_.train()
             for _, b in train_b.batches(self.batch_size, rng):
+                if self.augment_rate > 0:
+                    b = insert_benign_lines(
+                        b, rng, self.augment_rate, pool_rows, self.arch["max_len"]
+                    )
                 logit = self.net_(b["rows"], b["gaps"], b["mask"])
                 loss = self._loss(logit, b["labels"], pos_weight)
                 optim.zero_grad()
@@ -270,8 +355,30 @@ class DriftSense:
                 if bad >= self.patience:
                     break
         self.net_.load_state_dict(best_state)
+        self.net_.set_templates(self.table.vectors)  # drop the training-only blended rows
         self.epochs_run_ = len(self.history_)
         return self
+
+    def _augment_pool(self, train: pl.DataFrame, rng: np.random.Generator):
+        """The lookup table used while training, and the rows extra lines are drawn from.
+
+        Known benign templates keep their usual rows. Blended vectors get extra rows at the
+        END of the table, so every real row keeps its index; `fit` removes them afterwards.
+        """
+        if self.augment_rate <= 0:
+            return self.table.vectors, np.empty(0, dtype=np.int64)
+        ids = benign_templates(train, self.augment_max_anomaly_rate)
+        known = self.table.rows(ids)
+        known = known[known != UNK_ROW]
+        # pool rows are drawn uniformly, so blends make up `augment_blend` of the extra lines
+        share = min(self.augment_blend, 0.8) if self.arch["semantic"] else 0.0  # ID: no vectors
+        n_blend = int(round(len(known) * share / (1 - share)))
+        blends = blended_vectors(self.table.vectors[known], n_blend, rng)
+        table = np.vstack([self.table.vectors, blends]).astype(np.float32)
+        blend_rows = np.arange(len(self.table.vectors), len(table))
+        if self.log:
+            self.log(f"  augmentation: {len(known)} benign templates + {len(blends)} blends")
+        return table, np.concatenate([known, blend_rows]).astype(np.int64)
 
     def score(self, sessions: pl.DataFrame) -> np.ndarray:
         return self._scores(SessionBatcher(sessions, self.table, self.arch["max_len"]))
@@ -293,6 +400,8 @@ class DriftSense:
             **self.arch,
             "lr": self.lr,
             "batch_size": self.batch_size,
+            "augment_rate": self.augment_rate,
+            "augment_blend": self.augment_blend,
             "epochs_run": self.epochs_run_,
             "n_parameters": sum(p.numel() for p in self.net_.parameters()),
         }
@@ -314,7 +423,14 @@ class DriftSense:
                 "template_ids": torch.from_numpy(self.table.ids),
                 "template_vectors": torch.from_numpy(self.table.vectors[2:]),
                 "history": self.history_,
-                "train_settings": {"lr": self.lr, "batch_size": self.batch_size, "loss": self.loss},
+                "train_settings": {
+                    "lr": self.lr,
+                    "batch_size": self.batch_size,
+                    "loss": self.loss,
+                    "augment_rate": self.augment_rate,
+                    "augment_blend": self.augment_blend,
+                    "augment_max_anomaly_rate": self.augment_max_anomaly_rate,
+                },
             },
             path,
         )

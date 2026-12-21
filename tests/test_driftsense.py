@@ -10,6 +10,9 @@ from driftsense.models.driftsense import (
     DriftSenseNet,
     SessionBatcher,
     TemplateTable,
+    benign_templates,
+    blended_vectors,
+    insert_benign_lines,
 )
 
 
@@ -108,6 +111,58 @@ def test_ablation_variants_train_and_reload(tmp_path):
         model.save(tmp_path / "m.pt")
         loaded = DriftSense.load(tmp_path / "m.pt")
         assert np.allclose(model.score(train), loaded.score(train), atol=1e-5)
+
+
+def test_benign_templates_skip_error_messages():
+    # template 5 only ever appears in anomalies (an error message); 1-4 are everyday lines
+    train = _sessions([[1, 2, 3, 4]] * 40 + [[1, 2, 5]] * 10, [0] * 40 + [1] * 10)
+    # 1 and 2 occur in all 50 sessions, 10 of them anomalous: anomaly rate 0.2
+    assert benign_templates(train, max_anomaly_rate=0.1).tolist() == [3, 4]
+    assert benign_templates(train, max_anomaly_rate=0.9).tolist() == [1, 2, 3, 4]  # never 5
+
+
+def test_blended_vectors_are_new_unit_vectors():
+    vectors = _embeddings()[1]
+    blends = blended_vectors(vectors, 20, np.random.default_rng(0))
+    assert blends.shape == (20, 8)
+    assert np.allclose(np.linalg.norm(blends, axis=1), 1.0, atol=1e-5)
+    assert np.max(blends @ vectors.T) < 0.9999  # never an exact copy of a known message
+
+
+def test_insert_benign_lines_adds_one_line_and_keeps_the_rest():
+    data = SessionBatcher(_sessions([[1, 2, 3], [4]], [0, 1]), TemplateTable(*_embeddings()))
+    b = data.batch(np.array([0, 1]))
+    out = insert_benign_lines(b, np.random.default_rng(0), 1.0, np.array([99]), max_len=128)
+    assert out["labels"].tolist() == [0.0, 1.0]  # labels never change
+    assert (~out["mask"]).sum(dim=1).tolist() == [4, 2]
+    for i, original in enumerate(b["rows"].tolist()):
+        kept = [r for r in out["rows"][i].tolist() if r not in (99, PAD_ROW)]
+        assert kept == [r for r in original if r != PAD_ROW]  # same lines, same order
+        assert out["rows"][i].tolist().count(99) == 1
+    same = insert_benign_lines(b, np.random.default_rng(0), 0.0, np.array([99]), max_len=128)
+    assert same is b  # rate 0: untouched
+    capped = insert_benign_lines(b, np.random.default_rng(0), 1.0, np.array([99]), max_len=3)
+    assert capped["rows"].shape[1] == 3  # never longer than the position table
+
+
+def test_augmented_model_saves_without_training_only_rows(tmp_path):
+    train = _sessions([[1, 2, 3, 4]] * 40 + [[1, 2]] * 10, [0] * 40 + [1] * 10)
+    model = DriftSense(
+        _embeddings(),
+        d=16,
+        layers=1,
+        heads=2,
+        ff=32,
+        epochs=2,
+        batch_size=16,
+        log=None,
+        augment_rate=0.5,
+    ).fit(train, train, seed=0)
+    assert model.net_.table.shape[0] == model.table.vectors.shape[0]  # blends removed
+    model.save(tmp_path / "m.pt")
+    loaded = DriftSense.load(tmp_path / "m.pt")
+    assert loaded.augment_rate == 0.5
+    assert np.allclose(model.score(train), loaded.score(train), atol=1e-5)
 
 
 def test_id_variant_treats_new_templates_as_unknown():

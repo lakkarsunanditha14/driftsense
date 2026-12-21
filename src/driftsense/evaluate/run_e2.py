@@ -39,13 +39,14 @@ from driftsense.models.baselines import MODELS, SplitData
 from driftsense.models.deeplog import DeepLog
 from driftsense.models.driftsense import DriftSense
 
-MODEL_ORDER = ("pca_semi", "iforest_unsup", "lightgbm", "deeplog", "driftsense")
+MODEL_ORDER = ("pca_semi", "iforest_unsup", "lightgbm", "deeplog", "driftsense", "driftsense_aug")
 COLORS = {
     "pca_semi": "#9aa5b1",
     "iforest_unsup": "#c9a227",
     "lightgbm": "#2e9e5b",
     "deeplog": "#f47230",
     "driftsense": "#257de0",
+    "driftsense_aug": "#6b4fbb",  # v1.1: trained with benign extra lines (E9)
 }
 
 
@@ -113,10 +114,12 @@ def run_seed(seed, cfg, split, scenarios) -> list[dict]:
         threshold = best_f1_threshold(val_d.labels, model.score(val_d))
         record(name, lambda sc, m=model: m.score(split_data(vectorizer, sc["ids"])), threshold)
 
-    deeplog = DeepLog(**load_yaml(cfg["deeplog_config"])["model"])
-    deeplog.fit(split["train"], split["val"], seed=seed)
-    threshold = best_f1_threshold(split["val"]["label"].to_numpy(), deeplog.score(split["val"]))
-    record("deeplog", lambda sc: deeplog.score(sc["ids"]), threshold)
+    if cfg.get("deeplog", True):  # E9 compares DriftSense variants only
+        deeplog = DeepLog(**load_yaml(cfg["deeplog_config"])["model"])
+        deeplog.fit(split["train"], split["val"], seed=seed)
+        val_scores = deeplog.score(split["val"])
+        threshold = best_f1_threshold(split["val"]["label"].to_numpy(), val_scores)
+        record("deeplog", lambda sc: deeplog.score(sc["ids"]), threshold)
 
     path = Path(cfg["checkpoint_pattern"].format(seed=seed))
     if not path.exists():
@@ -137,7 +140,7 @@ def run_seed(seed, cfg, split, scenarios) -> list[dict]:
             model.extend_templates(np.array(sc["new_ids"]), sc["vectors"])
         return model.score(sc["text"])
 
-    record("driftsense", driftsense_scores, threshold)
+    record(cfg.get("driftsense_name", "driftsense"), driftsense_scores, threshold)
     return rows
 
 

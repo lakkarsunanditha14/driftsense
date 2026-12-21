@@ -1,0 +1,23 @@
+# E9 (v1.1): the E1 DriftSense model, trained with benign extra lines.
+# Same architecture and training settings as configs/e1_driftsense_full.yaml; only the
+# three augment_* settings are new. They were chosen on VALIDATION data only, from a
+# 6-setting quick check (10% of training data, DriftBench applied to validation), BEFORE any
+# test-split result; see docs/CHANGELOG_SCOPE.md, 2026-12-21. Never tuned on test.
+sessions: data/processed/hdfs_sessions.parquet
+embeddings: data/processed/hdfs_embeddings.npz
+threads: 4
+model:
+  d: 64
+  layers: 1
+  heads: 4
+  ff: 128
+  dropout: 0.0
+  max_len: 128
+  lr: 0.0006363683932586005
+  weight_decay: 0.01
+  batch_size: 128
+  epochs: 8
+  patience: 2
+  augment_rate: 0.1              # share of training sessions that get one extra benign line
+  augment_blend: 0.0             # known benign messages only (no blended vectors)
+  augment_max_anomaly_rate: 0.1  # "benign" = in normal sessions, <=10% of them anomalous
