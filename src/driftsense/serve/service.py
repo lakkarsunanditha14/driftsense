@@ -20,6 +20,7 @@ import polars as pl
 
 from driftsense.data.drain import Drain
 from driftsense.data.parse import MASKS
+from driftsense.drift.monitor import DriftMonitor
 from driftsense.evaluate.conformal import ConformalCalibrator
 from driftsense.export.onnx_model import OnnxScorer
 from driftsense.models.driftsense import SessionBatcher, TemplateTable
@@ -78,6 +79,10 @@ class DriftSenseService:
         self.conformal_threshold = cal["conformal_threshold"]
         self.calibrator = ConformalCalibrator().fit(np.array(cal["calibration_scores"]))
         self.embedder = embedder
+        # drift monitor (C3, v1.1); bundles built before v1.1 have none
+        self.monitor, self.monitor_window = (
+            DriftMonitor.load(bundle_dir) if (bundle_dir / "monitor.json").exists() else (None, 0)
+        )
         self.new_texts: dict[str, int] = {}  # masked text -> learned template id
         self._lock = threading.Lock()
 
@@ -166,6 +171,11 @@ class DriftSenseService:
             "lines": line_info,
         }
 
+    def session_vector(self, template_ids: list[int]) -> np.ndarray:
+        """Mean MiniLM vector of a session's lines: what the drift monitor compares."""
+        table = self.scorer.table
+        return table.vectors[table.rows(np.array(template_ids))].mean(axis=0)
+
     def info(self) -> dict:
         return {
             "templates_trained": self.n_trained,
@@ -177,4 +187,6 @@ class DriftSenseService:
             "calibration_sessions": self.calibrator.n,
             "max_lines_per_session": self.scorer.max_len,
             "semantic_embedder": self.embedder is not None,
+            "drift_monitor": self.monitor is not None,
+            "drift_window": self.monitor_window,
         }

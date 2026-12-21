@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { DEMO, type ReplayInfo } from './api'
+import { DEMO, type ReplayInfo, type Update } from './api'
+import { DriftPanel } from './DriftPanel'
 import { ScorePlot } from './ScorePlot'
 import { SessionInspector } from './SessionInspector'
 import { useStream, type Flagged } from './useStream'
@@ -8,6 +9,11 @@ const SPEEDS = [
   { value: 60, label: '1 min per second' },
   { value: 600, label: '10 min per second' },
   { value: 3000, label: '50 min per second' },
+]
+const UPDATES: { value: Update; label: string }[] = [
+  { value: 'none', label: 'None (real logs)' },
+  { value: 'reword', label: 'Reworded messages' },
+  { value: 'new_message', label: 'New message type' },
 ]
 const number = new Intl.NumberFormat('en')
 const LIST_LIMIT = 300
@@ -19,9 +25,18 @@ function stateOf(f: Flagged): 'alert' | 'provisional' | 'cleared' {
 
 const STATE_NAME = { alert: 'Alert', provisional: 'Provisional', cleared: 'Cleared' }
 
-export function LiveMonitor({ threshold, replay }: { threshold: number; replay: ReplayInfo | null }) {
+export function LiveMonitor({
+  threshold,
+  replay,
+  driftWindow,
+}: {
+  threshold: number
+  replay: ReplayInfo | null
+  driftWindow?: number
+}) {
   const stream = useStream()
   const [speed, setSpeed] = useState(600)
+  const [update, setUpdate] = useState<Update>('none')
   const [selected, setSelected] = useState<string | null>(null)
   const running = stream.phase === 'running'
   const chosen = stream.flagged.find((f) => f.latest.block_id === selected) ?? null
@@ -62,6 +77,16 @@ export function LiveMonitor({ threshold, replay }: { threshold: number; replay: 
               ))}
             </select>
           </label>
+          <label>
+            Software update half-way
+            <select value={update} disabled={running} onChange={(e) => setUpdate(e.target.value as Update)}>
+              {UPDATES.map((u) => (
+                <option key={u.value} value={u.value}>
+                  {u.label}
+                </option>
+              ))}
+            </select>
+          </label>
           {running ? (
             <button type="button" className="secondary" onClick={stream.stop}>
               Stop replay
@@ -71,7 +96,7 @@ export function LiveMonitor({ threshold, replay }: { threshold: number; replay: 
               type="button"
               onClick={() => {
                 setSelected(null)
-                stream.start(speed)
+                stream.start(speed, update)
               }}
             >
               {stream.phase === 'idle' ? 'Start replay' : 'Replay again'}
@@ -103,6 +128,9 @@ export function LiveMonitor({ threshold, replay }: { threshold: number; replay: 
           {stream.done.missed} missed, {stream.done.false_alerts} false alarms in the final verdicts.{' '}
           {stream.done.normal_blocks_with_a_provisional_alert} normal blocks had a provisional alert
           that cleared once their remaining lines arrived.
+          {stream.done.drift_checks !== undefined &&
+            ` The drift monitor raised an alarm in ${stream.done.drift_alarms} of ${stream.done.drift_checks} checks` +
+              (stream.done.first_drift_alarm ? `, first at check ${stream.done.first_drift_alarm}.` : '.')}
         </p>
       ) : (
         <dl className="counters">
@@ -123,6 +151,10 @@ export function LiveMonitor({ threshold, replay }: { threshold: number; replay: 
             <dd className={active ? 'hot' : undefined}>{active}</dd>
           </div>
         </dl>
+      )}
+
+      {(stream.phase !== 'idle' || stream.checks.length > 0) && (
+        <DriftPanel checks={stream.checks} update={stream.update} window={driftWindow} />
       )}
 
       <div className="workbench">

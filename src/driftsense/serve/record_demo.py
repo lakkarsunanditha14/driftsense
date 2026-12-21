@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 
 from driftsense.serve.app import VERSION, default_embedder
-from driftsense.serve.replay import replay_events
+from driftsense.serve.replay import DRIFTS, replay_events
 from driftsense.serve.service import DriftSenseService
 
 EXAMPLES = Path(__file__).parent / "example_session.json"
@@ -35,11 +35,11 @@ def compact(event: dict) -> dict:
     return event
 
 
-async def record(service: DriftSenseService, bundle: Path) -> list[dict]:
+async def record(service: DriftSenseService, bundle: Path, drift: str = "none") -> list[dict]:
     labels = json.loads((bundle / "replay_labels.json").read_text(encoding="utf-8"))
     events, last_tick_lines = [], -TICK_LINES
     async for event in replay_events(
-        service, bundle / "replay.log", labels, speed=0, idle_s=60, tick_every_s=0
+        service, bundle / "replay.log", labels, speed=0, idle_s=60, tick_every_s=0, drift=drift
     ):
         if event["type"] == "tick":  # one progress tick per TICK_LINES lines is plenty
             if event["lines"] - last_tick_lines < TICK_LINES:
@@ -61,7 +61,6 @@ def main() -> None:
     with_error = normal[:5] + [WRITE_ERROR] + normal[5:]
     scores = {"normal": service.score(normal), "withError": service.score(with_error)}
 
-    events = asyncio.run(record(service, args.bundle))
     with (args.bundle / "replay.log").open(encoding="utf-8") as handle:
         n_lines = sum(1 for _ in handle)
     labels = json.loads((args.bundle / "replay_labels.json").read_text(encoding="utf-8"))
@@ -71,15 +70,20 @@ def main() -> None:
         "scores": scores,
     }
     (args.out / "snapshot.json").write_text(json.dumps(snapshot), encoding="utf-8")
-    (args.out / "replay_events.json").write_text(
-        json.dumps(events, separators=(",", ":")), encoding="utf-8"
-    )
-    done = events[-1]
-    print(
-        f"{len(events)} events, {(args.out / 'replay_events.json').stat().st_size / 1e6:.1f} MB;"
-        f" done: {done['true_alerts']}/{done['anomalies']} caught, {done['false_alerts']} false"
-        f"; example scores {scores['normal']['score']:.2f} / {scores['withError']['score']:.2f}"
-    )
+    # one recording per simulated software update (v1.1), each with a fresh service so
+    # message types learned online in one run do not leak into the next
+    for drift in DRIFTS:
+        fresh = DriftSenseService(args.bundle, embedder=default_embedder(args.bundle))
+        events = asyncio.run(record(fresh, args.bundle, drift))
+        name = "replay_events.json" if drift == "none" else f"replay_events_{drift}.json"
+        (args.out / name).write_text(json.dumps(events, separators=(",", ":")), encoding="utf-8")
+        done = events[-1]
+        print(
+            f"{drift}: {len(events)} events, {(args.out / name).stat().st_size / 1e6:.1f} MB;"
+            f" {done['true_alerts']}/{done['anomalies']} caught, {done['false_alerts']} false;"
+            f" drift alarms {done.get('drift_alarms')}/{done.get('drift_checks')}"
+        )
+    print(f"example scores {scores['normal']['score']:.2f} / {scores['withError']['score']:.2f}")
 
 
 if __name__ == "__main__":

@@ -18,7 +18,9 @@ its threshold. No labels are needed anywhere.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 from scipy.stats import ks_2samp
@@ -99,3 +101,72 @@ class DriftMonitor:
         values = self.signals(window)
         fired = [name for name in SIGNALS if values[name] > self.thresholds[name]]
         return {**values, "alarm": bool(fired), "fired": fired}
+
+    # ---- saving, for the live service (v1.1) ------------------------------------------
+    def save(self, folder: Path, window: int) -> None:
+        """Write monitor.json (thresholds, settings) and monitor.npz (the reference)."""
+        folder = Path(folder)
+        np.savez(
+            folder / "monitor.npz",
+            ref_vectors=self.ref_vectors_.astype(np.float32),
+            ref_scores=np.asarray(self.ref_scores_, dtype=np.float32),
+        )
+        settings = {
+            "window": window,
+            "sample_size": self.sample_size,
+            "margin": self.margin,
+            "seed": self.seed,
+            "bandwidth": self.bandwidth_,
+            "ref_unknown_rate": self.ref_unknown_rate_,
+            "thresholds": self.thresholds,
+        }
+        (folder / "monitor.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
+
+    @classmethod
+    def load(cls, folder: Path) -> tuple[DriftMonitor, int]:
+        """The saved monitor and its window size (sessions per check)."""
+        folder = Path(folder)
+        settings = json.loads((folder / "monitor.json").read_text(encoding="utf-8"))
+        ref = np.load(folder / "monitor.npz")
+        monitor = cls(settings["sample_size"], settings["margin"], settings["seed"])
+        monitor.thresholds = settings["thresholds"]
+        monitor.rng_ = np.random.default_rng(settings["seed"])
+        monitor.ref_vectors_ = ref["ref_vectors"]
+        monitor.ref_scores_ = ref["ref_scores"]
+        monitor.bandwidth_ = settings["bandwidth"]
+        monitor.ref_unknown_rate_ = settings["ref_unknown_rate"]
+        return monitor, int(settings["window"])
+
+
+class LiveDriftMonitor:
+    """Collects live session verdicts and checks every `window` of them (v1.1).
+
+    Live verdicts can be provisional (a block that is still open), so a block may be
+    counted more than once; the clean replay raises no alarm with this (checked in tests
+    and in docs/experiments.md).
+    """
+
+    def __init__(self, monitor: DriftMonitor, window: int):
+        self.monitor, self.window = monitor, window
+        self.buffer: list[tuple[int, int, np.ndarray, float]] = []
+        self.checks = 0
+
+    def add(self, n_lines: int, n_unknown: int, vector: np.ndarray, score: float) -> dict | None:
+        self.buffer.append((n_lines, n_unknown, vector, score))
+        if len(self.buffer) < self.window:
+            return None
+        lines, unknown, vectors, scores = zip(*self.buffer, strict=True)
+        self.buffer = []
+        self.checks += 1
+        result = self.monitor.check(
+            Window(sum(lines), sum(unknown), np.stack(vectors), np.array(scores))
+        )
+        return {
+            "type": "drift",
+            "check": self.checks,
+            "sessions": self.window,
+            **{name: round(float(result[name]), 5) for name in SIGNALS},
+            "thresholds": {k: round(float(v), 5) for k, v in self.monitor.thresholds.items()},
+            "alarm": result["alarm"],
+            "fired": result["fired"],
+        }

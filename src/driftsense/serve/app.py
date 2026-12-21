@@ -99,11 +99,17 @@ def create_app(
         websocket: WebSocket,
         speed: float = Query(60.0, ge=0, le=100_000, description="log seconds per second"),
         idle_s: float = Query(60.0, gt=0, le=3600, description="quiet time before scoring"),
+        drift: str = Query(
+            "none",
+            pattern="^(none|reword|new_message)$",
+            description="simulate a software update half-way through the replay",
+        ),
     ):
         """Replay real logs line by line and push live verdicts.
 
         Messages (JSON): `session` = a verdict for one block (provisional or final),
-        `tick` = progress, `done` = summary against the true labels, `error`.
+        `tick` = progress, `drift` = a drift-monitor check, `update` = the simulated
+        software update starts, `done` = summary against the true labels, `error`.
         """
         await websocket.accept()
         log, labels = replay_files()
@@ -113,7 +119,7 @@ def create_app(
             return
         try:
             async for event in replay_events(
-                app.state.service, log, labels, speed=speed, idle_s=idle_s
+                app.state.service, log, labels, speed=speed, idle_s=idle_s, drift=drift
             ):
                 await websocket.send_json(event)
             await websocket.close()

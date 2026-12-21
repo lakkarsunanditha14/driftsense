@@ -28,7 +28,7 @@ falls apart, even though nothing is actually wrong.
 | **Semantic sessions** | Each log line becomes a MiniLM sentence embedding of its template, plus the time gap to the previous line. A small Transformer (1 layer, 64-d, 77k parameters) with attention pooling scores the whole session. |
 | **C1: DriftBench** | A seeded benchmark of "software update" changes applied to the test logs: reworded, word added, word removed, split, merged, new message and reordered, at 5–30% of lines. |
 | **C2: Conformal alerts** | A conformal p-value for every session, from 55,468 normal calibration sessions. |
-| **C3: Drift monitor and adaptation** | An MMD test on session embeddings raises a drift alarm. Label-free recalibration (A1) then recovers most of the loss. Evaluated offline; not yet wired into the live service. |
+| **C3: Drift monitor and adaptation** | Three label-free signals (share of unseen message types, MMD on session meanings, score shift) raise a drift alarm. **Live in the service and dashboard since v1.1**: on the replay it stays quiet on the real logs (0 of 41 checks) and alarms after a simulated rewording update (34 of 41). Label-free recalibration (A1) is evaluated offline. |
 | **C4: Explanations** | Attention weights and line occlusion point to the lines behind an alert, and both are tested for faithfulness. |
 | **Serving** | ONNX Runtime (about 3 ms per session), a FastAPI service with a WebSocket live stream, and a React dashboard. |
 
@@ -90,7 +90,7 @@ Needs Python 3.11 with [uv](https://docs.astral.sh/uv/), and Node.js 22 or newer
 
 ```powershell
 uv sync                                                # install
-uv run pytest                                          # 105 tests
+uv run pytest                                          # 110 tests
 uv run uvicorn driftsense.serve.app:app --port 8000    # API: http://localhost:8000/docs
 ```
 

@@ -456,11 +456,12 @@ exactly), the MiniLM table and the calibration scores. A FastAPI service offers:
 <p>In the replay, all 147 anomalies are caught with zero final false alarms, and final scores
 match the offline ones to within 5.5&times;10<sup>-5</sup>.</p>
 <p>A React and TypeScript dashboard shows the live stream, a scoring page, the DriftBench
-curves and the benchmarks. A multi-stage Dockerfile and GitHub Actions CI (ruff, 105 pytest
+curves and the benchmarks. A multi-stage Dockerfile and GitHub Actions CI (ruff, 110 pytest
 tests, a dashboard build and a Docker build) make the system reproducible.</p>
-<p>The service runs the v1.1 model chosen in Section 6.8. A free static Hugging Face Space plays back a recording of the real model's stream. The
-drift monitor and recalibration are evaluated offline and are not yet wired into the live
-service.</p>
+<p>The service runs the v1.1 model chosen in Section 6.8. A free static Hugging Face Space plays back a recording of the real model's stream.
+Since v1.1 the drift monitor runs in the live stream, checking every 300 scored blocks. On the
+replay it raises no alarm on the real logs (0 of 41 checks) and alarms from the first check
+after a simulated rewording update (34 of 41). Recalibration is still offline.</p>
 
 <h2>9&ensp;Limitations and threats to validity</h2>
 <ul>
@@ -493,7 +494,7 @@ logs, time alone breaks that. The whole system trains and serves on a laptop CPU
 <p>Next steps:</p>
 <ul>
 <li>making augmentation stable across seeds, so selection is not needed;</li>
-<li>wiring the monitor into the live service;</li>
+<li>letting the live service recalibrate itself after a drift alarm;</li>
 <li>evaluating on logs that drifted naturally across real software versions.</li>
 </ul>
 

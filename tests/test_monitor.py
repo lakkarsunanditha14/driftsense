@@ -36,3 +36,30 @@ def test_monitor_stays_quiet_on_clean_data_and_alarms_on_each_kind_of_drift():
     assert monitor.check(_window(rng, unknown=400))["fired"] == ["unknown_rate"]
     assert "mmd" in monitor.check(_window(rng, shift=1.5))["fired"]
     assert "score_ks" in monitor.check(_window(rng, score_shift=1.0))["fired"]
+
+
+def test_saved_monitor_gives_the_same_verdicts(tmp_path):
+    rng = np.random.default_rng(1)
+    monitor = DriftMonitor().fit_reference(_window(rng, n=2000))
+    monitor.fit_thresholds([_window(rng) for _ in range(10)])
+    monitor.save(tmp_path, window=50)
+    loaded, window = DriftMonitor.load(tmp_path)
+    assert window == 50 and loaded.thresholds == monitor.thresholds
+    drifted = _window(rng, unknown=400)
+    assert loaded.check(drifted)["fired"] == monitor.check(drifted)["fired"] == ["unknown_rate"]
+
+
+def test_live_monitor_checks_once_per_window():
+    from driftsense.drift.monitor import LiveDriftMonitor
+
+    rng = np.random.default_rng(2)
+    monitor = DriftMonitor().fit_reference(_window(rng, n=2000))
+    monitor.fit_thresholds([_window(rng) for _ in range(10)])
+    live = LiveDriftMonitor(monitor, window=100)
+    clean = _window(rng, n=100)
+    results = [live.add(10, 0, v, s) for v, s in zip(clean.vectors, clean.scores, strict=True)]
+    assert results[:-1] == [None] * 99
+    assert results[-1]["type"] == "drift" and results[-1]["check"] == 1
+    assert results[-1]["alarm"] is False and results[-1]["sessions"] == 100
+    new = [live.add(10, 3, v, s) for v, s in zip(clean.vectors, clean.scores, strict=True)]
+    assert new[-1]["alarm"] is True and new[-1]["fired"] == ["unknown_rate"]

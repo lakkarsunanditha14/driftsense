@@ -74,6 +74,8 @@ PyTorch give the same scores. See the [model card](model_card.md) for training d
 - `vectors.npz`: the MiniLM vector of every template;
 - `calibration.json`: the alert threshold (best F1 on validation) and the sorted
   calibration-normal scores for conformal p-values.
+- `monitor.json` and `monitor.npz`: the drift monitor's thresholds and its reference sample of
+  normal traffic (v1.1).
 
 **`serve.service`** does the work for each request:
 
@@ -92,7 +94,7 @@ PyTorch give the same scores. See the [model card](model_card.md) for training d
 | `POST /score` | score one session sent as raw log lines |
 | `GET /templates` | the known templates, including ones learned while serving |
 | `GET /replay` | facts about the built-in replay log |
-| `WS /ws/stream?speed=&idle_s=` | live stream: replays real test logs at a chosen speed |
+| `WS /ws/stream?speed=&idle_s=&drift=` | live stream: replays real test logs at a chosen speed; `drift=reword` or `new_message` simulates a software update half-way through |
 | `/` | the built React dashboard, when `frontend/dist` exists |
 
 ### Live stream
@@ -114,7 +116,7 @@ The dashboard is React 19 + TypeScript, built with Vite. It has five views:
 
 | View | What it shows |
 |---|---|
-| Live monitor | streaming score chart and the flagged-session feed, with the lines behind each alert |
+| Live monitor | streaming score chart, the drift monitor panel and the flagged-session feed, with the lines behind each alert |
 | Score logs | paste or pick log lines and score them |
 | Drift lab | E2 curves for every model and change type |
 | Benchmarks | E1, E5, E7 and E8 results |
@@ -134,16 +136,30 @@ The Drift lab and Benchmarks data comes from `results/` through `serve.dashboard
 The demo recording is the real model's output on the replay log, not made-up data. In the
 static demo, only scoring of new, custom lines needs the live service.
 
+## Drift monitor in the live service (v1.1)
+
+- `serve.bundle` fits the monitor with the P6.3 recipe on validation (reference = first 40%,
+  thresholds from clean windows of the next 30%) and saves `monitor.json` and `monitor.npz`.
+- During the replay, every 300 scored verdicts form one window. The stream sends a `drift`
+  event with the three signals, their limits and whether an alarm fired.
+- Verdicts can be provisional (a block still open), so a block may count more than once. On
+  the real replay this raises no alarm (0 of 41 checks).
+- The dashboard shows a status line, one mark per check and the latest signal values.
+
+| Replay (v1.1 model) | Drift alarms | Anomalies caught | False alerts |
+|---|---|---|---|
+| Real logs | 0 / 41 | 147 / 147 | 0 |
+| Rewording update half-way | 34 / 41, from the first check after the update | 147 / 147 | 0 |
+| New message half-way (20% of blocks) | 18 / 41, on and off | 147 / 147 | 2 |
+
 ## What is offline only
 
-The **drift monitor** and **recalibration** (C3) run in the experiments (`results/P6_monitor`,
-`results/E4_adaptation`). They are not yet part of the live service. Wiring them in means
-keeping a rolling window of 1,000 scored sessions and raising an alarm when the unknown-line
-rate, the MMD on session vectors or the score distribution moves past its threshold.
+**Recalibration** (A1, E4) is still offline: the service shows the alarm and advises it, but
+does not change its own alert line.
 
 ## Tests and quality
 
-- 98 pytest tests: parsing, sessions, the model, conformal, DriftBench, the monitor, ONNX
+- 110 pytest tests: parsing, sessions, the model, conformal, DriftBench, the monitor, ONNX
   parity, the API, the stream and the demo recording.
 - ruff for lint and format, and pre-commit hooks.
 - `docs/CHANGELOG_SCOPE.md` records every change of plan and why.

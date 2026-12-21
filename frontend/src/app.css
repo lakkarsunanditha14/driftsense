@@ -919,3 +919,143 @@ tbody th {
   border-left: 4px solid var(--provisional);
   font-size: var(--step--1);
 }
+
+/* Drift monitor (C3, v1.1): a system-level warning, so it uses the amber state colour
+   with an icon and words, never colour alone. */
+.drift {
+  margin: 1.5rem 0;
+  padding: 0.9rem 1rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--rule);
+}
+
+.drift:has(.drift-status.is-alarm) {
+  border-left-color: var(--provisional);
+}
+
+.drift:has(.drift-status.is-clear) {
+  border-left-color: var(--normal);
+}
+
+.drift-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.drift h2 {
+  margin: 0;
+  font-size: var(--step-0);
+}
+
+.drift-status {
+  margin: 0;
+  color: var(--muted);
+}
+
+.drift-status span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85em;
+}
+
+.drift-status.is-clear {
+  color: var(--normal);
+  font-weight: 600;
+}
+
+.drift-status.is-clear span {
+  background: var(--normal);
+}
+
+.drift-status.is-alarm {
+  color: var(--provisional);
+  font-weight: 650;
+}
+
+.drift-status.is-alarm span {
+  background: var(--provisional);
+}
+
+.drift-update {
+  margin: 0.5rem 0 0;
+  font-size: var(--step--1);
+}
+
+.drift-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0.75rem 0 0.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.drift-strip li {
+  width: 12px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--normal);
+  opacity: 0.45;
+}
+
+.drift-strip li.is-alarm {
+  background: var(--provisional);
+  opacity: 1;
+}
+
+.drift-count {
+  margin: 0 0 0.75rem;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.drift-signals {
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+.drift-signals caption {
+  text-align: left;
+  color: var(--muted);
+  padding-bottom: 0.25rem;
+}
+
+.drift-signals th,
+.drift-signals td {
+  padding: 0.25rem 1.25rem 0.25rem 0;
+  text-align: left;
+  font-weight: 400;
+}
+
+.drift-signals thead th {
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+}
+
+.drift-signals td {
+  font-family: var(--log);
+}
+
+.drift-signals tr.is-alarm th,
+.drift-signals tr.is-alarm td {
+  font-weight: 650;
+}
+
+.drift-signals .fired {
+  font-family: var(--ui);
+  color: var(--provisional);
+}
+
+.drift-advice {
+  margin: 0.75rem 0 0;
+  max-width: 52em;
+}

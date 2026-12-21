@@ -196,6 +196,54 @@ def test_live_stream_scores_every_block(client):
     assert any(e["type"] == "tick" for e in events)
 
 
+def test_simulated_updates_change_lines_but_not_blocks():
+    import numpy as np
+
+    from driftsense.serve.replay import simulate_update
+
+    rng = np.random.default_rng(0)
+    reworded = simulate_update(NORMAL[0], "reword", rng)
+    assert reworded == [NORMAL[0].replace("Receiving block", "Getting block")]
+    assert simulate_update(NORMAL[1], "reword", rng) == [NORMAL[1]]
+    added = [simulate_update(NORMAL[0], "new_message", rng) for _ in range(200)]
+    extra = [lines[1] for lines in added if len(lines) == 2]
+    assert 10 < len(extra) < 80  # about 20%
+    assert "Checksum verified for blk_1" in extra[0] and extra[0][:13] == NORMAL[0][:13]
+
+
+def test_stream_with_a_monitor_sends_drift_checks(bundle, tmp_path):
+    import shutil
+
+    from driftsense.drift.monitor import DriftMonitor, Window
+
+    path, vectors = bundle
+    folder = tmp_path / "bundle"
+    shutil.copytree(path, folder)
+    rng = np.random.default_rng(0)
+    reference = Window(30, 0, rng.normal(size=(20, 384)).astype(np.float32), rng.normal(size=20))
+    monitor = DriftMonitor(sample_size=20).fit_reference(reference)
+    monitor.thresholds = {"unknown_rate": 0.005, "mmd": 99.0, "score_ks": 1.0}
+    monitor.save(folder, window=2)
+    with TestClient(create_app(folder, embedder=FakeEmbedder(vectors))) as c:
+        assert c.get("/health").json()["model"]["drift_monitor"] is True
+        for drift, expect_alarm in (("none", False), ("reword", True)):
+            events = []
+            with c.websocket_connect(f"/ws/stream?speed=0&idle_s=5&drift={drift}") as ws:
+                while not events or events[-1]["type"] != "done":
+                    events.append(ws.receive_json())
+            checks = [e for e in events if e["type"] == "drift"]
+            assert checks and checks[0]["sessions"] == 2
+            assert any(e["alarm"] for e in checks) is expect_alarm
+            assert events[-1]["drift_checks"] == len(checks)
+            assert (events[0]["type"] == "update") is (drift != "none")
+
+
+def test_stream_rejects_an_unknown_drift(client):
+    with pytest.raises(Exception):  # noqa: B017 - the socket is closed with a 1008 policy error
+        with client.websocket_connect("/ws/stream?drift=bogus") as ws:
+            ws.receive_json()
+
+
 def test_session_tracker_groups_lines_by_block(bundle):
     from driftsense.serve.replay import SessionTracker
     from driftsense.serve.service import DriftSenseService

@@ -78,7 +78,11 @@ function App() {
 
       <main className="page">
         {status.kind === 'online' && view === 'live' && (
-          <LiveMonitor threshold={status.health.model.alert_threshold} replay={status.replay} />
+          <LiveMonitor
+            threshold={status.health.model.alert_threshold}
+            replay={status.replay}
+            driftWindow={status.health.model.drift_window}
+          />
         )}
         {status.kind === 'online' && view === 'score' && <ScoreLogs />}
         {view === 'drift' && <DriftLab />}

@@ -6,6 +6,8 @@
     calibration.json alert threshold (best F1 on validation, as in every experiment),
                      sorted calibration-normal scores (conformal p-values, C2) and the
                      conformal threshold at the configured alpha
+    monitor.json/.npz the drift monitor (C3, v1.1): reference = first 40% of validation
+                     (time order), alarm thresholds from clean windows of the next 30%
 
 Run:
     uv run python -m driftsense.serve.bundle --config configs/serve.yaml
@@ -22,8 +24,10 @@ import numpy as np
 import polars as pl
 import yaml
 
+from driftsense.drift.monitor import DriftMonitor, Window
 from driftsense.evaluate.conformal import ConformalCalibrator
 from driftsense.evaluate.metrics import best_f1_threshold
+from driftsense.evaluate.run_monitor import session_means
 from driftsense.export.onnx_model import OnnxScorer, export_onnx
 from driftsense.models.driftsense import DriftSense
 
@@ -55,12 +59,32 @@ def build_bundle(cfg: dict) -> dict:
         "calibration_scores": calib_scores.round(5).tolist(),
     }
     (out / "calibration.json").write_text(json.dumps(calibration), encoding="utf-8")
+    monitor = fit_monitor(model, scorer, val, cfg)
+    monitor.save(out, cfg["monitor_window"])
     if Path(cfg["embedding_cache"]).exists():  # lets the API embed known texts offline
         shutil.copy(cfg["embedding_cache"], out / "minilm_cache.npz")
     return {k: v for k, v in calibration.items() if k != "calibration_scores"} | {
         "templates": len(templates),
         "calibration_sessions": len(calib_scores),
+        "monitor_thresholds": monitor.thresholds,
     }
+
+
+def fit_monitor(model: DriftSense, scorer, val: pl.DataFrame, cfg: dict) -> DriftMonitor:
+    """The P6.3 recipe on validation, with the window size used live."""
+    val = val.sort("start")
+    n_ref = int(val.height * cfg["monitor_reference_share"])
+    n_tune = int(val.height * cfg["monitor_tuning_share"])
+    size = cfg["monitor_window"]
+
+    def window(part: pl.DataFrame) -> Window:
+        return Window(int(part["n_lines"].sum()), 0, session_means(part, model), scorer.score(part))
+
+    tuning = val.slice(n_ref, n_tune)
+    monitor = DriftMonitor(seed=0).fit_reference(window(val.slice(0, n_ref)))
+    return monitor.fit_thresholds(
+        [window(tuning.slice(i, size)) for i in range(0, tuning.height - size + 1, size)]
+    )
 
 
 def main() -> None:

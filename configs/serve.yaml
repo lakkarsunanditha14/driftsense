@@ -8,3 +8,7 @@ conformal_alpha: 0.01     # shown alongside the alert threshold (E3: holds only 
 # P8.3: live replay of real test logs (built into the bundle folder)
 replay_split: test
 replay_minutes: 5          # blocks whose first line falls in the first N minutes of the split
+# v1.1: the drift monitor (C3) in the live service; P6.3 recipe on validation
+monitor_window: 300              # live sessions per drift check
+monitor_reference_share: 0.4     # first 40% of validation = normal traffic
+monitor_tuning_share: 0.3        # next 30% = clean windows that set the alarm thresholds

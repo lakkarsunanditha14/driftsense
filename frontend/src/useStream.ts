@@ -4,7 +4,10 @@ import {
   DEMO,
   streamUrl,
   type StreamDone,
+  type StreamDrift,
   type StreamEvent,
+  type StreamUpdate,
+  type Update,
   type StreamSession,
   type StreamTick,
 } from './api'
@@ -38,10 +41,13 @@ export function useStream() {
   const [flagged, setFlagged] = useState<Flagged[]>([])
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
+  const [checks, setChecks] = useState<StreamDrift[]>([])
+  const [update, setUpdate] = useState<StreamUpdate | null>(null)
 
   const points = useRef<Point[]>([])
   const flaggedMap = useRef(new Map<string, Flagged>())
   const latestTick = useRef<StreamTick | null>(null)
+  const driftChecks = useRef<StreamDrift[]>([])
   const dirty = useRef(false)
   const stopper = useRef<() => void>(() => {})
 
@@ -49,6 +55,7 @@ export function useStream() {
     if (!dirty.current) return
     dirty.current = false
     setTick(latestTick.current)
+    setChecks([...driftChecks.current])
     // alerting blocks first, then cleared ones; newest first within each group
     setFlagged(
       [...flaggedMap.current.values()].sort(
@@ -61,11 +68,13 @@ export function useStream() {
   useEffect(() => () => stopper.current(), [])
 
   const start = useCallback(
-    (speed: number) => {
+    (speed: number, change: Update = 'none') => {
       stopper.current()
       points.current = []
       flaggedMap.current = new Map()
       latestTick.current = null
+      driftChecks.current = []
+      setUpdate(null)
       dirty.current = true
       setDone(null)
       setError(null)
@@ -98,6 +107,10 @@ export function useStream() {
         } else if (event.type === 'tick') {
           if (event.log_time && event.log_time > clock) clock = event.log_time
           latestTick.current = event
+        } else if (event.type === 'drift') {
+          driftChecks.current.push(event)
+        } else if (event.type === 'update') {
+          setUpdate(event)
         } else if (event.type === 'done') {
           finished = true
           setDone(event)
@@ -121,7 +134,7 @@ export function useStream() {
           end()
         }
         void api
-          .replayEvents()
+          .replayEvents(change)
           .then(async (events) => {
             const pace = playbackClock(speed)
             for (const event of events) {
@@ -140,7 +153,7 @@ export function useStream() {
         return
       }
 
-      const ws = new WebSocket(streamUrl(speed))
+      const ws = new WebSocket(streamUrl(speed, change))
       stopper.current = () => ws.close()
       ws.onmessage = (message) => handle(JSON.parse(message.data as string) as StreamEvent)
       ws.onerror = () => {
@@ -153,7 +166,7 @@ export function useStream() {
 
   const stop = useCallback(() => stopper.current(), [])
 
-  return { phase, tick, done, flagged, error, version, points, start, stop }
+  return { phase, tick, done, flagged, error, version, points, checks, update, start, stop }
 }
 
 /** Milliseconds to wait before playing `event`: log time / speed, never more than 2 s

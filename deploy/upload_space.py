@@ -21,7 +21,13 @@ SPACE_ID = "nanditha-lakkarsu/driftsense"
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "frontend" / "dist-demo"  # npm run build:demo
 SPACE_CARD = ROOT / "deploy" / "space" / "README.md"  # uploaded as the Space's README.md
-NEEDED = ["index.html", "demo/snapshot.json", "demo/replay_events.json"]
+NEEDED = [
+    "index.html",
+    "demo/snapshot.json",
+    "demo/replay_events.json",
+    "demo/replay_events_reword.json",
+    "demo/replay_events_new_message.json",
+]
 
 
 def check() -> list[Path]:

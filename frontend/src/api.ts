@@ -10,6 +10,8 @@ export interface ModelInfo {
   calibration_sessions: number
   max_lines_per_session: number
   semantic_embedder: boolean
+  drift_monitor?: boolean
+  drift_window?: number
 }
 
 export interface Health {
@@ -90,7 +92,10 @@ export const api = {
       body: JSON.stringify({ lines, top_k: topK }),
     })
   },
-  replayEvents: () => getJson<StreamEvent[]>(demoUrl('replay_events.json')),
+  replayEvents: (update: Update = 'none') =>
+    getJson<StreamEvent[]>(
+      demoUrl(update === 'none' ? 'replay_events.json' : `replay_events_${update}.json`),
+    ),
 }
 
 // ---- live stream (/ws/stream), see src/driftsense/serve/replay.py ----
@@ -140,15 +145,47 @@ export interface StreamDone {
   recall: number
   provisional_verdicts: number
   normal_blocks_with_a_provisional_alert: number
+  drift?: Update
+  drift_checks?: number
+  drift_alarms?: number
+  first_drift_alarm?: number | null
+}
+
+/** A simulated software update in the replay (none = the real logs, unchanged). */
+export type Update = 'none' | 'reword' | 'new_message'
+
+export type DriftSignal = 'unknown_rate' | 'mmd' | 'score_ks'
+
+/** One drift-monitor check over the last `sessions` verdicts (C3). */
+export interface StreamDrift {
+  type: 'drift'
+  check: number
+  sessions: number
+  unknown_rate: number
+  mmd: number
+  score_ks: number
+  thresholds: Record<DriftSignal, number>
+  alarm: boolean
+  fired: DriftSignal[]
+  log_time: string | null
+}
+
+export interface StreamUpdate {
+  type: 'update'
+  drift: Update
+  from_line: number
+  of_lines: number
 }
 
 export type StreamEvent =
   | StreamSession
   | StreamTick
   | StreamDone
+  | StreamDrift
+  | StreamUpdate
   | { type: 'error'; detail: string }
 
-export function streamUrl(speed: number): string {
+export function streamUrl(speed: number, update: Update = 'none'): string {
   const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws'
-  return `${scheme}://${window.location.host}/ws/stream?speed=${speed}&idle_s=60`
+  return `${scheme}://${window.location.host}/ws/stream?speed=${speed}&idle_s=60&drift=${update}`
 }

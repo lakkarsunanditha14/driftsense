@@ -11,7 +11,10 @@
    updated when more lines arrive; when the replay ends every block gets a FINAL verdict
    on all its lines - the same session the offline model sees.
 3. `replay_events` drives the replay against the log clock (speed x real time) and
-   yields events for the WebSocket: `session` (a verdict), `tick` (progress), `done`.
+   yields events for the WebSocket: `session` (a verdict), `tick` (progress), `drift`
+   (a drift-monitor check every `window` verdicts, v1.1), `done`.
+4. Optionally (`drift=`), a simulated software update changes the log from part-way
+   through, so the drift alarm can be seen live. Labels never change.
 
 Build the replay file:
     uv run python -m driftsense.serve.replay --config configs/serve.yaml
@@ -28,12 +31,40 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 import yaml
 
+from driftsense.drift.monitor import LiveDriftMonitor
 from driftsense.serve.service import HDFS_HEADER, DriftSenseService
 
 BLOCK_ID = re.compile(r"blk_-?\d+")
+
+# Simulated software updates for the live demo (v1.1). `reword`: three of the most common
+# DataNode messages get new wording (about 30% of lines). `new_message`: a harmless new
+# message is logged after "Receiving block" in about 20% of blocks.
+DRIFTS = ("none", "reword", "new_message")
+REWORDINGS = (
+    ("Receiving block", "Getting block"),
+    ("PacketResponder: Received block", "PacketResponder: Got block"),
+    ("Deleting block", "Removing block"),
+)
+NEW_MESSAGE = "INFO dfs.DataBlockScanner: Checksum verified for {block}"
+
+
+def simulate_update(raw: str, drift: str, rng: np.random.Generator) -> list[str]:
+    """The line(s) a changed system would log instead of `raw`."""
+    if drift == "reword":
+        for old, new in REWORDINGS:
+            raw = raw.replace(old, new)
+        return [raw]
+    if drift == "new_message" and "Receiving block" in raw and rng.random() < 0.2:
+        header = HDFS_HEADER.match(raw)
+        block = BLOCK_ID.search(raw)
+        if header and block:
+            stamp = raw[:13]
+            return [raw, f"{stamp} {header['pid']} {NEW_MESSAGE.format(block=block.group())}"]
+    return [raw]
 
 
 def build_replay(cfg: dict) -> dict:
@@ -84,6 +115,13 @@ class SessionTracker:
         self.sessions: dict[str, OpenSession] = {}
         self.clock: datetime | None = None
         self.lines_seen = 0
+        self.monitor = (
+            LiveDriftMonitor(service.monitor, service.monitor_window)
+            if service.monitor is not None
+            else None
+        )
+        self.drift_checks: list[dict] = []  # monitor results not yet sent as `drift` events
+        self.drift_history: list[dict] = []  # every check, for the end-of-replay summary
 
     def feed(self, raw: str) -> None:
         header = HDFS_HEADER.match(raw)
@@ -102,6 +140,18 @@ class SessionTracker:
         result = self.service.score(session.lines, top_k=3)
         previous = session.verdict
         session.verdict, session.dirty = result, False
+        if self.monitor is not None:
+            ids = [line["template_id"] for line in result["lines"]]
+            check = self.monitor.add(
+                result["n_lines"],
+                result["n_new_templates"],
+                self.service.session_vector(ids),
+                result["score"],
+            )
+            if check is not None:
+                check["log_time"] = f"{self.clock:%Y-%m-%d %H:%M:%S}" if self.clock else None
+                self.drift_checks.append(check)
+                self.drift_history.append(check)
         return {
             "type": "session",
             "block_id": block,
@@ -177,6 +227,15 @@ def summarize(final_events: list[dict], provisional_events: list[dict]) -> dict:
     }
 
 
+def drift_summary(checks: list[dict]) -> dict:
+    first = next((c for c in checks if c["alarm"]), None)
+    return {
+        "drift_checks": len(checks),
+        "drift_alarms": sum(c["alarm"] for c in checks),
+        "first_drift_alarm": first["check"] if first else None,
+    }
+
+
 async def replay_events(
     service: DriftSenseService,
     log_path: Path,
@@ -185,19 +244,31 @@ async def replay_events(
     idle_s: float = 60.0,
     max_wait_s: float = 2.0,
     tick_every_s: float = 0.5,
+    drift: str = "none",
+    drift_after: float = 0.5,
 ):
     """Yield live events. speed = log seconds per wall second (0 = as fast as possible);
-    a quiet stretch in the log never makes the stream wait more than max_wait_s."""
+    a quiet stretch in the log never makes the stream wait more than max_wait_s.
+    drift = a simulated software update (see DRIFTS) from `drift_after` of the lines on."""
+    if drift not in DRIFTS:
+        raise ValueError(f"drift must be one of {DRIFTS}")
     tracker = SessionTracker(service, labels, idle_s)
+    rng = np.random.default_rng(0)
+    with log_path.open(encoding="utf-8") as handle:
+        total = sum(1 for _ in handle)
+    change_at = int(total * drift_after) if drift != "none" else total + 1
+    if drift != "none":
+        yield {"type": "update", "drift": drift, "from_line": change_at, "of_lines": total}
     provisional: list[dict] = []
     log_start = wall_start = None
     last_tick = time.perf_counter()
     with log_path.open(encoding="utf-8") as handle:
-        for raw in handle:
+        for number, raw in enumerate(handle):
             raw = raw.rstrip("\n")
             header = HDFS_HEADER.match(raw)
             if header is None:
                 continue
+            changed = simulate_update(raw, drift, rng) if number >= change_at else [raw]
             if speed > 0:
                 stamp = datetime.strptime(header["date"] + header["time"], "%y%m%d%H%M%S")
                 if log_start is None:
@@ -209,10 +280,13 @@ async def replay_events(
                     wait = max_wait_s
                 if wait > 0:
                     await asyncio.sleep(wait)
-            tracker.feed(raw)
+            for line in changed:
+                tracker.feed(line)
             for event in tracker.due():
                 provisional.append(event)
                 yield event
+            while tracker.drift_checks:
+                yield tracker.drift_checks.pop(0)
             if time.perf_counter() - last_tick >= tick_every_s:
                 last_tick = time.perf_counter()
                 yield tracker.stats()
@@ -220,8 +294,10 @@ async def replay_events(
     final = tracker.flush()
     for event in final:
         yield event
+    while tracker.drift_checks:  # checks that the final verdicts completed
+        yield tracker.drift_checks.pop(0)
     yield tracker.stats()
-    yield summarize(final, provisional)
+    yield summarize(final, provisional) | {"drift": drift} | drift_summary(tracker.drift_history)
 
 
 def main() -> None:
