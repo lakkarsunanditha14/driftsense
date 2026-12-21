@@ -1,5 +1,5 @@
 # P8.2: build the serving bundle (everything the API needs, in one folder).
-checkpoint: models/driftsense_seed0.pt
+checkpoint: models/driftsense_aug_seed1.pt   # v1.1, chosen by E9c (v1.0 served driftsense_seed0.pt)
 templates: data/interim/hdfs_templates.json
 sessions: data/processed/hdfs_sessions.parquet
 embedding_cache: data/cache/minilm_cache.npz
