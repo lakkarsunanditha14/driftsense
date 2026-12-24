@@ -63,7 +63,15 @@ worst result is best (seed 1).
 | Worst of the 8 cases | 0.142 | 0.969 | 0.819 |
 
 The selection rule was written after the per-seed test results had been seen; it uses only
-validation data, and the 5-seed mean is reported next to it. Details: `results/E9_augment`, `results/E9b_recalibration`,
+validation data, and the 5-seed mean is reported next to it.
+
+**Selection was optimistic (Step 0).** The validation check used the same word lists as the test.
+With separate lists, the rule prefers another seed (6), and "train 5, keep one" gives a worst-case
+F1 of about 0.89 on average, not 0.969. The served model also still raises alarms in 68% of normal
+sessions that contain the new message "Disk usage report written for volume" (validation; nine
+other new messages: under 1%).
+
+Details: `results/E9_augment`, `results/E9b_recalibration`,
 `results/E9c_selection` and `docs/CHANGELOG_SCOPE.md`.
 
 ## v1.0 results (test split, mean of 5 seeds unless marked seed 0)

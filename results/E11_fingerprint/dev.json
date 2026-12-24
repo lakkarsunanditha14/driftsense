@@ -1,0 +1,2406 @@
+{
+  "text_level": {
+    "limits": {
+      "minilm": 0.6181522607803345,
+      "word_overlap": 0.29166666666666663
+    },
+    "accuracy": {
+      "minilm": {
+        "limit": 0.6181522607803345,
+        "new_driftbench_correct": 1.0,
+        "new_bgl_correct": 1.0,
+        "reworded_1_correct": 1.0,
+        "original_1_correct": 0.9675925925925926,
+        "reworded_2_correct": 1.0,
+        "original_2_correct": 0.9052132701421801,
+        "reworded_3_correct": 1.0,
+        "original_3_correct": 0.8663594470046083
+      },
+      "word_overlap": {
+        "limit": 0.29166666666666663,
+        "new_driftbench_correct": 1.0,
+        "new_bgl_correct": 1.0,
+        "reworded_1_correct": 1.0,
+        "original_1_correct": 0.9490740740740741,
+        "reworded_2_correct": 1.0,
+        "original_2_correct": 0.9383886255924171,
+        "reworded_3_correct": 0.9861751152073732,
+        "original_3_correct": 0.9124423963133641
+      }
+    },
+    "n_edited": {
+      "1": 216,
+      "2": 211,
+      "3": 217
+    }
+  },
+  "window_limits": {
+    "sequence": 0.00420617925971245
+  },
+  "windows": [
+    {
+      "variant": "full",
+      "operator": "clean",
+      "rate": 0.0,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.2% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.1% of steps)",
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.1% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "clean",
+      "rate": 0.0,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.2% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.1% of steps)",
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.1% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "clean",
+      "rate": 0.0,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.2% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.1% of steps)",
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.1% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "clean",
+      "rate": 0.0,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.2% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.1% of steps)",
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.1% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "full",
+      "operator": "insert",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (48 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+extra]",
+        "Reworded (48 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+internal]",
+        "Reworded (47 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (45 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+internal]",
+        "Reworded (44 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+queued]",
+        "Reworded (38 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+internal]",
+        "Reworded (16 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+queued]"
+      ],
+      "reworded_pairs": 400,
+      "reworded_pairs_correct": 400
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "insert",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9298245614035088,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.07017543859649122
+      },
+      "example": [
+        "Reworded (48 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+extra]",
+        "Reworded (48 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+internal]",
+        "Reworded (47 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (45 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+internal]",
+        "Reworded (44 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+queued]",
+        "Reworded (38 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+internal]",
+        "Reworded (16 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+queued]"
+      ],
+      "reworded_pairs": 400,
+      "reworded_pairs_correct": 400
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "insert",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.8771929824561403,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.12280701754385964
+      },
+      "example": [
+        "Reworded (48 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+extra]",
+        "Reworded (48 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+internal]",
+        "Reworded (47 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (45 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+internal]",
+        "Reworded (44 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+queued]",
+        "Reworded (38 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+internal]",
+        "Reworded (16 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+queued]"
+      ],
+      "reworded_pairs": 400,
+      "reworded_pairs_correct": 400
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "insert",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (48 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+extra]",
+        "Reworded (48 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+internal]",
+        "Reworded (47 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (45 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+internal]",
+        "Reworded (44 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+queued]",
+        "Reworded (38 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+internal]",
+        "Reworded (16 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+queued]"
+      ],
+      "reworded_pairs": 400,
+      "reworded_pairs_correct": 400
+    },
+    {
+      "variant": "full",
+      "operator": "insert",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (99 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+internal]",
+        "Reworded (97 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (95 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+extra]",
+        "Reworded (95 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+internal]",
+        "Reworded (84 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+internal]",
+        "Reworded (81 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+queued]",
+        "Reworded (25 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+queued]"
+      ],
+      "reworded_pairs": 404,
+      "reworded_pairs_correct": 404
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "insert",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9122807017543859,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.08771929824561403
+      },
+      "example": [
+        "Reworded (99 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+internal]",
+        "Reworded (97 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (95 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+extra]",
+        "Reworded (95 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+internal]",
+        "Reworded (84 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+internal]",
+        "Reworded (81 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+queued]",
+        "Reworded (25 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+queued]"
+      ],
+      "reworded_pairs": 404,
+      "reworded_pairs_correct": 403
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "insert",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.6842105263157895,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.3157894736842105
+      },
+      "example": [
+        "Reworded (99 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+internal]",
+        "Reworded (97 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (95 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+extra]",
+        "Reworded (95 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+internal]",
+        "Reworded (84 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+internal]",
+        "Reworded (81 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+queued]",
+        "Reworded (25 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+queued]"
+      ],
+      "reworded_pairs": 404,
+      "reworded_pairs_correct": 404
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "insert",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (99 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+internal]",
+        "Reworded (97 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (95 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+extra]",
+        "Reworded (95 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+internal]",
+        "Reworded (84 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+internal]",
+        "Reworded (81 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+queued]",
+        "Reworded (25 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+queued]"
+      ],
+      "reworded_pairs": 404,
+      "reworded_pairs_correct": 404
+    },
+    {
+      "variant": "full",
+      "operator": "insert",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (195 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (194 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+internal]",
+        "Reworded (189 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+extra]",
+        "Reworded (178 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+internal]",
+        "Reworded (175 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+internal]",
+        "Reworded (173 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+queued]",
+        "Reworded (49 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+queued]"
+      ],
+      "reworded_pairs": 419,
+      "reworded_pairs_correct": 418
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "insert",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.8947368421052632,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.10526315789473684
+      },
+      "example": [
+        "Reworded (195 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (194 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+internal]",
+        "Reworded (189 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+extra]",
+        "Reworded (178 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+internal]",
+        "Reworded (175 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+internal]",
+        "Reworded (173 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+queued]",
+        "Reworded (49 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+queued]"
+      ],
+      "reworded_pairs": 419,
+      "reworded_pairs_correct": 416
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "insert",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.17543859649122806,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.8245614035087719
+      },
+      "example": [
+        "Reworded (195 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (194 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+internal]",
+        "Reworded (189 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+extra]",
+        "Reworded (178 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+internal]",
+        "Reworded (175 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+internal]",
+        "Reworded (173 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+queued]",
+        "Reworded (49 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+queued]",
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 0.6% of steps)",
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.1% of steps)",
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 0.0% of steps)"
+      ],
+      "reworded_pairs": 419,
+      "reworded_pairs_correct": 418
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "insert",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (195 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (194 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+internal]",
+        "Reworded (189 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+extra]",
+        "Reworded (178 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+internal]",
+        "Reworded (175 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+internal]",
+        "Reworded (173 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+queued]",
+        "Reworded (49 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+queued]"
+      ],
+      "reworded_pairs": 419,
+      "reworded_pairs_correct": 418
+    },
+    {
+      "variant": "full",
+      "operator": "delete",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (53 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [-size]",
+        "Reworded (48 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [-size]",
+        "Reworded (48 lines): \"Deleting block <BLK> file <PATH><BLK>\" [-file]",
+        "Reworded (43 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [-to]",
+        "Reworded (41 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [-for]",
+        "Reworded (39 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [-Receiving]"
+      ],
+      "reworded_pairs": 344,
+      "reworded_pairs_correct": 344
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "delete",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9298245614035088,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.07017543859649122
+      },
+      "example": [
+        "Reworded (53 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [-size]",
+        "Reworded (48 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [-size]",
+        "Reworded (48 lines): \"Deleting block <BLK> file <PATH><BLK>\" [-file]",
+        "Reworded (43 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [-to]",
+        "Reworded (41 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [-for]",
+        "Reworded (39 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [-Receiving]"
+      ],
+      "reworded_pairs": 344,
+      "reworded_pairs_correct": 343
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "delete",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.8070175438596491,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.19298245614035087
+      },
+      "example": [
+        "Reworded (53 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [-size]",
+        "Reworded (48 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [-size]",
+        "Reworded (48 lines): \"Deleting block <BLK> file <PATH><BLK>\" [-file]",
+        "Reworded (43 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [-to]",
+        "Reworded (41 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [-for]",
+        "Reworded (39 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [-Receiving]"
+      ],
+      "reworded_pairs": 344,
+      "reworded_pairs_correct": 344
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "delete",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (53 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [-size]",
+        "Reworded (48 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [-size]",
+        "Reworded (48 lines): \"Deleting block <BLK> file <PATH><BLK>\" [-file]",
+        "Reworded (43 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [-to]",
+        "Reworded (41 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [-for]",
+        "Reworded (39 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [-Receiving]"
+      ],
+      "reworded_pairs": 344,
+      "reworded_pairs_correct": 344
+    },
+    {
+      "variant": "full",
+      "operator": "delete",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (98 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [-size]",
+        "Reworded (97 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [-size]",
+        "Reworded (96 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [-to]",
+        "Reworded (94 lines): \"Deleting block <BLK> file <PATH><BLK>\" [-file]",
+        "Reworded (81 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [-Receiving]",
+        "Reworded (73 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [-for]"
+      ],
+      "reworded_pairs": 352,
+      "reworded_pairs_correct": 352
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "delete",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.8947368421052632,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.017543859649122806,
+        "sequence": 0.10526315789473684
+      },
+      "example": [
+        "Reworded (98 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [-size]",
+        "Reworded (97 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [-size]",
+        "Reworded (96 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [-to]",
+        "Reworded (94 lines): \"Deleting block <BLK> file <PATH><BLK>\" [-file]",
+        "Reworded (81 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [-Receiving]",
+        "Reworded (73 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [-for]"
+      ],
+      "reworded_pairs": 352,
+      "reworded_pairs_correct": 350
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "delete",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.6666666666666666,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.3333333333333333
+      },
+      "example": [
+        "Reworded (98 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [-size]",
+        "Reworded (97 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [-size]",
+        "Reworded (96 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [-to]",
+        "Reworded (94 lines): \"Deleting block <BLK> file <PATH><BLK>\" [-file]",
+        "Reworded (81 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [-Receiving]",
+        "Reworded (73 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [-for]"
+      ],
+      "reworded_pairs": 352,
+      "reworded_pairs_correct": 352
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "delete",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (98 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [-size]",
+        "Reworded (97 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [-size]",
+        "Reworded (96 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [-to]",
+        "Reworded (94 lines): \"Deleting block <BLK> file <PATH><BLK>\" [-file]",
+        "Reworded (81 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [-Receiving]",
+        "Reworded (73 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [-for]"
+      ],
+      "reworded_pairs": 352,
+      "reworded_pairs_correct": 352
+    },
+    {
+      "variant": "full",
+      "operator": "delete",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (195 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [-to]",
+        "Reworded (191 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [-size]",
+        "Reworded (180 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [-size]",
+        "Reworded (180 lines): \"Deleting block <BLK> file <PATH><BLK>\" [-file]",
+        "Reworded (172 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [-Receiving]",
+        "Reworded (165 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [-for]"
+      ],
+      "reworded_pairs": 365,
+      "reworded_pairs_correct": 365
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "delete",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.8596491228070176,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.017543859649122806,
+        "sequence": 0.14035087719298245
+      },
+      "example": [
+        "Reworded (195 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [-to]",
+        "Reworded (191 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [-size]",
+        "Reworded (180 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [-size]",
+        "Reworded (180 lines): \"Deleting block <BLK> file <PATH><BLK>\" [-file]",
+        "Reworded (172 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [-Receiving]",
+        "Reworded (165 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [-for]"
+      ],
+      "reworded_pairs": 365,
+      "reworded_pairs_correct": 359
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "delete",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.21052631578947367,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.7894736842105263
+      },
+      "example": [
+        "Reworded (195 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [-to]",
+        "Reworded (191 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [-size]",
+        "Reworded (180 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [-size]",
+        "Reworded (180 lines): \"Deleting block <BLK> file <PATH><BLK>\" [-file]",
+        "Reworded (172 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [-Receiving]",
+        "Reworded (165 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [-for]",
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 0.4% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.1% of steps)",
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.1% of steps)"
+      ],
+      "reworded_pairs": 365,
+      "reworded_pairs_correct": 365
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "delete",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (195 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [-to]",
+        "Reworded (191 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [-size]",
+        "Reworded (180 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [-size]",
+        "Reworded (180 lines): \"Deleting block <BLK> file <PATH><BLK>\" [-file]",
+        "Reworded (172 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [-Receiving]",
+        "Reworded (165 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [-for]"
+      ],
+      "reworded_pairs": 365,
+      "reworded_pairs_correct": 365
+    },
+    {
+      "variant": "full",
+      "operator": "synonym",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (51 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (48 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [size -> extent]",
+        "Reworded (48 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (44 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [Receiving -> Accepting]",
+        "Reworded (43 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [block -> segment]",
+        "Reworded (39 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]"
+      ],
+      "reworded_pairs": 344,
+      "reworded_pairs_correct": 344
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "synonym",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9298245614035088,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.017543859649122806,
+        "sequence": 0.07017543859649122
+      },
+      "example": [
+        "Reworded (51 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (48 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [size -> extent]",
+        "Reworded (48 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (44 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [Receiving -> Accepting]",
+        "Reworded (43 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [block -> segment]",
+        "Reworded (39 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]"
+      ],
+      "reworded_pairs": 344,
+      "reworded_pairs_correct": 343
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "synonym",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.8771929824561403,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.12280701754385964
+      },
+      "example": [
+        "Reworded (51 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (48 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [size -> extent]",
+        "Reworded (48 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (44 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [Receiving -> Accepting]",
+        "Reworded (43 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [block -> segment]",
+        "Reworded (39 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]"
+      ],
+      "reworded_pairs": 344,
+      "reworded_pairs_correct": 344
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "synonym",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (51 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (48 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [size -> extent]",
+        "Reworded (48 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (44 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [Receiving -> Accepting]",
+        "Reworded (43 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [block -> segment]",
+        "Reworded (39 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]"
+      ],
+      "reworded_pairs": 344,
+      "reworded_pairs_correct": 344
+    },
+    {
+      "variant": "full",
+      "operator": "synonym",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (101 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (98 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (95 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [block -> segment]",
+        "Reworded (89 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [Receiving -> Accepting]",
+        "Reworded (87 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [size -> extent]",
+        "Reworded (71 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]"
+      ],
+      "reworded_pairs": 350,
+      "reworded_pairs_correct": 350
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "synonym",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9298245614035088,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.017543859649122806,
+        "sequence": 0.07017543859649122
+      },
+      "example": [
+        "Reworded (101 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (98 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (95 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [block -> segment]",
+        "Reworded (89 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [Receiving -> Accepting]",
+        "Reworded (87 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [size -> extent]",
+        "Reworded (71 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]"
+      ],
+      "reworded_pairs": 350,
+      "reworded_pairs_correct": 349
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "synonym",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.6491228070175439,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.3508771929824561
+      },
+      "example": [
+        "Reworded (101 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (98 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (95 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [block -> segment]",
+        "Reworded (89 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [Receiving -> Accepting]",
+        "Reworded (87 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [size -> extent]",
+        "Reworded (71 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]"
+      ],
+      "reworded_pairs": 350,
+      "reworded_pairs_correct": 350
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "synonym",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (101 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (98 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (95 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [block -> segment]",
+        "Reworded (89 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [Receiving -> Accepting]",
+        "Reworded (87 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [size -> extent]",
+        "Reworded (71 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]"
+      ],
+      "reworded_pairs": 350,
+      "reworded_pairs_correct": 350
+    },
+    {
+      "variant": "full",
+      "operator": "synonym",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (195 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (189 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [block -> segment]",
+        "Reworded (186 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (179 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [Receiving -> Accepting]",
+        "Reworded (174 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [size -> extent]",
+        "Reworded (160 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (3 lines): \"Verification succeeded for <BLK>\" [succeeded -> completed]"
+      ],
+      "reworded_pairs": 372,
+      "reworded_pairs_correct": 371
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "synonym",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9122807017543859,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.017543859649122806,
+        "sequence": 0.08771929824561403
+      },
+      "example": [
+        "Reworded (195 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (189 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [block -> segment]",
+        "Reworded (186 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (179 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [Receiving -> Accepting]",
+        "Reworded (174 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [size -> extent]",
+        "Reworded (160 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (3 lines): \"Verification succeeded for <BLK>\" [succeeded -> completed]"
+      ],
+      "reworded_pairs": 372,
+      "reworded_pairs_correct": 368
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "synonym",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.24561403508771928,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.7543859649122807
+      },
+      "example": [
+        "Reworded (195 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (189 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [block -> segment]",
+        "Reworded (186 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (179 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [Receiving -> Accepting]",
+        "Reworded (174 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [size -> extent]",
+        "Reworded (160 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (3 lines): \"Verification succeeded for <BLK>\" [succeeded -> completed]",
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 0.3% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.1% of steps)",
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.0% of steps)"
+      ],
+      "reworded_pairs": 372,
+      "reworded_pairs_correct": 371
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "synonym",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (195 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (189 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [block -> segment]",
+        "Reworded (186 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (179 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [Receiving -> Accepting]",
+        "Reworded (174 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [size -> extent]",
+        "Reworded (160 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (3 lines): \"Verification succeeded for <BLK>\" [succeeded -> completed]"
+      ],
+      "reworded_pairs": 372,
+      "reworded_pairs_correct": 371
+    },
+    {
+      "variant": "full",
+      "operator": "split",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (27 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (27 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+internal]",
+        "Reworded (26 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+backup]",
+        "Reworded (26 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+extra]",
+        "Reworded (25 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+primary]",
+        "Reworded (22 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+active]",
+        "Reworded (22 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (21 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [block -> segment]",
+        "Reworded (21 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (20 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+extra]",
+        "Reworded (20 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [Received -> Obtained]",
+        "Reworded (17 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [added -> appended]",
+        "Reworded (14 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]"
+      ],
+      "reworded_pairs": 744,
+      "reworded_pairs_correct": 744
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "split",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (27 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (27 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+internal]",
+        "Reworded (26 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+backup]",
+        "Reworded (26 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+extra]",
+        "Reworded (25 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+primary]",
+        "Reworded (22 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+active]",
+        "Reworded (22 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (21 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [block -> segment]",
+        "Reworded (21 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (20 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+extra]",
+        "Reworded (20 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [Received -> Obtained]",
+        "Reworded (17 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [added -> appended]",
+        "Reworded (14 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]"
+      ],
+      "reworded_pairs": 744,
+      "reworded_pairs_correct": 743
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "split",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.8596491228070176,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.14035087719298245
+      },
+      "example": [
+        "Reworded (27 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (27 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+internal]",
+        "Reworded (26 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+backup]",
+        "Reworded (26 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+extra]",
+        "Reworded (25 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+primary]",
+        "Reworded (22 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+active]",
+        "Reworded (22 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (21 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [block -> segment]",
+        "Reworded (21 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (20 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+extra]",
+        "Reworded (20 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [Received -> Obtained]",
+        "Reworded (17 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [added -> appended]",
+        "Reworded (14 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]"
+      ],
+      "reworded_pairs": 744,
+      "reworded_pairs_correct": 744
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "split",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (27 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (27 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+internal]",
+        "Reworded (26 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+backup]",
+        "Reworded (26 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+extra]",
+        "Reworded (25 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+primary]",
+        "Reworded (22 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+active]",
+        "Reworded (22 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (21 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [block -> segment]",
+        "Reworded (21 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (20 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+extra]",
+        "Reworded (20 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [Received -> Obtained]",
+        "Reworded (17 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [added -> appended]",
+        "Reworded (14 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]"
+      ],
+      "reworded_pairs": 744,
+      "reworded_pairs_correct": 744
+    },
+    {
+      "variant": "full",
+      "operator": "split",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (57 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+active]",
+        "Reworded (53 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+extra]",
+        "Reworded (51 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (49 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (48 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (47 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [added -> appended]",
+        "Reworded (46 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+primary]",
+        "Reworded (45 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+internal]",
+        "Reworded (41 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+backup]",
+        "Reworded (40 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (38 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [block -> segment]",
+        "Reworded (33 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [Received -> Obtained]",
+        "Reworded (29 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+extra]"
+      ],
+      "reworded_pairs": 743,
+      "reworded_pairs_correct": 743
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "split",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (57 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+active]",
+        "Reworded (53 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+extra]",
+        "Reworded (51 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (49 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (48 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (47 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [added -> appended]",
+        "Reworded (46 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+primary]",
+        "Reworded (45 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+internal]",
+        "Reworded (41 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+backup]",
+        "Reworded (40 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (38 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [block -> segment]",
+        "Reworded (33 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [Received -> Obtained]",
+        "Reworded (29 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+extra]"
+      ],
+      "reworded_pairs": 743,
+      "reworded_pairs_correct": 742
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "split",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.7017543859649122,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.2982456140350877
+      },
+      "example": [
+        "Reworded (57 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+active]",
+        "Reworded (53 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+extra]",
+        "Reworded (51 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (49 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (48 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (47 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [added -> appended]",
+        "Reworded (46 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+primary]",
+        "Reworded (45 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+internal]",
+        "Reworded (41 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+backup]",
+        "Reworded (40 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (38 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [block -> segment]",
+        "Reworded (33 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [Received -> Obtained]",
+        "Reworded (29 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+extra]"
+      ],
+      "reworded_pairs": 743,
+      "reworded_pairs_correct": 743
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "split",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "Reworded (57 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+active]",
+        "Reworded (53 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+extra]",
+        "Reworded (51 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (49 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (48 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (47 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [added -> appended]",
+        "Reworded (46 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+primary]",
+        "Reworded (45 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+internal]",
+        "Reworded (41 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+backup]",
+        "Reworded (40 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (38 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [block -> segment]",
+        "Reworded (33 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [Received -> Obtained]",
+        "Reworded (29 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+extra]"
+      ],
+      "reworded_pairs": 743,
+      "reworded_pairs_correct": 743
+    },
+    {
+      "variant": "full",
+      "operator": "split",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9298245614035088,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.07017543859649122
+      },
+      "example": [
+        "Reworded (101 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [Received -> Obtained]",
+        "Reworded (100 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+backup]",
+        "Reworded (94 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+active]",
+        "Reworded (94 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+extra]",
+        "Reworded (93 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [block -> segment]",
+        "Reworded (90 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+internal]",
+        "Reworded (86 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (85 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [added -> appended]",
+        "Reworded (83 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (80 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+primary]",
+        "Reworded (79 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (78 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (66 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+extra]"
+      ],
+      "reworded_pairs": 750,
+      "reworded_pairs_correct": 750
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "split",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9122807017543859,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.017543859649122806,
+        "sequence": 0.08771929824561403
+      },
+      "example": [
+        "Reworded (101 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [Received -> Obtained]",
+        "Reworded (100 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+backup]",
+        "Reworded (94 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+active]",
+        "Reworded (94 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+extra]",
+        "Reworded (93 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [block -> segment]",
+        "Reworded (90 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+internal]",
+        "Reworded (86 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (85 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [added -> appended]",
+        "Reworded (83 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (80 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+primary]",
+        "Reworded (79 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (78 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (66 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+extra]"
+      ],
+      "reworded_pairs": 750,
+      "reworded_pairs_correct": 749
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "split",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.14035087719298245,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.8596491228070176
+      },
+      "example": [
+        "Reworded (101 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [Received -> Obtained]",
+        "Reworded (100 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+backup]",
+        "Reworded (94 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+active]",
+        "Reworded (94 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+extra]",
+        "Reworded (93 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [block -> segment]",
+        "Reworded (90 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+internal]",
+        "Reworded (86 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (85 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [added -> appended]",
+        "Reworded (83 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (80 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+primary]",
+        "Reworded (79 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (78 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (66 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+extra]",
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 0.5% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.1% of steps)",
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 0.0% of steps)"
+      ],
+      "reworded_pairs": 750,
+      "reworded_pairs_correct": 750
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "split",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9298245614035088,
+      "reported": {
+        "reworded": 1.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.07017543859649122
+      },
+      "example": [
+        "Reworded (101 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [Received -> Obtained]",
+        "Reworded (100 lines): \"Deleting block <BLK> file <PATH><BLK>\" [+backup]",
+        "Reworded (94 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [+active]",
+        "Reworded (94 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [+extra]",
+        "Reworded (93 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [block -> segment]",
+        "Reworded (90 lines): \"Received block <BLK> of size <NUM> from /<IP>\" [+internal]",
+        "Reworded (86 lines): \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" [added -> appended]",
+        "Reworded (85 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [added -> appended]",
+        "Reworded (83 lines): \"Receiving block <BLK> src: /<IP> dest: /<IP>\" [+backup]",
+        "Reworded (80 lines): \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" [+primary]",
+        "Reworded (79 lines): \"PacketResponder <NUM> for block <BLK> <*>\" [block -> segment]",
+        "Reworded (78 lines): \"Deleting block <BLK> file <PATH><BLK>\" [Deleting -> Erasing]",
+        "Reworded (66 lines): \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" [+extra]"
+      ],
+      "reworded_pairs": 750,
+      "reworded_pairs_correct": 750
+    },
+    {
+      "variant": "full",
+      "operator": "merge",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Logged more often: \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.1% -> 1.6% of lines)",
+        "Logged more often: \"PacketResponder <BLK> <NUM> Exception <*>\" (0.0% -> 0.9% of lines)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 1.7% of steps)",
+        "Order changed: \"Deleting block <BLK> file <PATH><BLK>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 0.8% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Deleting block <BLK> file <PATH><BLK>\" (0.0% -> 0.7% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "merge",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Logged more often: \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.1% -> 1.6% of lines)",
+        "Logged more often: \"PacketResponder <BLK> <NUM> Exception <*>\" (0.0% -> 0.9% of lines)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 1.7% of steps)",
+        "Order changed: \"Deleting block <BLK> file <PATH><BLK>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 0.8% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Deleting block <BLK> file <PATH><BLK>\" (0.0% -> 0.7% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "merge",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Logged more often: \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.1% -> 1.6% of lines)",
+        "Logged more often: \"PacketResponder <BLK> <NUM> Exception <*>\" (0.0% -> 0.9% of lines)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 1.7% of steps)",
+        "Order changed: \"Deleting block <BLK> file <PATH><BLK>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 0.8% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Deleting block <BLK> file <PATH><BLK>\" (0.0% -> 0.7% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "merge",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Logged more often: \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.1% -> 1.6% of lines)",
+        "Logged more often: \"PacketResponder <BLK> <NUM> Exception <*>\" (0.0% -> 0.9% of lines)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 1.6% of steps)",
+        "Order changed: \"PacketResponder <BLK> <NUM> Exception <*>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 1.4% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.0% -> 1.0% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "full",
+      "operator": "merge",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Logged more often: \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.1% -> 3.0% of lines)",
+        "Logged more often: \"PacketResponder <BLK> <NUM> Exception <*>\" (0.0% -> 1.8% of lines)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 3.5% of steps)",
+        "Order changed: \"Deleting block <BLK> file <PATH><BLK>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 1.6% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Deleting block <BLK> file <PATH><BLK>\" (0.0% -> 1.5% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "merge",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Logged more often: \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.1% -> 3.0% of lines)",
+        "Logged more often: \"PacketResponder <BLK> <NUM> Exception <*>\" (0.0% -> 1.8% of lines)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 3.5% of steps)",
+        "Order changed: \"Deleting block <BLK> file <PATH><BLK>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 1.6% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Deleting block <BLK> file <PATH><BLK>\" (0.0% -> 1.5% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "merge",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Logged more often: \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.1% -> 3.0% of lines)",
+        "Logged more often: \"PacketResponder <BLK> <NUM> Exception <*>\" (0.0% -> 1.8% of lines)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 3.5% of steps)",
+        "Order changed: \"Deleting block <BLK> file <PATH><BLK>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 1.6% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Deleting block <BLK> file <PATH><BLK>\" (0.0% -> 1.5% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "merge",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Logged more often: \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.1% -> 3.0% of lines)",
+        "Logged more often: \"PacketResponder <BLK> <NUM> Exception <*>\" (0.0% -> 1.8% of lines)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 3.2% of steps)",
+        "Order changed: \"PacketResponder <BLK> <NUM> Exception <*>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 2.5% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.0% -> 1.9% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "full",
+      "operator": "merge",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Logged more often: \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.1% -> 6.2% of lines)",
+        "Logged more often: \"PacketResponder <BLK> <NUM> Exception <*>\" (0.0% -> 3.5% of lines)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 6.5% of steps)",
+        "Order changed: \"Deleting block <BLK> file <PATH><BLK>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 2.8% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Deleting block <BLK> file <PATH><BLK>\" (0.0% -> 2.8% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "merge",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Logged more often: \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.1% -> 6.2% of lines)",
+        "Logged more often: \"PacketResponder <BLK> <NUM> Exception <*>\" (0.0% -> 3.5% of lines)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 6.5% of steps)",
+        "Order changed: \"Deleting block <BLK> file <PATH><BLK>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 2.8% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Deleting block <BLK> file <PATH><BLK>\" (0.0% -> 2.8% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "merge",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Logged more often: \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.1% -> 6.2% of lines)",
+        "Logged more often: \"PacketResponder <BLK> <NUM> Exception <*>\" (0.0% -> 3.5% of lines)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 6.5% of steps)",
+        "Order changed: \"Deleting block <BLK> file <PATH><BLK>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 2.8% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Deleting block <BLK> file <PATH><BLK>\" (0.0% -> 2.8% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "merge",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Logged more often: \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.1% -> 6.2% of lines)",
+        "Logged more often: \"PacketResponder <BLK> <NUM> Exception <*>\" (0.0% -> 3.5% of lines)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 5.3% of steps)",
+        "Order changed: \"PacketResponder <BLK> <NUM> Exception <*>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 3.9% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Received block <BLK> src: /<IP> dest: /<IP> of size <NUM>\" (0.0% -> 3.6% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "full",
+      "operator": "unseen",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9298245614035088,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.9824561403508771,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "New message (8 lines): \"Snapshot created for directory <PATH>\"",
+        "New message (3 lines): \"Disk usage report written for volume <PATH>\""
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "unseen",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9298245614035088,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.9824561403508771,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "New message (8 lines): \"Snapshot created for directory <PATH>\"",
+        "New message (3 lines): \"Disk usage report written for volume <PATH>\""
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "unseen",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9298245614035088,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.9824561403508771,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "New message (8 lines): \"Snapshot created for directory <PATH>\"",
+        "New message (3 lines): \"Disk usage report written for volume <PATH>\""
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "unseen",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 0.9298245614035088,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.9824561403508771,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "New message (8 lines): \"Snapshot created for directory <PATH>\"",
+        "New message (3 lines): \"Disk usage report written for volume <PATH>\""
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "full",
+      "operator": "unseen",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 1.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "New message (10 lines): \"Snapshot created for directory <PATH>\"",
+        "New message (8 lines): \"Lease renewed for client <IP> on <PATH>\"",
+        "New message (6 lines): \"Disk usage report written for volume <PATH>\"",
+        "New message (4 lines): \"Balancer moved <NUM> bytes to node <IP>\"",
+        "New message (3 lines): \"Metrics flushed after <NUM> ms\""
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "unseen",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 1.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "New message (10 lines): \"Snapshot created for directory <PATH>\"",
+        "New message (8 lines): \"Lease renewed for client <IP> on <PATH>\"",
+        "New message (6 lines): \"Disk usage report written for volume <PATH>\"",
+        "New message (4 lines): \"Balancer moved <NUM> bytes to node <IP>\"",
+        "New message (3 lines): \"Metrics flushed after <NUM> ms\""
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "unseen",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 1.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "New message (10 lines): \"Snapshot created for directory <PATH>\"",
+        "New message (8 lines): \"Lease renewed for client <IP> on <PATH>\"",
+        "New message (6 lines): \"Disk usage report written for volume <PATH>\"",
+        "New message (4 lines): \"Balancer moved <NUM> bytes to node <IP>\"",
+        "New message (3 lines): \"Metrics flushed after <NUM> ms\""
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "unseen",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 1.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "New message (10 lines): \"Snapshot created for directory <PATH>\"",
+        "New message (8 lines): \"Lease renewed for client <IP> on <PATH>\"",
+        "New message (6 lines): \"Disk usage report written for volume <PATH>\"",
+        "New message (4 lines): \"Balancer moved <NUM> bytes to node <IP>\"",
+        "New message (3 lines): \"Metrics flushed after <NUM> ms\""
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "full",
+      "operator": "unseen",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 1.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "New message (19 lines): \"Snapshot created for directory <PATH>\"",
+        "New message (16 lines): \"Lease renewed for client <IP> on <PATH>\"",
+        "New message (13 lines): \"Disk usage report written for volume <PATH>\"",
+        "New message (8 lines): \"Metrics flushed after <NUM> ms\"",
+        "New message (8 lines): \"Balancer moved <NUM> bytes to node <IP>\""
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "unseen",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 1.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "New message (19 lines): \"Snapshot created for directory <PATH>\"",
+        "New message (16 lines): \"Lease renewed for client <IP> on <PATH>\"",
+        "New message (13 lines): \"Disk usage report written for volume <PATH>\"",
+        "New message (8 lines): \"Metrics flushed after <NUM> ms\"",
+        "New message (8 lines): \"Balancer moved <NUM> bytes to node <IP>\""
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "unseen",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 1.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "New message (19 lines): \"Snapshot created for directory <PATH>\"",
+        "New message (16 lines): \"Lease renewed for client <IP> on <PATH>\"",
+        "New message (13 lines): \"Disk usage report written for volume <PATH>\"",
+        "New message (8 lines): \"Metrics flushed after <NUM> ms\"",
+        "New message (8 lines): \"Balancer moved <NUM> bytes to node <IP>\""
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "unseen",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9473684210526315,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 1.0,
+        "frequency": 0.0,
+        "sequence": 0.05263157894736842
+      },
+      "example": [
+        "New message (19 lines): \"Snapshot created for directory <PATH>\"",
+        "New message (16 lines): \"Lease renewed for client <IP> on <PATH>\"",
+        "New message (13 lines): \"Disk usage report written for volume <PATH>\"",
+        "New message (8 lines): \"Metrics flushed after <NUM> ms\"",
+        "New message (8 lines): \"Balancer moved <NUM> bytes to node <IP>\""
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "full",
+      "operator": "order",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 1.0% of steps)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 0.4% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 0.3% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "order",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 1.0% of steps)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 0.4% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 0.3% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "order",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 1.0% of steps)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 0.4% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 0.3% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "order",
+      "rate": 0.05,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 1.0% of steps)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 0.4% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" (0.0% -> 0.3% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "full",
+      "operator": "order",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 1.3% of steps)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 0.7% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Receiving block <BLK> src: /<IP> dest: /<IP>\" (0.0% -> 0.6% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "order",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 1.3% of steps)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 0.7% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Receiving block <BLK> src: /<IP> dest: /<IP>\" (0.0% -> 0.6% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "order",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 1.3% of steps)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 0.7% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Receiving block <BLK> src: /<IP> dest: /<IP>\" (0.0% -> 0.6% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "order",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 1.3% of steps)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 0.7% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Receiving block <BLK> src: /<IP> dest: /<IP>\" (0.0% -> 0.6% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "full",
+      "operator": "order",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 2.4% of steps)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 1.7% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Receiving block <BLK> src: /<IP> dest: /<IP>\" (0.0% -> 0.7% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "order",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 2.4% of steps)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 1.7% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Receiving block <BLK> src: /<IP> dest: /<IP>\" (0.0% -> 0.7% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "order",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 2.4% of steps)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 1.7% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Receiving block <BLK> src: /<IP> dest: /<IP>\" (0.0% -> 0.7% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "order",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 1.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 1.0
+      },
+      "example": [
+        "Order changed: \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" then \"Received block <BLK> of size <NUM> from /<IP>\" (0.0% -> 2.4% of steps)",
+        "Order changed: \"BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>\" then \"BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>\" (0.0% -> 1.7% of steps)",
+        "Order changed: \"PacketResponder <NUM> for block <BLK> <*>\" then \"Receiving block <BLK> src: /<IP> dest: /<IP>\" (0.0% -> 0.7% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0
+    },
+    {
+      "variant": "full",
+      "operator": "frequency",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.07017543859649122
+      },
+      "example": [
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.2% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.1% of steps)",
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.1% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": null
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "frequency",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.07017543859649122
+      },
+      "example": [
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.2% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.1% of steps)",
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.1% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": null
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "frequency",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.07017543859649122
+      },
+      "example": [
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.2% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.1% of steps)",
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.1% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": null
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "frequency",
+      "rate": 0.1,
+      "windows": 57,
+      "exact": 0.0,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 0.0,
+        "sequence": 0.07017543859649122
+      },
+      "example": [
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.2% of steps)",
+        "Order changed: \"BLOCK* NameSystem.allocateBlock: <PATH> <BLK>\" then \"Receiving empty packet for block <BLK>\" (0.0% -> 0.1% of steps)",
+        "Order changed: \"Received block <BLK> of size <NUM> from /<IP>\" then \"Verification succeeded for <BLK>\" (0.0% -> 0.1% of steps)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": null
+    },
+    {
+      "variant": "full",
+      "operator": "frequency",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9649122807017544,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 0.03508771929824561
+      },
+      "example": [
+        "Logged less often: \"Received block <BLK> of size <NUM> from /<IP>\" (15.6% -> 12.6% of lines)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": 1.0
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "frequency",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9649122807017544,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 0.03508771929824561
+      },
+      "example": [
+        "Logged less often: \"Received block <BLK> of size <NUM> from /<IP>\" (15.6% -> 12.6% of lines)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": 1.0
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "frequency",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9649122807017544,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 0.03508771929824561
+      },
+      "example": [
+        "Logged less often: \"Received block <BLK> of size <NUM> from /<IP>\" (15.6% -> 12.6% of lines)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": 1.0
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "frequency",
+      "rate": 0.2,
+      "windows": 57,
+      "exact": 0.9122807017543859,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 0.08771929824561403
+      },
+      "example": [
+        "Logged less often: \"Received block <BLK> of size <NUM> from /<IP>\" (15.6% -> 12.6% of lines)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": 1.0
+    },
+    {
+      "variant": "full",
+      "operator": "frequency",
+      "rate": 0.5,
+      "windows": 57,
+      "exact": 0.9649122807017544,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 0.03508771929824561
+      },
+      "example": [
+        "Logged less often: \"Received block <BLK> of size <NUM> from /<IP>\" (15.6% -> 7.9% of lines)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": 1.0
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "frequency",
+      "rate": 0.5,
+      "windows": 57,
+      "exact": 0.9649122807017544,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 0.03508771929824561
+      },
+      "example": [
+        "Logged less often: \"Received block <BLK> of size <NUM> from /<IP>\" (15.6% -> 7.9% of lines)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": 1.0
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "frequency",
+      "rate": 0.5,
+      "windows": 57,
+      "exact": 0.9649122807017544,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 0.03508771929824561
+      },
+      "example": [
+        "Logged less often: \"Received block <BLK> of size <NUM> from /<IP>\" (15.6% -> 7.9% of lines)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": 1.0
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "frequency",
+      "rate": 0.5,
+      "windows": 57,
+      "exact": 0.8596491228070176,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 0.14035087719298245
+      },
+      "example": [
+        "Logged less often: \"Received block <BLK> of size <NUM> from /<IP>\" (15.6% -> 7.9% of lines)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": 1.0
+    },
+    {
+      "variant": "full",
+      "operator": "frequency",
+      "rate": 1.0,
+      "windows": 57,
+      "exact": 0.9649122807017544,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 0.03508771929824561
+      },
+      "example": [
+        "Logged less often: \"Received block <BLK> of size <NUM> from /<IP>\" (15.6% -> 0.0% of lines)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": 1.0
+    },
+    {
+      "variant": "word overlap instead of MiniLM",
+      "operator": "frequency",
+      "rate": 1.0,
+      "windows": 57,
+      "exact": 0.9649122807017544,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 0.03508771929824561
+      },
+      "example": [
+        "Logged less often: \"Received block <BLK> of size <NUM> from /<IP>\" (15.6% -> 0.0% of lines)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": 1.0
+    },
+    {
+      "variant": "no mapping back",
+      "operator": "frequency",
+      "rate": 1.0,
+      "windows": 57,
+      "exact": 0.9649122807017544,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 0.03508771929824561
+      },
+      "example": [
+        "Logged less often: \"Received block <BLK> of size <NUM> from /<IP>\" (15.6% -> 0.0% of lines)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": 1.0
+    },
+    {
+      "variant": "no setting aside",
+      "operator": "frequency",
+      "rate": 1.0,
+      "windows": 57,
+      "exact": 0.7192982456140351,
+      "reported": {
+        "reworded": 0.0,
+        "new_message": 0.0,
+        "frequency": 1.0,
+        "sequence": 0.2807017543859649
+      },
+      "example": [
+        "Logged less often: \"Received block <BLK> of size <NUM> from /<IP>\" (15.6% -> 0.0% of lines)"
+      ],
+      "reworded_pairs": 0,
+      "reworded_pairs_correct": 0,
+      "top_message_correct": 1.0
+    }
+  ]
+}

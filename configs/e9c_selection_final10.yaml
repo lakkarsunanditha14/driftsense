@@ -1,0 +1,17 @@
+# Step 0 comparison: the ORIGINAL E9c word lists (shared with the test), now over seeds 0-9.
+# Only for measuring how much the shared word lists helped selection; see E9c-dev.
+sessions: data/processed/hdfs_sessions.parquet
+templates: data/interim/hdfs_templates.json
+embedding_cache: data/cache/minilm_cache.npz
+threads: 4
+vocab: final
+candidates:
+  driftsense_aug:                   # v1.1: seeds 0-4 (E9) + 5-9 (E9d)
+    checkpoint: models/driftsense_aug_seed{seed}.pt
+    name: driftsense_aug
+    test_results: [results/E9_augment, results/E9_augment_seeds5to9]
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+rate: 0.2
+mutation_seed: 1      # the test uses mutation seed 0
+shuffle_seed: 1
+output: results/E9c_selection_final10

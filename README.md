@@ -65,14 +65,20 @@ The v1.1 column is **one model** (seed 1), chosen by a drift check on validation
 (E9c). The other columns are 5-seed means. The 5-seed mean of v1.1 is lower and varies more:
 clean 0.977, reworded 0.819, merged 0.866, new message 0.860 (E9).
 
+**Correction:** that validation check shared its word lists with the test, so the v1.1 column is
+optimistic. With separate word lists and 10 training runs, "train 5, keep one" gives a worst-case
+F1 of about **0.89** on average, against 0.78 for a random run
+([Step 0](docs/experiments.md#step-0-how-reliable-is-seed-selection-e9d-e9e)).
+
 **What this shows, honestly:**
 - On unchanged logs, **LightGBM and DriftSense are level** (v1.0 mean 0.973, v1.1 served model
   0.994, LightGBM 0.991). DriftSense's real advantage is robustness, not clean accuracy.
 - Under rewording, which is the most common kind of log change, DriftSense keeps its clean F1
   while every ID-based model drops below 0.06.
 - **A brand-new message was v1.0's weak spot** (0.145): any extra line looked anomalous.
-  v1.1 fixes it by training with harmless extra lines (E9) and keeping the training run whose
-  worst validation result is best (E9c): 0.988. The price is more variation between training
+  v1.1 largely fixes it by training with harmless extra lines (E9) and keeping the training run
+  whose worst validation result is best (E9c): 0.988 on the test messages. One of five other new
+  messages still raises many false alarms (Step 0). The price is more variation between training
   runs, so five are trained and checked. Label-free recalibration (E4, E9b) is a weaker fallback
   (about 0.78 to 0.80 everywhere).
 - **Conformal guarantee:** exact on exchangeable data (a 5% target gives 5.02%), but it breaks on

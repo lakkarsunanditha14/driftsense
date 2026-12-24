@@ -106,3 +106,31 @@ def test_rate_is_the_share_of_lines_changed():
 def test_split_creates_two_variants():
     _, texts, report = mutate(_sessions(), TEMPLATES, "split", rate=1.0, seed=0)
     assert all(len(v) == 2 for v in report["templates_changed"].values())
+
+
+def test_dev_vocab_is_disjoint_from_test_vocab():
+    from driftsense.drift.driftbench import VOCABS
+
+    dev, final = VOCABS["dev"], VOCABS["final"]
+    assert not set(dev.insert_words) & set(final.insert_words)
+    assert not set(dev.unseen_messages) & set(final.unseen_messages)
+    assert dev.synonyms.keys() & final.synonyms.keys()  # same words get replaced ...
+    for word, new in dev.synonyms.items():  # ... but never by the same replacement
+        assert new != final.synonyms.get(word)
+    assert not set(dev.synonyms.values()) & set(final.synonyms.values())
+
+
+def test_vocab_changes_wording_but_default_is_unchanged():
+    s = _sessions()
+    default, texts_default, _ = mutate(s, TEMPLATES, "synonym", 1.0, seed=3)
+    final, texts_final, _ = mutate(s, TEMPLATES, "synonym", 1.0, seed=3, vocab="final")
+    dev, texts_dev, rep = mutate(s, TEMPLATES, "synonym", 1.0, seed=3, vocab="dev")
+    assert texts_default == texts_final and default["template_ids"].to_list() == (
+        final["template_ids"].to_list()
+    )
+    assert texts_dev != texts_final and rep["vocab"] == "dev"
+    _, unseen_dev, _ = mutate(s, TEMPLATES, "unseen", 1.0, seed=3, vocab="dev")
+    _, unseen_final, _ = mutate(s, TEMPLATES, "unseen", 1.0, seed=3)
+    assert not set(unseen_dev.values()) & set(unseen_final.values())
+    with pytest.raises(ValueError):
+        mutate(s, TEMPLATES, "synonym", 0.5, vocab="nope")

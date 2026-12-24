@@ -1,0 +1,292 @@
+[
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "clean",
+  "rate": 0.0,
+  "f1": 0.9593356242840779,
+  "pr_auc": 0.9991201208777712,
+  "precision": 0.92439293598234,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "insert",
+  "rate": 0.05,
+  "f1": 0.9593356242840779,
+  "pr_auc": 0.9990885637041492,
+  "precision": 0.92439293598234,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "insert",
+  "rate": 0.1,
+  "f1": 0.9585121602288984,
+  "pr_auc": 0.9991291234264962,
+  "precision": 0.9228650137741047,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "insert",
+  "rate": 0.2,
+  "f1": 0.9568694658668951,
+  "pr_auc": 0.9992100305760956,
+  "precision": 0.9198242723778144,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "insert",
+  "rate": 0.3,
+  "f1": 0.9565962307252999,
+  "pr_auc": 0.9992054395389247,
+  "precision": 0.9193194291986828,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "delete",
+  "rate": 0.05,
+  "f1": 0.9590609791010593,
+  "pr_auc": 0.9990535744819443,
+  "precision": 0.9238830667402096,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "delete",
+  "rate": 0.1,
+  "f1": 0.9590609791010593,
+  "pr_auc": 0.9990728560899593,
+  "precision": 0.9238830667402096,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "delete",
+  "rate": 0.2,
+  "f1": 0.9587864911276474,
+  "pr_auc": 0.9989864803052337,
+  "precision": 0.9233737596471885,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "delete",
+  "rate": 0.3,
+  "f1": 0.9593356242840779,
+  "pr_auc": 0.9989910274767758,
+  "precision": 0.92439293598234,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "synonym",
+  "rate": 0.05,
+  "f1": 0.9590609791010593,
+  "pr_auc": 0.9991128900654519,
+  "precision": 0.9238830667402096,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "synonym",
+  "rate": 0.1,
+  "f1": 0.9576901086335049,
+  "pr_auc": 0.9990670166674003,
+  "precision": 0.9213421342134214,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "synonym",
+  "rate": 0.2,
+  "f1": 0.9571428571428571,
+  "pr_auc": 0.999022798328663,
+  "precision": 0.9203296703296703,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "synonym",
+  "rate": 0.3,
+  "f1": 0.955232392358141,
+  "pr_auc": 0.9990093476645043,
+  "precision": 0.9168035030103996,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "split",
+  "rate": 0.05,
+  "f1": 0.9585121602288984,
+  "pr_auc": 0.999068737548872,
+  "precision": 0.9228650137741047,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "split",
+  "rate": 0.1,
+  "f1": 0.9588100686498856,
+  "pr_auc": 0.9991231369713701,
+  "precision": 0.9229074889867841,
+  "recall": 0.9976190476190476
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "split",
+  "rate": 0.2,
+  "f1": 0.9560752994865945,
+  "pr_auc": 0.999007426782381,
+  "precision": 0.9178532311062432,
+  "recall": 0.9976190476190476
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "split",
+  "rate": 0.3,
+  "f1": 0.9555555555555556,
+  "pr_auc": 0.9987048335829933,
+  "precision": 0.9163934426229509,
+  "recall": 0.9982142857142857
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "merge",
+  "rate": 0.05,
+  "f1": 0.954558445270077,
+  "pr_auc": 0.9953773614525557,
+  "precision": 0.9180868609125893,
+  "recall": 0.9940476190476191
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "merge",
+  "rate": 0.1,
+  "f1": 0.9376938257682549,
+  "pr_auc": 0.990882254779737,
+  "precision": 0.8907337975361542,
+  "recall": 0.9898809523809524
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "merge",
+  "rate": 0.2,
+  "f1": 0.8406762295081968,
+  "pr_auc": 0.9773766186843472,
+  "precision": 0.7378597122302158,
+  "recall": 0.9767857142857143
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "merge",
+  "rate": 0.3,
+  "f1": 0.6639209225700164,
+  "pr_auc": 0.960994915591657,
+  "precision": 0.5075566750629723,
+  "recall": 0.9595238095238096
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "unseen",
+  "rate": 0.05,
+  "f1": 0.9527872582480091,
+  "pr_auc": 0.9987212614595397,
+  "precision": 0.9123093681917211,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "unseen",
+  "rate": 0.1,
+  "f1": 0.9455263900649168,
+  "pr_auc": 0.9986071889979139,
+  "precision": 0.8990874932903918,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "unseen",
+  "rate": 0.2,
+  "f1": 0.9274640088593578,
+  "pr_auc": 0.9971829622604912,
+  "precision": 0.8669772256728778,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "unseen",
+  "rate": 0.3,
+  "f1": 0.9153005464480874,
+  "pr_auc": 0.9974404613127201,
+  "precision": 0.8459595959595959,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "order",
+  "rate": 0.05,
+  "f1": 0.9618145277060006,
+  "pr_auc": 0.9986298616244266,
+  "precision": 0.9290072102052135,
+  "recall": 0.9970238095238095
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "order",
+  "rate": 0.1,
+  "f1": 0.9632183908045977,
+  "pr_auc": 0.998271980619377,
+  "precision": 0.9311111111111111,
+  "recall": 0.9976190476190476
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "order",
+  "rate": 0.2,
+  "f1": 0.9603448275862069,
+  "pr_auc": 0.9972034770102841,
+  "precision": 0.9283333333333333,
+  "recall": 0.9946428571428572
+ },
+ {
+  "model": "driftsense_aug",
+  "seed": 6,
+  "operator": "order",
+  "rate": 0.3,
+  "f1": 0.9615605278255881,
+  "pr_auc": 0.998421515382348,
+  "precision": 0.9280177187153932,
+  "recall": 0.9976190476190476
+ }
+]

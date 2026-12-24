@@ -46,10 +46,14 @@ def pick_by_worst_case(scores: dict[int, dict[str, float]]) -> int:
     )
 
 
-def validation_scenarios(val_eval, templates, embedder, operators, rate, mutation_seed):
+def validation_scenarios(
+    val_eval, templates, embedder, operators, rate, mutation_seed, vocab="final"
+):
     scenarios = {"clean": (val_eval, [], None)}
     for op in operators:
-        mutated, new_texts, _ = mutate(val_eval, templates, op, rate, seed=mutation_seed)
+        mutated, new_texts, _ = mutate(
+            val_eval, templates, op, rate, seed=mutation_seed, vocab=vocab
+        )
         text = resolve(mutated, new_texts, templates, keep_unknown_text=True)
         ids = sorted(set(text["template_ids"].explode().to_list()) & set(new_texts))
         vectors = embedder.embed([new_texts[i] for i in ids]) if ids else None
@@ -69,9 +73,14 @@ def validation_f1(path, val_thr, val_eval, scenarios) -> dict[str, float]:
     return out
 
 
-def measured_test_f1(result_dir: Path, model: str, seed: int, rate: float) -> dict[str, float]:
-    """The already-measured test F1 of one checkpoint (E2 or E9 partial results)."""
-    rows = json.loads((result_dir / f"partial_seed{seed}.json").read_text(encoding="utf-8"))
+def measured_test_f1(result_dirs, model: str, seed: int, rate: float) -> dict[str, float]:
+    """The already-measured test F1 of one checkpoint (E2 / E9 / E9d partial results).
+
+    `result_dirs` is one folder or a list of folders; the first one that holds the seed wins.
+    """
+    dirs = [Path(d) for d in ([result_dirs] if isinstance(result_dirs, str) else result_dirs)]
+    folder = next(d for d in dirs if (d / f"partial_seed{seed}.json").exists())
+    rows = json.loads((folder / f"partial_seed{seed}.json").read_text(encoding="utf-8"))
     return {
         r["operator"]: r["f1"] for r in rows if r["model"] == model and r["rate"] in (0.0, rate)
     }
@@ -99,17 +108,27 @@ def main() -> None:
     }
     embedder = TemplateEmbedder(Path(cfg["embedding_cache"]))
     scenarios = validation_scenarios(
-        val_eval, templates, embedder, OPERATORS, cfg["rate"], cfg["mutation_seed"]
+        val_eval,
+        templates,
+        embedder,
+        OPERATORS,
+        cfg["rate"],
+        cfg["mutation_seed"],
+        cfg.get("vocab", "final"),
     )
 
-    report = {"rule": "max over seeds of min F1 (clean + 7 operators) on validation"}
+    report = {
+        "rule": "max over seeds of min F1 (clean + 7 operators) on validation",
+        "vocab": cfg.get("vocab", "final"),
+    }
     lines = [
         "# E9c drift-aware model selection (validation only)",
         "",
         f"Validation split in half (shuffle seed {cfg['shuffle_seed']}): threshold on half A, "
         f"F1 on half B, clean and under DriftBench at {cfg['rate']:.0%} (mutation seed "
-        f"{cfg['mutation_seed']}; the test uses seed 0). Rule: keep the seed with the highest "
-        "worst-case F1.",
+        f"{cfg['mutation_seed']}; the test uses seed 0; word lists: "
+        f"{cfg.get('vocab', 'final')!r}, the test uses 'final'). Rule: keep the seed with the "
+        "highest worst-case F1.",
         "",
     ]
     for family, spec in cfg["candidates"].items():
@@ -143,7 +162,7 @@ def main() -> None:
         }
         if not args.limit:  # test numbers were measured once, in E2 / E9
             per_seed = {
-                seed: measured_test_f1(Path(spec["test_results"]), spec["name"], seed, cfg["rate"])
+                seed: measured_test_f1(spec["test_results"], spec["name"], seed, cfg["rate"])
                 for seed in cfg["seeds"]
             }
             mean = {c: float(np.mean([per_seed[s][c] for s in per_seed])) for c in cols}

@@ -1,0 +1,16 @@
+# Experiment E11: does the drift fingerprint name the right change?
+# Stage dev : validation sessions, DEV word lists -> fixes the similarity limits (settings.json).
+# Stage test: test sessions, FINAL word lists -> only scores, with the frozen settings.
+sessions: data/processed/hdfs_sessions.parquet
+templates: data/interim/hdfs_templates.json
+other_system_templates: data/interim/bgl_templates.json   # examples of truly new messages
+embedding_cache: data/cache/minilm_cache.npz
+window: 300              # sessions per window, as in the live service
+reference_share: 0.4     # of validation (time order), as for the drift monitor
+tuning_share: 0.3        # clean windows that set the clean ranges and limits
+test_windows: 100        # evenly spaced over the test period
+rates: [0.05, 0.1, 0.2]
+frequency_rates: [0.1, 0.2, 0.5, 1.0]   # 1.0 = one message doubled, one switched off
+mutation_seed: {dev: 1, test: 0}
+edits: [1, 2, 3]         # words changed per message in the text-level check
+output: results/E11_fingerprint

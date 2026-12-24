@@ -244,11 +244,93 @@ Test F1 at r = 20% of the chosen models:
 
 - Every v1.0 seed scores about 0.30 on validation `unseen`, so v1.0's weakness cannot be fixed by
   choosing a seed. The training change was needed.
-- **v1.1 seed 1 is the served model.** It has no weak spot left: ≥ 0.969 on every drift, and it
+- **v1.1 seed 1 is the served model.** It scores ≥ 0.969 on every drift in this table, and it
   beats LightGBM on `unseen` (0.988 vs 0.933).
 - **Caveats.** This is one selected model, not a 5-seed mean; the mean is in the E9 table. The
   rule was written down after the per-seed test results of E9 had been seen (logged in
   `docs/CHANGELOG_SCOPE.md`). It uses validation data only, and it is the obvious rule.
+- **Correction (Step 0, below).** The validation check used the same word lists as the test, so
+  0.969 is an optimistic estimate of what this selection method delivers.
+
+## Step 0: how reliable is seed selection? (E9d, E9e)
+Files: [E9_augment_seeds5to9](../results/E9_augment_seeds5to9/results.md),
+[E9c_selection_dev](../results/E9c_selection_dev/results.md),
+[E9c_selection_final10](../results/E9c_selection_final10/results.md),
+[E9e_seed_variability](../results/E9e_seed_variability/results.md),
+[new_messages](../results/E9e_seed_variability/new_messages.md)
+
+**Problem.** E9c chose a seed with DriftBench on validation, but with the same synonyms, inserted
+words and new messages as the test. Only the random seed differed. That is a leak: the choice was
+tuned on the perturbations it was then scored on.
+
+**Fix.** DriftBench now has a second, disjoint set of word lists (`vocab="dev"`) for selection.
+The test lists are unchanged. Five more v1.1 seeds were trained (5-9), and every group of 5 out
+of the 10 seeds was compared (test F1 at 20% drift; worst case = lowest of clean + 7 operators):
+
+| What you keep after training 5 seeds | Clean | Worst case, mean | 5th percentile | Mean regret |
+|---|---|---|---|---|
+| One random seed | 0.969 | 0.778 | 0.428 | 0.174 |
+| **Seed picked with the dev lists (no leak)** | 0.972 | **0.894** | 0.841 | 0.058 |
+| Seed picked with the test's lists (E9c, leaky) | 0.986 | 0.952 | 0.897 | 0.000 |
+| All 5, scores averaged | 0.963 | 0.890 | 0.776 | - |
+
+- **The leak was real.** With the test's lists, validation predicts the test ranking almost
+  perfectly (Spearman 0.99); with separate lists it is 0.68 (p = 0.03, 10 seeds). Over all 10
+  seeds the clean rule picks **seed 6** (worst case 0.841), not seed 1 (0.969).
+- **Selection still helps**: 0.894 against 0.778 for a random seed. The honest estimate for
+  "train 5, keep one" is about **0.89**, not 0.969.
+- **Averaging seeds is not better** than picking one: a similar mean, a worse low end, and 5
+  times the scoring cost.
+- **New messages are not fully solved.** One extra new line in normal validation sessions causes
+  few false alarms for 9 of the 10 test and dev messages (0-15% on average), but "Disk usage
+  report written for volume" raises alarms in 40-100% of sessions for every seed (68% for the
+  served seed 1). This one message drives the dev `unseen` scores.
+- **Limits.** The 252 groups overlap, so the percentiles show spread, not confidence intervals.
+  Ten seeds, one dataset. The served model is still seed 1.
+
+## E11: drift fingerprint, what changed? (improvement 1)
+Files: [test](../results/E11_fingerprint/test.md), [dev](../results/E11_fingerprint/dev.md),
+[first version](../results/E11_fingerprint/dev_first_version.md). Code: `drift/fingerprint.py`
+
+The drift monitor says *that* something changed. The fingerprint says *what*: a known message was
+reworded (and which words), a new message appeared, a message is logged more or less often, or
+messages come in a new order. It adds no model and uses no labels: MiniLM similarity for texts,
+clean ranges for frequency, and steps that good traffic almost never takes for order.
+
+**Protocol.** Designed and tuned on validation with the `dev` word lists, then run once on 100
+windows of 300 test sessions with the `final` lists. "Exact" = a window reports the injected
+type(s) and nothing else.
+
+| Injected change | Exact, validation | Exact, **test** |
+|---|---|---|
+| Nothing (clean) | 0.95 | **0.94** |
+| Reworded (insert, delete, synonym, split; 5-20%) | 0.93-0.95 | **0.94** |
+| Merged messages (5-20%) | 1.00 | **1.00** |
+| Order (5-20%) | 1.00 | **0.99** |
+| New message (5-20%) | 0.93-0.95 | **0.00-0.03** |
+| Frequency, 10% / 20% / 50% / 100% | 0.00 / 0.96 / 0.96 / 0.96 | **0.01 / 0.36 / 0.84 / 0.96** |
+
+- **Works:** rewording is always reported and traced to the right original message, and merges and
+  order changes, which the drift monitor cannot see (P6.3), are found from 5% on.
+- **Fails: some new messages are called rewordings.** 3 of the 5 test messages ("Checksum
+  verified for block", "Block report processed for", "Scanner started verification of") are
+  closer to a known HDFS message than the limit of 0.618, so almost every `unseen` window also
+  reports a rewording, and often a false order change. The five `dev` messages and BGL's
+  templates are all far from HDFS, so validation did not show this. A new message about a
+  familiar topic is hard to tell from a rewording by its text alone.
+- **Small frequency changes are missed.** Below 20% they are inside normal variation. At 50% the
+  message named first is one of the changed ones in only 48% of windows.
+- **MiniLM is not better than word overlap here** (mean exact on test 0.826 vs 0.834 at 5%, 0.821
+  vs 0.816 at 20%). DriftBench edits few words, so shared words are enough.
+- **Ablations (test):** without counting reworded lines as their original, exact falls from 0.821
+  to 0.387 at 20%; without setting changed messages aside, frequency changes fall from 0.720 to
+  0.577. Both steps are needed.
+- **Real later period:** 6 of 100 un-mutated test windows report a change (mostly order). There is
+  no ground truth, so these may be false alarms or real changes.
+- **Disclosure.** The first version compared overall Jensen-Shannon divergences and reported an
+  order change in 42% of clean validation windows. It was replaced, and `merge` was defined as
+  "frequency + sequence", after looking at validation and before the test run. Nothing was changed
+  after the test run.
 
 ## P7.3: error analysis
 File: [results/P7_error_analysis](../results/P7_error_analysis/results.md)
@@ -285,8 +367,9 @@ File: [results/P7_error_analysis](../results/P7_error_analysis/results.md)
 - **Strength:** DriftSense keeps clean-level accuracy under message rewording, the most common
   form of log drift, while count- and ID-based models collapse.
 - **v1.0 weaknesses:** extra or merged lines, and pure time shifts.
-- **v1.1:** benign-line augmentation plus validation-based seed selection removes the extra and
-  merged line weaknesses for the served model (worst case 0.969 at 20% drift). The price is
-  more variation between training runs, so several seeds must be trained and checked.
-- **Still open:** pure time shifts (handled operationally with the monitor plus label-free
+- **v1.1:** benign-line augmentation plus validation-based seed selection greatly reduces the
+  extra and merged line weaknesses. The served model scores 0.969 in its worst case at 20% drift,
+  but it was chosen with word lists shared with the test; with separate lists the expected worst
+  case is about 0.89 (Step 0). Training runs vary more, so several must be trained and checked.
+- **Still open:** some brand-new messages still cause false alarms (Step 0), pure time shifts (handled operationally with the monitor plus label-free
   recalibration), and the conformal guarantee, which holds only without drift.

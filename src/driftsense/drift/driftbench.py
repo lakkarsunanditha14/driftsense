@@ -32,18 +32,23 @@ DriftSense keeps the new text and embeds it with MiniLM.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
 import numpy as np
 import polars as pl
 
 from driftsense.data.drain import Drain
 
-DRIFTBENCH_VERSION = "1.1"
+DRIFTBENCH_VERSION = "1.2"
 NEW_ID_BASE = 1000  # mutated templates: 1000 + original id
 UNSEEN_ID_BASE = 2000  # brand-new messages: 2000 + k
 SPLIT_ID_BASE = 3000  # second variant of a split template: 3000 + original id
 UNKNOWN_ID = -1
 OPERATORS = ("insert", "delete", "synonym", "split", "merge", "unseen", "order")
+# v1.2: a change in HOW OFTEN messages are logged. Kept out of OPERATORS so that the E2 / E9 /
+# P6 experiments keep their original seven cases. `rate` = share of the two chosen messages'
+# lines that are repeated / no longer logged.
+FREQUENCY = "frequency"
 
 INSERT_WORDS = ("data", "remote", "local", "new", "async", "pending")
 SYNONYMS = {
@@ -83,18 +88,74 @@ UNSEEN_MESSAGES = (
 )
 
 
+# DEV vocabulary (v1.2): a second, disjoint set of replacement words, inserted words and
+# new messages. Model selection and any weight fitting use ONLY this vocabulary; the test
+# scenarios use the original ("final") one. Without this, validation-based selection would
+# be tuned on exactly the perturbations it is later scored on (only the random seed differs).
+DEV_INSERT_WORDS = ("extra", "internal", "primary", "backup", "active", "queued")
+DEV_SYNONYMS = {
+    "receiving": "accepting",
+    "received": "obtained",
+    "block": "segment",
+    "size": "extent",
+    "served": "delivered",
+    "transmitted": "relayed",
+    "deleting": "erasing",
+    "delete": "erase",
+    "exception": "anomaly",
+    "starting": "initiating",
+    "thread": "task",
+    "transfer": "move",
+    "replicate": "mirror",
+    "verification": "check",
+    "succeeded": "completed",
+    "added": "appended",
+    "updated": "modified",
+    "request": "query",
+    "redundant": "superfluous",
+    "empty": "vacant",
+    "packet": "datagram",
+    "unexpected": "surprising",
+    "error": "problem",
+    "trying": "seeking",
+    "changing": "altering",
+    "failed": "broke",
+}
+DEV_UNSEEN_MESSAGES = (
+    "Lease renewed for client <IP> on <PATH>",
+    "Disk usage report written for volume <PATH>",
+    "Metrics flushed after <NUM> ms",
+    "Balancer moved <NUM> bytes to node <IP>",
+    "Snapshot created for directory <PATH>",
+)
+
+
+@dataclass(frozen=True)
+class Vocab:
+    insert_words: tuple[str, ...]
+    synonyms: dict[str, str]
+    unseen_messages: tuple[str, ...]
+
+
+VOCABS = {
+    "final": Vocab(INSERT_WORDS, SYNONYMS, UNSEEN_MESSAGES),
+    "dev": Vocab(DEV_INSERT_WORDS, DEV_SYNONYMS, DEV_UNSEEN_MESSAGES),
+}
+
+
 def _is_word(token: str) -> bool:
     return token.isalpha()
 
 
 # ---------------------------------------------------------------- text operators
-def insert_word(template: str, rng: np.random.Generator) -> str:
+def insert_word(template: str, rng: np.random.Generator, vocab: Vocab | None = None) -> str:
+    words = (vocab or VOCABS["final"]).insert_words
     tokens = template.split()
     pos = int(rng.integers(0, len(tokens) + 1))
-    return " ".join([*tokens[:pos], str(rng.choice(INSERT_WORDS)), *tokens[pos:]])
+    return " ".join([*tokens[:pos], str(rng.choice(words)), *tokens[pos:]])
 
 
-def delete_word(template: str, rng: np.random.Generator) -> str | None:
+def delete_word(template: str, rng: np.random.Generator, vocab: Vocab | None = None) -> str | None:
     tokens = template.split()
     candidates = [i for i, t in enumerate(tokens) if _is_word(t)]
     if len(tokens) < 3 or not candidates:
@@ -103,13 +164,16 @@ def delete_word(template: str, rng: np.random.Generator) -> str | None:
     return " ".join(tokens[:pos] + tokens[pos + 1 :])
 
 
-def replace_synonym(template: str, rng: np.random.Generator) -> str | None:
+def replace_synonym(
+    template: str, rng: np.random.Generator, vocab: Vocab | None = None
+) -> str | None:
+    synonyms = (vocab or VOCABS["final"]).synonyms
     tokens = template.split()
-    candidates = [i for i, t in enumerate(tokens) if t.lower() in SYNONYMS]
+    candidates = [i for i, t in enumerate(tokens) if t.lower() in synonyms]
     if not candidates:
         return None
     pos = int(rng.choice(candidates))
-    new = SYNONYMS[tokens[pos].lower()]
+    new = synonyms[tokens[pos].lower()]
     tokens[pos] = new.capitalize() if tokens[pos][0].isupper() else new
     return " ".join(tokens)
 
@@ -135,6 +199,17 @@ def most_similar(template_id: int, templates: dict[int, str]) -> int:
     return best
 
 
+def pick_frequency_templates(seqs, templates, rng, min_share: float = 0.01) -> tuple[int, int]:
+    """Two different common templates (at least `min_share` of all lines)."""
+    ids, counts = np.unique([t for s in seqs for t in s], return_counts=True)
+    share = dict(zip(ids.tolist(), (counts / counts.sum()).tolist(), strict=True))
+    common = sorted(t for t in share if t in templates and share[t] >= min_share)
+    if len(common) < 2:
+        raise ValueError("the frequency operator needs two common templates")
+    noisier, quieter = rng.choice(common, 2, replace=False)
+    return int(noisier), int(quieter)
+
+
 # ---------------------------------------------------------------- session mutation
 def mutate(
     sessions: pl.DataFrame,
@@ -142,21 +217,34 @@ def mutate(
     operator: str,
     rate: float,
     seed: int = 0,
+    vocab: str = "final",
 ) -> tuple[pl.DataFrame, dict[int, str], dict]:
     """Apply one DriftBench operator to (test) sessions.
+
+    `vocab` picks the word lists: "final" (test scenarios, the default, unchanged since
+    v1.0) or "dev" (validation, model selection and weight fitting; disjoint from "final").
 
     Returns the mutated sessions, the text of every NEW template id, and a small report.
     Columns used: template_ids, gaps_s (lists); others are passed through, with n_lines and
     duration-related columns kept consistent.
     """
-    if operator not in OPERATORS:
-        raise ValueError(f"unknown operator {operator!r}; choose from {OPERATORS}")
+    if operator not in (*OPERATORS, FREQUENCY):
+        raise ValueError(f"unknown operator {operator!r}; choose from {(*OPERATORS, FREQUENCY)}")
+    if vocab not in VOCABS:
+        raise ValueError(f"unknown vocab {vocab!r}; choose from {tuple(VOCABS)}")
+    words = VOCABS[vocab]
     rng = np.random.default_rng(seed)
     seqs = [list(s) for s in sessions["template_ids"].to_list()]
     gaps = [list(g) for g in sessions["gaps_s"].to_list()]
     new_texts: dict[int, str] = {}
     present = sorted({t for s in seqs for t in s if t in templates})
-    report = {"operator": operator, "rate": rate, "seed": seed, "version": DRIFTBENCH_VERSION}
+    report = {
+        "operator": operator,
+        "rate": rate,
+        "seed": seed,
+        "vocab": vocab,
+        "version": DRIFTBENCH_VERSION,
+    }
 
     def apply(mapping: dict[int, list[int]]) -> list[list[int]]:
         """Each line of a mapped template switches to a new variant with probability rate."""
@@ -174,7 +262,7 @@ def mutate(
         make = TEXT_OPERATORS[operator]
         mapping = {}
         for t in present:  # one new wording per template, fixed by the seed
-            text = make(templates[t], rng)
+            text = make(templates[t], rng, words)
             if text is not None:
                 new_texts[NEW_ID_BASE + t] = text
                 mapping[t] = [NEW_ID_BASE + t]
@@ -184,8 +272,10 @@ def mutate(
     elif operator == "split":  # two new variants (word added / word removed or replaced)
         mapping = {}
         for t in present:
-            first = insert_word(templates[t], rng)
-            second = replace_synonym(templates[t], rng) or delete_word(templates[t], rng)
+            first = insert_word(templates[t], rng, words)
+            second = replace_synonym(templates[t], rng, words) or delete_word(
+                templates[t], rng, words
+            )
             new_texts[NEW_ID_BASE + t] = first
             mapping[t] = [NEW_ID_BASE + t]
             if second is not None:
@@ -202,15 +292,34 @@ def mutate(
         report["templates_merged"] = {str(t): m[0] for t, m in mapping.items()}
 
     elif operator == "unseen":
-        for k, text in enumerate(UNSEEN_MESSAGES):
+        for k, text in enumerate(words.unseen_messages):
             new_texts[UNSEEN_ID_BASE + k] = text
         hit = rng.random(len(seqs)) < rate
         for i in np.flatnonzero(hit):
             pos = int(rng.integers(0, len(seqs[i]) + 1))
-            new_id = UNSEEN_ID_BASE + int(rng.integers(0, len(UNSEEN_MESSAGES)))
+            new_id = UNSEEN_ID_BASE + int(rng.integers(0, len(words.unseen_messages)))
             seqs[i].insert(pos, new_id)
             gaps[i].insert(pos, 0.0)  # logged in the same second as its neighbour
         report["sessions_changed"] = int(hit.sum())
+
+    elif operator == FREQUENCY:  # one message gets noisier, another one quieter
+        noisier, quieter = pick_frequency_templates(seqs, templates, rng)
+        for i, (s, g) in enumerate(zip(seqs, gaps, strict=True)):
+            new_s, new_g, carry = [], [], 0.0
+            for t, gap in zip(s, g, strict=True):
+                hit = t in (noisier, quieter) and rng.random() < rate
+                if hit and t == quieter and len(s) > 1 and (new_s or t != s[-1]):
+                    carry += gap  # the line is no longer logged; its time gap moves on
+                    continue
+                new_s.append(t)
+                new_g.append(gap + carry if len(new_s) > 1 else 0.0)
+                carry = 0.0
+                if hit and t == noisier:  # logged twice, in the same second
+                    new_s.append(t)
+                    new_g.append(0.0)
+            if new_s:
+                seqs[i], gaps[i] = new_s, new_g
+        report["noisier"], report["quieter"] = noisier, quieter
 
     else:  # order noise: swap adjacent lines (non-overlapping pairs), gaps stay in place
         swaps = 0
