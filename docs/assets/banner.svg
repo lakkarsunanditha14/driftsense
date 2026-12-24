@@ -1,36 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" role="img">
-<title>DriftSense: Meaning-Aware Log Anomaly Detection for Evolving Software</title>
-<style>.f{stroke-dasharray:6 5;animation:f 1.4s linear infinite}
-@keyframes f{to{stroke-dashoffset:-22}}
-@media (prefers-reduced-motion:reduce){.f{animation:none}}</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 384" role="img">
+<title>DriftSense: Detecting Failures, Not Rewordings, in Evolving System Logs</title>
+<style>.p{animation:p 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes p{from{transform:scale(1);opacity:.7}to{transform:scale(3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.p{animation:none;opacity:0}}</style>
 <defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d1a2b"/>
-<stop offset="1" stop-color="#1b3a5f"/></linearGradient>
-<radialGradient id="glow"><stop stop-color="#58a6ff" stop-opacity=".45"/>
-<stop offset="1" stop-color="#58a6ff" stop-opacity="0"/></radialGradient>
-<linearGradient id="fade"><stop stop-color="#58a6ff" stop-opacity="0"/>
-<stop offset=".5" stop-color="#58a6ff" stop-opacity=".6"/>
-<stop offset="1" stop-color="#58a6ff" stop-opacity="0"/></linearGradient>
-<clipPath id="r"><rect width="1000" height="300" rx="18"/></clipPath>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0a1220"/>
+<stop offset="1" stop-color="#14243b"/></linearGradient>
+<radialGradient id="b"><stop stop-color="#2563eb" stop-opacity=".5"/>
+<stop offset="1" stop-color="#2563eb" stop-opacity="0"/></radialGradient>
+<radialGradient id="g"><stop stop-color="#ff6b6b" stop-opacity=".34"/>
+<stop offset="1" stop-color="#ff6b6b" stop-opacity="0"/></radialGradient>
+<clipPath id="r"><rect width="1000" height="384" rx="18"/></clipPath>
 </defs>
 <g clip-path="url(#r)">
-<rect width="1000" height="300" fill="url(#bg)"/>
-<path d="M0 262H130l14-30 22 58 18-42 10 14H610l14-22 20 40 16-26 8 8H1000" fill="none" stroke="url(#fade)" stroke-width="2.4" stroke-linejoin="round"/>
+<rect id="back" width="1000" height="384" fill="url(#bg)"/>
+<g font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="13" fill="#f0f6fc" fill-opacity=".045"><text x="-10" y="22">PacketResponder 1 for block terminating   BLOCK* NameSystem.addStoredBlock: blockMap updated Received block of size 67108864   Served block   Verification succeeded   Deleting block file</text><text x="-40" y="49">Received block of size 67108864   Served block   Verification succeeded   Deleting block file BLOCK* NameSystem.allocateBlock   Receiving block src dest   PacketResponder 0 terminating</text><text x="-70" y="76">BLOCK* NameSystem.allocateBlock   Receiving block src dest   PacketResponder 0 terminating PacketResponder 1 for block terminating   BLOCK* NameSystem.addStoredBlock: blockMap updated</text><text x="-10" y="103">PacketResponder 1 for block terminating   BLOCK* NameSystem.addStoredBlock: blockMap updated Received block of size 67108864   Served block   Verification succeeded   Deleting block file</text><text x="-40" y="130">Received block of size 67108864   Served block   Verification succeeded   Deleting block file BLOCK* NameSystem.allocateBlock   Receiving block src dest   PacketResponder 0 terminating</text><text x="-70" y="157">BLOCK* NameSystem.allocateBlock   Receiving block src dest   PacketResponder 0 terminating PacketResponder 1 for block terminating   BLOCK* NameSystem.addStoredBlock: blockMap updated</text><text x="-10" y="184">PacketResponder 1 for block terminating   BLOCK* NameSystem.addStoredBlock: blockMap updated Received block of size 67108864   Served block   Verification succeeded   Deleting block file</text><text x="-40" y="211">Received block of size 67108864   Served block   Verification succeeded   Deleting block file BLOCK* NameSystem.allocateBlock   Receiving block src dest   PacketResponder 0 terminating</text><text x="-70" y="238">BLOCK* NameSystem.allocateBlock   Receiving block src dest   PacketResponder 0 terminating PacketResponder 1 for block terminating   BLOCK* NameSystem.addStoredBlock: blockMap updated</text><text x="-10" y="265">PacketResponder 1 for block terminating   BLOCK* NameSystem.addStoredBlock: blockMap updated Received block of size 67108864   Served block   Verification succeeded   Deleting block file</text><text x="-40" y="292">Received block of size 67108864   Served block   Verification succeeded   Deleting block file BLOCK* NameSystem.allocateBlock   Receiving block src dest   PacketResponder 0 terminating</text><text x="-70" y="319">BLOCK* NameSystem.allocateBlock   Receiving block src dest   PacketResponder 0 terminating PacketResponder 1 for block terminating   BLOCK* NameSystem.addStoredBlock: blockMap updated</text><text x="-10" y="346">PacketResponder 1 for block terminating   BLOCK* NameSystem.addStoredBlock: blockMap updated Received block of size 67108864   Served block   Verification succeeded   Deleting block file</text><text x="-40" y="373">Received block of size 67108864   Served block   Verification succeeded   Deleting block file BLOCK* NameSystem.allocateBlock   Receiving block src dest   PacketResponder 0 terminating</text><text x="-70" y="400">BLOCK* NameSystem.allocateBlock   Receiving block src dest   PacketResponder 0 terminating PacketResponder 1 for block terminating   BLOCK* NameSystem.addStoredBlock: blockMap updated</text></g>
+<ellipse cx="190" cy="60" rx="430" ry="260" fill="url(#b)"/>
+<ellipse cx="850" cy="350" rx="330" ry="190" fill="url(#g)"/>
 <g font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
-<text x="44" y="104" font-size="70" font-weight="800" letter-spacing="-.5" fill="#f0f6fc">Drift<tspan
- fill="#58a6ff">Sense</tspan></text>
-<g font-size="27" font-weight="600" fill="#f0f6fc">
-<text x="48" y="154">Meaning-Aware Log Anomaly</text>
-<text x="48" y="188">Detection for Evolving Software</text></g>
-</g>
-<rect x="588" y="51" width="150" height="34" rx="9" fill="#0f1d2e" stroke="#58a6ff" stroke-width="1.6"/><text x="601" y="73" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="15" textLength="124" fill="#58a6ff">Receiving block</text>
-<rect x="588" y="139" width="134" height="34" rx="9" fill="#0f1d2e" stroke="#fbbf24" stroke-width="1.6"/><text x="601" y="161" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="15" textLength="108" fill="#fbbf24">Getting block</text>
-<g fill="none" stroke-width="2.4"><path class="f" d="M741 68C791 68 820 112 869 112" stroke="#58a6ff"/><path class="f" d="M724 156C774 156 820 112 869 112" stroke="#fbbf24"/></g>
-<circle cx="890" cy="112" r="62" fill="url(#glow)"/>
-<circle cx="890" cy="112" r="17" fill="#58a6ff"/>
-<path d="M883 112l5 5 9-10" fill="none" stroke="#0d1a2b" stroke-width="3"
+<path d="M46 74h11l6-17 8 28 6-16h13" fill="none" stroke="#58a6ff" stroke-width="4"
  stroke-linecap="round" stroke-linejoin="round"/>
-<text x="890" y="157" text-anchor="middle" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16"
- fill="#a9bacd">same meaning</text>
-</g>
+<text x="104" y="84" font-size="31" font-weight="700" fill="#f0f6fc">DriftSense</text>
+<g font-size="54" font-weight="800" fill="#f0f6fc">
+<text x="43" y="178">Detecting</text>
+<text x="43" y="238"><tspan fill="#ff6b6b">failures</tspan>, not</text>
+<text x="43" y="298" fill="#fbbf24">rewordings</text></g>
+<text x="46" y="342" font-size="23" fill="#a9bacd">in evolving system logs</text>
+<rect x="560" y="36" width="404" height="146" rx="14" fill="#0c1624" fill-opacity=".88" stroke="#fbbf24" stroke-opacity=".65" stroke-width="1.5"/><text x="584" y="69" font-size="16" font-weight="700" fill="#f0f6fc">Reworded by an update</text><rect x="851.2" y="50" width="92.8" height="27" rx="13.5" fill="#fbbf24"/><text x="897.6" y="68.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0c1624">no alert</text><text x="584" y="104" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="14.5" fill="#a9bacd"><tspan text-decoration="line-through">Receiving</tspan> <tspan fill="#fbbf24">Getting</tspan> block blk_2197164…</text><path d="M584 136h356" stroke="#33465e" stroke-width="5" stroke-linecap="round"/><path d="M738.4 136H651.3" stroke="#fbbf24" stroke-opacity=".55" stroke-width="5"/><path d="M738.4 125v22" stroke="#f0f6fc" stroke-width="2"/><text x="738.4" y="164" text-anchor="middle" font-size="13" fill="#a9bacd">alert line</text><circle cx="651.3" cy="136" r="9" fill="#fbbf24"/><text x="651.3" y="164" text-anchor="middle" font-size="14" font-weight="700" fill="#fbbf24">-7.5</text>
+<rect x="560" y="202" width="404" height="146" rx="14" fill="#0c1624" fill-opacity=".88" stroke="#ff6b6b" stroke-opacity=".65" stroke-width="1.5"/><text x="584" y="235" font-size="16" font-weight="700" fill="#f0f6fc">Real failure</text><rect x="877.0" y="216" width="67.0" height="27" rx="13.5" fill="#ff6b6b"/><text x="910.5" y="234.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0c1624">ALERT</text><text x="584" y="270" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="14.5" fill="#a9bacd">writeBlock <tspan fill="#ff6b6b">received exception</tspan> java.io…</text><path d="M584 302h356" stroke="#33465e" stroke-width="5" stroke-linecap="round"/><path d="M738.4 302H913.4" stroke="#ff6b6b" stroke-opacity=".55" stroke-width="5"/><path d="M738.4 291v22" stroke="#f0f6fc" stroke-width="2"/><text x="738.4" y="330" text-anchor="middle" font-size="13" fill="#a9bacd">alert line</text><circle class="p" cx="913.4" cy="302" r="9" fill="#ff6b6b"/><circle cx="913.4" cy="302" r="9" fill="#ff6b6b"/><text x="913.4" y="330" text-anchor="middle" font-size="14" font-weight="700" fill="#ff6b6b">10.2</text>
+</g></g>
 </svg>
