@@ -357,19 +357,19 @@ for a random line: a gap of +6.8. Attention's gap is +5.5. For the top 2 lines, 
 changes the score.</li>
 </ul>
 <div class="tblock">
-<p class="tcap">Table 5. Scoring speed on the laptop CPU (Intel i5-8350U, 4 threads), test split.</p>
+<p class="tcap">Table 5. Scoring speed on the laptop CPU (Intel i5-8350U, 4 threads), test split, v1.0 seed 0.</p>
 <table>
-<thead><tr><th>Engine</th><th>Size</th><th>Test F1</th><th>p95 per session</th><th>Batch throughput</th></tr></thead>
+<thead><tr><th>Engine</th><th>Size</th><th>Test F1</th><th>Median / p95 per session</th><th>Batch throughput</th></tr></thead>
 <tbody>
-<tr><td>PyTorch FP32</td><td>378 KB</td><td>0.9736</td><td>6.69 ms</td><td>12.3k /s</td></tr>
-<tr><td>ONNX Runtime FP32</td><td>452 KB</td><td>0.9736 (identical alerts)</td><td class="b">2.77 ms</td><td>10.1k /s</td></tr>
-<tr><td>ONNX Runtime INT8</td><td class="b">216 KB</td><td>0.9742 (2 of 115k alerts differ)</td><td>2.96 ms</td><td>9.9k /s</td></tr>
+<tr><td>PyTorch FP32</td><td>378 KB</td><td>0.9736</td><td>6.46 / 8.52 ms</td><td>11.3k /s</td></tr>
+<tr><td>ONNX Runtime FP32</td><td>452 KB</td><td>0.9736 (identical alerts)</td><td class="b">2.66 / 4.35 ms</td><td>9.0k /s</td></tr>
+<tr><td>ONNX Runtime INT8</td><td class="b">216 KB</td><td>0.9742 (2 of 115k alerts differ)</td><td>2.50 / 3.98 ms</td><td>9.4k /s</td></tr>
 </tbody></table>
 </div>
 <p><b>Efficiency.</b> ONNX FP32 reproduces PyTorch exactly (largest score difference
 10<sup>-5</sup>) and is 2.4&times; faster per single session, which is what one API call
-costs. INT8 halves the size but is not faster: at 77k parameters, quantising and
-de-quantising cost as much as they save. The service therefore uses ONNX FP32.</p>
+costs. INT8 halves the size but is hardly faster: at 77k parameters, quantising and
+de-quantising cost almost as much as they save. The service therefore uses ONNX FP32.</p>
 <p><b>Deployment size.</b> Table 5 lists the model file only. The files needed to run take 89.0 MB: ONNX
 model 452 KB, frozen MiniLM encoder with tokenizer 87.3 MB, templates and embeddings 71 KB, and
 calibration, monitor and fingerprint files 1.2 MB. The Python packages add 999 MB (Windows, CPU), of
@@ -590,7 +590,7 @@ logs, time alone breaks that. The whole system trains and serves on a laptop CPU
 <li>W. Wang et al. MiniLM: Deep self-attention distillation for task-agnostic compression of pre-trained Transformers. NeurIPS, 2020.</li>
 <li>N. Reimers, I. Gurevych. Sentence-BERT: Sentence embeddings using Siamese BERT-networks. EMNLP, 2019.</li>
 <li>S. He, J. Zhu, P. He, M. R. Lyu. Experience report: System log analysis for anomaly detection. ISSRE, 2016.</li>
-<li>Try with simpler: An evaluation of improved principal component analysis in log-based anomaly detection. arXiv:2308.12612, 2023.</li>
+<li>L. Yang et al. Try with simpler: An evaluation of improved principal component analysis in log-based anomaly detection. arXiv:2308.12612, 2023.</li>
 <li>A. Gretton, K. M. Borgwardt, M. J. Rasch, B. Sch&ouml;lkopf, A. Smola. A kernel two-sample test. JMLR, 2012.</li>
 <li>F. T. Liu, K. M. Ting, Z.-H. Zhou. Isolation forest. IEEE ICDM, 2008.</li>
 <li>G. Ke et al. LightGBM: A highly efficient gradient boosting decision tree. NeurIPS, 2017.</li>

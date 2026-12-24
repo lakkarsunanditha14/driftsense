@@ -104,6 +104,8 @@ alerts.
   (about 0.78 to 0.80 everywhere).
 - **Conformal guarantee:** exact on exchangeable data (a 5% target gives 5.02%), but it breaks on
   the later test period (59%), because session timing itself drifts (E3).
+  The drift monitor does not notice this: it raised an alarm in only 1.7% of those windows. It is also
+  blind to merged and reordered messages.
 - **Ablation (E8):** with template IDs instead of meanings, F1 under rewording falls from 0.960
   to 0.387.
 - **Speed (E7):** ONNX Runtime scores one session in about 2.7 ms (median) with the same alerts

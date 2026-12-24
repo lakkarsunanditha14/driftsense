@@ -91,7 +91,7 @@ Details: `results/E9_augment`, `results/E9b_recalibration`,
 | F1 with 20% of lines reworded, word added or removed, or split | 0.972 to 0.973 |
 | F1 with 20% merged messages | 0.581 |
 | F1 with 20% brand-new messages | 0.145 |
-| Latency, ONNX FP32, one session | 2.77 ms p95 (about 2.7 ms median) |
+| Latency, ONNX FP32, one session | 2.66 ms median, 4.35 ms p95 |
 
 Full tables and confidence intervals: [`experiments.md`](experiments.md).
 
@@ -125,7 +125,9 @@ Full tables and confidence intervals: [`experiments.md`](experiments.md).
   faster (E3).
 - **Merged messages** hurt it (0.581 F1). Mean pooling handles them better (0.745 at 20%), at the
   cost of the attention explanations (E8).
-- **Monitor blind spots:** merge, reorder and pure timing shifts raise no drift alarm.
+- **Monitor blind spots:** merge, reorder and pure timing shifts raise no drift alarm. So the monitor does
+  not warn when the conformal guarantee breaks: on the later test period, where a 5% target gives 59%
+  false alarms, it raised an alarm in only 1.7% of windows.
 - Recalibrating when there is no drift costs F1 (0.99 to 0.82), so it should only run after a
   monitor alarm.
 
