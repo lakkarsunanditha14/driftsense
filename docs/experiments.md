@@ -379,6 +379,63 @@ Both pick seed 6 (worst case 0.639). It is not worth the extra step.
 range shows that the training seed matters as much as the scenario. The served seed 1 has a worst
 case of 0.960 here, but it was chosen with the test's word lists (Step 0).
 
+## E12: Drift Impact Score, how much does the change hurt? (improvement 3)
+File: [results/E12_impact](../results/E12_impact/results.md). Code: `drift/impact.py`
+
+The drift monitor raises the same alarm for a harmless rewording and for a change that floods the
+operator with false alerts. The impact score (0-100, no labels) asks the model itself: score the
+sessions as logged, **undo the new texts** (reworded lines get their original text back, new
+messages are left out, using the E11 fingerprint), score again, and compare the two sets of
+alerts. Score = 100 x (1 - F1 between them). There is nothing to train or fit.
+
+**Protocol.** Designed on validation with the `dev` word lists and even seeds. Tested once with the
+`final` lists on **odd seeds**: 7 models, 25 scenarios, 12,600 windows of 1,500 sessions. The real
+F1 loss is measured on the same sessions with and without the drift.
+
+| Label-free estimate | Spearman with real loss | AUROC (loss > 0.10) | Mean error |
+|---|---|---|---|
+| **Impact score** | **0.896** | **0.976** | **0.080** |
+| Weighted sum of six signals (original plan) | 0.717 | 0.976 | 0.108 |
+| The same without undo-and-compare | 0.316 | 0.716 | 0.185 |
+| Drift monitor alarm | 0.267 | 0.616 | - |
+| Unknown-line rate | 0.119 | 0.571 | - |
+| Always 0 | - | 0.500 | 0.167 |
+
+- **It separates harmless from harmful drift.** Rewording at 20% raises the monitor's alarm in 100%
+  of windows; the score is 0.052 where the real loss is 0.051. On clean traffic it is always 0.
+- **For v1.1 it is close to the real loss** (mean error 0.003-0.036 over five seeds).
+- **It underestimates the damage of new messages.** For v1.0 the real mean loss is 0.35 and the
+  score says 0.10. Cause: the fingerprint takes 3 of the 5 test messages for rewordings (E11), so
+  they are replaced instead of left out, and the extra line stays. The order of the windows is
+  still right (Spearman 0.84 and 0.92), but the number is too low.
+- **Blind to merges and order changes,** as designed: merge at 20% loses 0.108 and scores 0.
+- **BGL, real new messages (68% of test lines):** the score does **not** tell damage from benefit
+  there. Leaving the new messages out raises F1 for one seed of three and lowers it for two, because
+  many of them announce real failures. The score follows the size of the F1 change (Spearman 0.62,
+  30 parts) better than its loss (0.39). On such a system, read it as "how much do the new messages
+  drive the verdicts", not as "F1 lost".
+- **Disclosure.** The plan was a weighted sum of monitor and score signals. On validation the single
+  undo-and-compare signal was better than the fitted sum, so it became the score, before the test
+  run. Undoing is easier here than in real life, because DriftBench rewords only a few words.
+  Windows share sessions, so they are not independent and no confidence interval is given.
+
+### E11 and E12 in the live service
+The replay of 57,176 real test lines, served model (v1.1, seed 1), 41 checks per run. Verdicts and
+alarms are identical to the recordings made before the two fields were added.
+
+| Simulated update | Alarms | What the panel reports | Impact score |
+|---|---|---|---|
+| none | 0 of 41 | nothing (4 checks hold a false `frequency` entry, not shown without an alarm) | 0 |
+| three messages reworded | 34 of 41 | all three, each with its correct original | 0 |
+| new message in 20% of blocks | 18 of 41 | **wrong type:** a rewording of "Verification succeeded" | 0 |
+
+- The score of 0 is right for rewording: all 147 anomalies are caught with 0 false alerts.
+- For the new message it is slightly too low: the run ends with 2 false alerts. The E11 weakness is
+  the cause, so the panel says that the score relies on the match being right.
+- These replays never produce a high score, because the served model is robust to both updates.
+  They show that the score stays quiet when it should, not that it finds damage; E12 tests that.
+- Live blocks can still be incomplete, so `frequency` and `sequence` entries are less reliable here.
+
 ## P7.3: error analysis
 File: [results/P7_error_analysis](../results/P7_error_analysis/results.md)
 

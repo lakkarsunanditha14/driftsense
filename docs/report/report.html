@@ -66,10 +66,13 @@ supporting pieces: a seeded drift benchmark (DriftBench), conformal alert thresh
 label-free drift monitor with recalibration, and line-level explanations tested for
 faithfulness. On HDFS (575,061 sessions, chronological split, 5 seeds), DriftSense reaches
 F1 0.973 on clean data, below a count-based LightGBM (0.991). When 20% of log lines are
-reworded, it keeps F1 0.972&ndash;0.973 while every ID-based model falls below 0.06. We also
-report where it fails. A brand-new extra message drops F1 to 0.145. In version 1.1, training
-with harmless extra lines and choosing the training run by a drift check on validation data
-lifts this to 0.988, with every DriftBench change at 0.969 or above. The conformal guarantee
+reworded, it keeps F1 0.972&ndash;0.973 while LightGBM, DeepLog and PCA fall below 0.06. We also
+report where it fails. A brand-new extra message drops F1 to 0.145. Version 1.1, trained with
+harmless extra lines, lifts this to 0.847 (mean of 10 runs), but its runs differ: rewording falls
+to 0.889 on average. Training five runs and keeping the best on a validation drift check gives a
+worst case over eight conditions of about 0.89. When an update rewords <i>and</i> adds messages,
+v1.1 keeps 0.772 while v1.0, LightGBM and DeepLog fall below 0.15. A drift fingerprint names what changed,
+and a label-free impact score follows the real F1 loss (Spearman 0.90). The conformal guarantee
 is exact on exchangeable data but breaks on the later test period. Reusing the HDFS model on
 a second system (BGL) does not help. The scorer runs in 2.7&nbsp;ms per session on a laptop
 CPU through ONNX Runtime, behind a FastAPI service with a live React dashboard.</p>
@@ -103,7 +106,8 @@ trained parser.</li>
 sessions. We measure where its guarantee holds and where it breaks.</li>
 <li><b>C3, drift monitor and adaptation:</b> a window-level alarm based on unknown-line rate,
 MMD [11] on session vectors and a score-distribution test. It is followed by
-recalibration that needs no labels.</li>
+recalibration that needs no labels. A fingerprint and an impact score say what changed and how
+much it hurts (Section 6.10).</li>
 <li><b>C4, tested explanations:</b> attention and line occlusion, each checked by removing the
 lines it blames.</li>
 </ul>
@@ -393,33 +397,93 @@ far better.</li>
 <p>Section 7 shows that any extra line looks anomalous to v1.0. In v1.1, each training session
 gets, with probability 0.1, one extra line copied from a message seen in normal sessions, at a
 random position, with the label unchanged (E9). The rate was chosen on validation only.
-Averaged over 5 seeds this fixes <i>unseen</i> (0.145&nbsp;&rarr;&nbsp;0.860) and merge
-(0.581&nbsp;&rarr;&nbsp;0.866) with no clean cost, but rewording gets worse on average
-(synonym 0.819, std 0.29). Seeds 1 and 4 stay at 0.98&ndash;0.99 on every change, while seeds
-0, 2 and 3 raise false alarms. Recall (about 0.99) and PR-AUC (0.997) are unchanged, so the
-fault is the threshold, not the ranking.</p>
-<p>Label-free recalibration does not repair it (E9b). Moving the threshold by the change in
-median score barely helps (0.814&nbsp;&rarr;&nbsp;0.820), and the conformal A1 rule flattens
-every case to about 0.80. Instead, we apply DriftBench to the <i>validation</i> split (a
-different mutation seed) and keep the seed with the best worst-case F1 (E9c). Validation flags
-the same fragile seeds (seed 3 synonym 0.32, seed 0 insert 0.60) and picks seed 1.</p>
+Averaged over 10 runs this lifts <i>unseen</i> from 0.145 to 0.847 and merge from 0.581 to 0.892,
+with no real clean cost (0.969). But rewording gets worse on average (synonym 0.889, std 0.20), and
+the runs differ widely: a run's worst case over clean data and the seven changes goes from 0.315
+to 0.969. Under rewording, recall (0.996) and PR-AUC (0.998) stay high, so the fault is the threshold,
+not the ranking.</p>
+<p>Label-free recalibration does not repair it (E9b, first 5 runs). Moving the threshold by the
+change in median score barely helps (synonym 0.814&nbsp;&rarr;&nbsp;0.820), and the conformal A1
+rule flattens every case to about 0.80.</p>
 <div class="tblock">
-<p class="tcap">Table 7. Test F1 at 20% of lines changed. v1.1 is one model chosen on validation;
-the other columns are 5-seed means.</p>
+<p class="tcap">Table 7. Test F1 at 20% of lines changed (means over runs).</p>
 <table>
-<thead><tr><th>Change</th><th>v1.1 chosen</th><th>v1.1 mean</th><th>v1.0 mean</th><th>LightGBM</th></tr></thead>
+<thead><tr><th>Change</th><th>v1.1 (10 runs)</th><th>v1.1 range</th><th>v1.0 (5 runs)</th><th>LightGBM</th></tr></thead>
 <tbody>
-<tr><td>None (clean)</td><td class="b">0.994</td><td>0.977</td><td>0.973</td><td>0.991</td></tr>
-<tr><td>Reworded (synonym)</td><td class="b">0.994</td><td>0.819</td><td>0.973</td><td>0.056</td></tr>
-<tr><td>Merged messages</td><td class="b">0.969</td><td>0.866</td><td>0.581</td><td>0.051</td></tr>
-<tr><td>New message (unseen)</td><td class="b">0.988</td><td>0.860</td><td>0.145</td><td>0.933</td></tr>
-<tr class="sep"><td>Worst of 8 cases</td><td class="b">0.969</td><td>0.819</td><td>0.145</td><td>0.051</td></tr>
+<tr><td>None (clean)</td><td>0.969</td><td>0.944&ndash;0.996</td><td>0.973</td><td class="b">0.991</td></tr>
+<tr><td>Reworded (synonym)</td><td>0.889</td><td>0.315&ndash;0.994</td><td class="b">0.973</td><td>0.056</td></tr>
+<tr><td>Merged messages</td><td class="b">0.892</td><td>0.523&ndash;0.969</td><td>0.581</td><td>0.051</td></tr>
+<tr><td>New message (unseen)</td><td>0.847</td><td>0.566&ndash;0.988</td><td>0.145</td><td class="b">0.933</td></tr>
 </tbody></table>
 </div>
-<p>The chosen model is the one now served. Every v1.0 seed scores about 0.30 on validation
-<i>unseen</i>, so v1.0's weakness cannot be fixed by seed choice alone. We note openly that
-the selection rule was written after the per-seed test results of E9 had been seen; it uses
-validation data only.</p>
+<p><b>Choosing a run.</b> We apply DriftBench to the <i>validation</i> split and keep the run with
+the best worst-case F1. Our first version of this check (E9c) used the same synonyms, inserted words
+and new messages as the test. That is a leak, and an earlier version of this report quoted its
+result (0.969) as the headline. We added a second, disjoint set of word lists for selection and
+compared all 252 groups of 5 out of 10 runs (Table&nbsp;8).</p>
+<div class="tblock">
+<p class="tcap">Table 8. What to expect after training 5 runs of v1.1 (worst case = lowest F1 of clean and the seven changes at 20%).</p>
+<table>
+<thead><tr><th>What is kept</th><th>Clean F1</th><th>Worst case, mean</th><th>5th percentile</th></tr></thead>
+<tbody>
+<tr><td>One random run</td><td>0.969</td><td>0.778</td><td>0.428</td></tr>
+<tr><td>Best on validation, separate word lists</td><td>0.972</td><td class="b">0.894</td><td class="b">0.841</td></tr>
+<tr><td>All 5, scores averaged</td><td>0.963</td><td>0.890</td><td>0.776</td></tr>
+<tr class="sep"><td>Best on validation, the test's word lists (leaky)</td><td>0.986</td><td>0.952</td><td>0.897</td></tr>
+</tbody></table>
+</div>
+<p>Selection does help, but the honest figure is about 0.89. With the leak, validation predicts the
+test ranking almost perfectly (Spearman 0.99); without it, 0.68. The served model is still run 1,
+which the leaky check picked; the clean check prefers run 6 (worst case 0.841). The rule itself was
+written after the first five test results had been seen. Every v1.0 run scores about 0.30 on
+validation <i>unseen</i>, so choosing a run cannot fix v1.0.</p>
+
+<h3>6.9&ensp;Several changes at once, and gradual change (E10)</h3>
+<p>Real updates change several things together. We combine operators on the same sessions, each at
+20%.</p>
+<div class="tblock">
+<p class="tcap">Table 9. Test F1 under compound drift (means over runs; range of the 10 v1.1 runs).</p>
+<table>
+<thead><tr><th>Update</th><th>v1.1</th><th>v1.1 range</th><th>v1.0</th><th>LightGBM</th><th>DeepLog</th></tr></thead>
+<tbody>
+<tr><td>Reworded + new messages</td><td class="b">0.772</td><td>0.342&ndash;0.990</td><td>0.143</td><td>0.055</td><td>0.024</td></tr>
+<tr><td>New + merged messages</td><td class="b">0.768</td><td>0.522&ndash;0.967</td><td>0.128</td><td>0.050</td><td>0.026</td></tr>
+<tr><td>Reworded + reordered</td><td>0.879</td><td>0.352&ndash;0.987</td><td class="b">0.964</td><td>0.056</td><td>0.023</td></tr>
+<tr><td>All seven changes</td><td class="b">0.664</td><td>0.241&ndash;0.960</td><td>0.131</td><td>0.030</td><td>0.027</td></tr>
+</tbody></table>
+</div>
+<p>v1.1 is the only model that stays useful when an update both rewords and adds messages. LightGBM
+handles new messages alone, but any rewording in the mix breaks it. v1.0 remains better when
+messages are only reworded or reordered. When the same update is rolled out slowly, from 0 to 30%,
+v1.1 slides from 0.95 to 0.74, while v1.0 is at 0.36 already at a 4% rate.</p>
+
+<h3>6.10&ensp;What changed, and does it matter? (E11, E12)</h3>
+<p>An alarm alone does not tell an operator what to do. The <b>drift fingerprint</b> maps each new
+text to its closest known message by MiniLM similarity, and compares message frequencies and rare
+steps with clean traffic. On 100 test windows of 300 sessions per case, it reports exactly the
+injected change and nothing else in 94% of windows for rewording, 100% for merge and 99% for order.
+On unchanged logs it stays silent in 94%.</p>
+<p>It fails on new messages (0&ndash;3% exact): 3 of the 5 test messages resemble a known HDFS
+message and are called rewordings. Plain word overlap does as well as MiniLM here.</p>
+<p>The <b>impact score</b> asks how much the alerts depend on the new texts. It scores a window as
+logged, scores it again with the new texts undone (rewordings get their original text back, new
+messages are left out), and reports 100&nbsp;&times;&nbsp;(1&nbsp;&minus;&nbsp;F1 between the two
+sets of alerts). It needs no labels and nothing is fitted.</p>
+<div class="tblock">
+<p class="tcap">Table 10. How well label-free estimates follow the real F1 loss (test split, 7 models, 25 scenarios).</p>
+<table>
+<thead><tr><th>Estimate</th><th>Spearman</th><th>AUROC (loss &gt; 0.10)</th><th>Mean error</th></tr></thead>
+<tbody>
+<tr><td>Impact score</td><td class="b">0.896</td><td class="b">0.976</td><td class="b">0.080</td></tr>
+<tr><td>Fitted sum of six signals</td><td>0.717</td><td class="b">0.976</td><td>0.108</td></tr>
+<tr><td>Drift monitor alarm</td><td>0.267</td><td>0.616</td><td>&ndash;</td></tr>
+<tr><td>Unknown-line rate</td><td>0.119</td><td>0.571</td><td>&ndash;</td></tr>
+</tbody></table>
+</div>
+<p>So the score separates harmless from harmful drift, which the alarm does not. It has three
+limits. It understates new messages that the fingerprint takes for rewordings (v1.0: real loss 0.35,
+score 0.10). It cannot see merged or reordered messages. And it assumes that new messages are
+harmless: on BGL, where many announce real failures, it shows influence, not damage.</p>
 
 <h2>7&ensp;Error analysis</h2>
 <p><b>Why <i>unseen</i> breaks DriftSense.</b> The cause is structure, not meaning:</p>
@@ -456,38 +520,44 @@ exactly), the MiniLM table and the calibration scores. A FastAPI service offers:
 <p>In the replay, all 147 anomalies are caught with zero final false alarms, and final scores
 match the offline ones to within 5.5&times;10<sup>-5</sup>.</p>
 <p>A React and TypeScript dashboard shows the live stream, a scoring page, the DriftBench
-curves and the benchmarks. A multi-stage Dockerfile and GitHub Actions CI (ruff, 110 pytest
+curves and the benchmarks. A multi-stage Dockerfile and GitHub Actions CI (ruff, 141 pytest
 tests, a dashboard build and a Docker build) make the system reproducible.</p>
 <p>The service runs the v1.1 model chosen in Section 6.8. A free static Hugging Face Space plays back a recording of the real model's stream.
 Since v1.1 the drift monitor runs in the live stream, checking every 300 scored blocks. On the
-replay it raises no alarm on the real logs (0 of 41 checks) and alarms from the first check
-after a simulated rewording update (34 of 41). Recalibration is still offline.</p>
+replay it raises no alarm on the real logs (0 of 41 checks) and alarms from the third check
+after a simulated rewording update (34 of 41). The panel then names the three reworded messages and
+gives an impact score of 0, which is right: all 147 anomalies are still caught with no false alert.
+Recalibration is still offline.</p>
 
 <h2>9&ensp;Limitations and threats to validity</h2>
 <ul>
-<li><b>Synthetic drift.</b> DriftBench changes are simulated. Real updates may combine
-operators or change behaviour as well as wording. BGL's natural drift (Section 6.5) is our
+<li><b>Synthetic drift.</b> DriftBench changes are simulated. Real updates may
+change behaviour as well as wording. BGL's natural drift (Section 6.5) is our
 only real-drift check.</li>
 <li><b>One main system.</b> HDFS sessions are short and highly regular. Results on
 less-structured logs may differ, as BGL suggests.</li>
 <li><b>Supervision.</b> DriftSense, like LightGBM and LogRobust, needs labelled anomalies to
 train. The unsupervised baselines solve a harder problem.</li>
-<li><b>Seeds and tuning.</b> The model has 5 seeds; ablations and BGL have 3. The
+<li><b>Seeds and tuning.</b> v1.0 has 5 seeds and v1.1 has 10; ablations and BGL have 3. The
 hyperparameters were tuned on HDFS validation only. The baselines used fixed, standard
 settings, while DriftSense had a 20-trial search, so the baseline numbers may be slightly pessimistic.</li>
 <li><b>Seed variance and selection.</b> Augmentation makes training runs differ more, so v1.1
-relies on training several seeds and choosing one on validation. The served model is one seed;
-its 5-seed mean is lower. The rule was fixed after the E9 test results were seen.</li>
+relies on training several seeds and choosing one on validation. The served model is one seed,
+picked with word lists shared with the test, so we report means over 10 seeds instead. The rule was
+fixed after the first E9 test results were seen, and the 252 groups in Table&nbsp;8 overlap.</li>
+<li><b>New messages.</b> One of ten new messages we tried (&ldquo;Disk usage report written for
+volume&rdquo;) raises false alarms in 40&ndash;100% of normal sessions for every v1.1 run.</li>
 <li><b>The conformal guarantee</b> holds only on exchangeable data, which the HDFS time shift
 violates.</li>
 </ul>
 
 <h2>10&ensp;Conclusion</h2>
-<p>Reading log messages by meaning rather than by ID makes a session detector immune to the
-most common kind of log change, rewording, at a small cost in clean accuracy. Version 1.0 was
-fragile to structural change: extra or merged lines. Training with harmless extra lines, plus
-choosing the training run by a drift check on validation data, removes that weakness for the
-served model (worst case 0.969 at 20% drift).</p>
+<p>Reading log messages by meaning rather than by ID lets a session detector keep its
+accuracy under the most common kind of log change, rewording. Version 1.0 does this at a small cost
+in clean accuracy, but it was
+fragile to structural change: extra or merged lines. Training with harmless extra lines reduces that
+weakness (new messages 0.145&nbsp;&rarr;&nbsp;0.847 on average) but makes training runs less stable.
+Keeping the best of five by a validation drift check gives a worst case of about 0.89.</p>
 <p>Conformal thresholds work as promised only while the data stays exchangeable, and on real
 logs, time alone breaks that. The whole system trains and serves on a laptop CPU in about
 3&nbsp;ms per session.</p>

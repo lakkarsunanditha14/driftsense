@@ -62,7 +62,7 @@ Point at **Known message types** (44) and **Real log sessions ready to replay**.
 
 1. Choose **Reworded**.
    > "I measured this on purpose. With 20% of lines reworded, DriftSense stays at F1 0.97,
-   > while every ID-based model falls below 0.06."
+   > while LightGBM and DeepLog fall below 0.06."
 2. Choose **New message**.
    > "I'm honest about the weak spot: a brand-new extra message hurts it. A drift monitor
    > catches that, and recalibration without labels recovers 75% of the loss."

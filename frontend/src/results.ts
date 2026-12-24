@@ -15,6 +15,10 @@ export interface E2Row {
   f1_std: number
   drop: number
   drop_ci: [number, number]
+  /** v1.1 only: its lowest, highest and served training run */
+  f1_min?: number
+  f1_max?: number
+  f1_served?: number
 }
 
 export const results = data as unknown as {

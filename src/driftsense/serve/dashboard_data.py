@@ -1,6 +1,6 @@
 """P9.3: collect the saved experiment results into one small file for the dashboard.
 
-Reads results/E1_*, E2, E5, E7 and E8 (the numbers in docs/experiments.md) and writes
+Reads results/E1_*, E2, E5, E7, E8 and E9 (the numbers in docs/experiments.md) and writes
 frontend/src/data/results.json. Nothing is recomputed: the charts show the saved runs.
 
     uv run python -m driftsense.serve.dashboard_data
@@ -13,6 +13,8 @@ import json
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean, stdev
+
+from driftsense.evaluate.run_e2 import summarize
 
 MODEL_NAMES = {
     "driftsense": "DriftSense v1.0",
@@ -69,32 +71,55 @@ def e2(results: Path) -> dict:
         }
         for r in data["summary"]
     ]
-    rows += served_v11(results)
+    rows += v11_mean(results)
     return {"rows": rows, "share_lines_changed": data["share_lines_changed"]}
 
 
-def served_v11(results: Path) -> list[dict]:
-    """The served v1.1 model: E9 seed 1, the one E9c picks on validation (one seed)."""
-    selection = _load(results, "E9c_selection")["driftsense_aug"]
-    seed = selection["seed"]
-    path = results / "E9_augment" / f"partial_seed{seed}.json"
-    runs = [
-        r for r in json.loads(path.read_text(encoding="utf-8")) if r["model"] == "driftsense_aug"
-    ]
-    clean = next(r["f1"] for r in runs if r["operator"] == "clean")
-    return [
-        {
-            "model": "driftsense_v11",
-            "operator": r["operator"],
-            "rate": r["rate"],
-            "seeds": 1,
-            "f1": r["f1"],
-            "f1_std": 0.0,
-            "drop": r["f1"] - clean,
-            "drop_ci": [r["f1"] - clean, r["f1"] - clean],
+def v11_runs(results: Path) -> list[dict]:
+    """Test rows of all ten v1.1 training runs (E9 seeds 0-4, Step 0 seeds 5-9)."""
+    rows = []
+    for seed in range(10):
+        folder = "E9_augment" if seed < 5 else "E9_augment_seeds5to9"
+        path = results / folder / f"partial_seed{seed}.json"
+        rows += [
+            r
+            for r in json.loads(path.read_text(encoding="utf-8"))
+            if r["model"] == "driftsense_aug"
+        ]
+    return rows
+
+
+def v11_mean(results: Path) -> list[dict]:
+    """v1.1 as the mean of its ten runs, with the lowest, the highest and the served run.
+
+    The served run (seed 1) is not shown as the result: it was picked with a check that used
+    the test's own word lists, so its score is too optimistic (docs/experiments.md, Step 0).
+    """
+    runs = v11_runs(results)
+    served = _load(results, "E9c_selection")["driftsense_aug"]["seed"]
+    out = []
+    for r in summarize(runs):
+        f1 = {
+            x["seed"]: x["f1"]
+            for x in runs
+            if (x["operator"], x["rate"]) == (r["operator"], r["rate"])
         }
-        for r in runs
-    ]
+        out.append(
+            {
+                "model": "driftsense_v11",
+                "operator": r["operator"],
+                "rate": r["rate"],
+                "seeds": r["n_seeds"],
+                "f1": r["f1_mean"],
+                "f1_std": r["f1_std"],
+                "drop": r["f1_drop_mean"],
+                "drop_ci": r["f1_drop_ci95"],
+                "f1_min": min(f1.values()),
+                "f1_max": max(f1.values()),
+                "f1_served": f1[served],
+            }
+        )
+    return out
 
 
 def e5(results: Path) -> list[dict]:

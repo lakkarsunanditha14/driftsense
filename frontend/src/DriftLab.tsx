@@ -54,6 +54,7 @@ export function DriftLab() {
   const ds = at20.find((s) => s.name === 'DriftSense v1.1')!
   const old = at20.find((s) => s.name === 'DriftSense v1.0')!
   const best = at20[0]
+  const runs = series.find((s) => s.id === 'driftsense_v11')!.points[3]
 
   return (
     <div className="lab">
@@ -80,13 +81,17 @@ export function DriftLab() {
       <p className="op-what">{op.what}</p>
 
       <p className="takeaway">
-        With 20% of lines changed, the served DriftSense v1.1 model scores {f3(ds.f1)}{' '}
+        With 20% of lines changed, DriftSense v1.1 scores {f3(ds.f1)} on average{' '}
         (unchanged logs: {f3(ds.clean)}; v1.0: {f3(old.f1)}).{' '}
         {best.name === 'DriftSense v1.1'
           ? `The next best, ${at20[1].name}, scores ${f3(at20[1].f1)}.`
           : `${best.name} does better here, at ${f3(best.f1)}.`}{' '}
-        v1.1 is one model, chosen by a drift check on validation data; the others are means
-        over seeds.
+        Every value is a mean over training runs.
+      </p>
+      <p className="takeaway-note">
+        The {runs.seeds} runs of v1.1 range from {f3(runs.f1_min!)} to {f3(runs.f1_max!)} here. The
+        live monitor uses one of them, which scores {f3(runs.f1_served!)}. It was picked with a check
+        that shared its word lists with this test, so do not read that score as the expected result.
       </p>
 
       <div className="legend chart-legend">
@@ -180,8 +185,7 @@ export function DriftLab() {
         <table>
           <caption>
             Test F1, mean over seeds ({op.name}). Under each value: the 95% interval of the
-            drop from unchanged logs (a negative end means F1 may have risen). One-seed models
-            have no interval.
+            drop from unchanged logs (a negative end means F1 may have risen).
           </caption>
           <thead>
             <tr>

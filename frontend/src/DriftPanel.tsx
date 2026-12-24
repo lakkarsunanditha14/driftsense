@@ -1,3 +1,4 @@
+import { DriftExplanation } from './DriftExplanation'
 import type { DriftSignal, StreamDrift, StreamUpdate } from './api'
 
 const number = new Intl.NumberFormat('en')
@@ -35,7 +36,9 @@ export function DriftPanel({
             <span aria-hidden="true">{latest.alarm ? '!' : '✓'}</span>
             {latest.alarm
               ? 'Drift alarm: the logs no longer look like the training period'
-              : 'No drift in the latest check'}
+              : latest.changes && latest.changes.reworded.length + latest.changes.new_message.length > 0
+                ? 'No alarm: a few new texts appeared, below the alarm limit'
+                : 'No drift in the latest check'}
           </p>
         ) : (
           <p className="drift-status">
@@ -68,6 +71,9 @@ export function DriftPanel({
             {latest!.sessions} scored blocks with normal traffic from the validation period; no
             labels are used.
           </p>
+          {latest!.changes && latest!.impact && (
+            <DriftExplanation changes={latest!.changes} impact={latest!.impact} alarm={latest!.alarm} />
+          )}
           <table className="drift-signals">
             <caption>Latest check (check {latest!.check})</caption>
             <thead>
@@ -93,7 +99,7 @@ export function DriftPanel({
               })}
             </tbody>
           </table>
-          {latest!.alarm && (
+          {latest!.alarm && !latest!.impact && (
             <p className="drift-advice">
               Session alerts may be less reliable until this is handled. Check whether a software
               update was deployed; then reset the alert line on recent traffic without labels (A1,

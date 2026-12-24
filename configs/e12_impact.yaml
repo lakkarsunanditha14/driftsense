@@ -1,0 +1,29 @@
+# Experiment E12: does the Drift Impact Score follow the real F1 loss?
+# Weights: validation sessions, DEV word lists, EVEN seeds. Test: test sessions, FINAL word
+# lists, ODD seeds (models the fit never saw), from the scores saved by E10 and E9e.
+sessions: data/processed/hdfs_sessions.parquet
+templates: data/interim/hdfs_templates.json
+embedding_cache: data/cache/minilm_cache.npz
+compound_config: configs/e10_compound.yaml
+window: 1500              # sessions per window (5 live checks), so that F1 can be measured
+min_anomalies: 10         # windows with fewer are not used: their F1 is too noisy
+reference_share: 0.4      # as for the drift monitor
+tuning_share: 0.3
+models:
+  driftsense: models/driftsense_seed{seed}.pt
+  driftsense_aug: models/driftsense_aug_seed{seed}.pt
+fit_seeds: {driftsense: [0, 2, 4], driftsense_aug: [0, 2, 4, 6, 8]}
+test_seeds: {driftsense: [1, 3], driftsense_aug: [1, 3, 5, 7, 9]}
+dev_rates: [0.05, 0.2]
+dev_compounds: {release: [synonym, unseen], all_seven: [insert, delete, synonym, split, merge, unseen, order]}
+dev_compound_rate: 0.1
+mutation_seed: {dev: 1, test: 0}
+e10_scores: data/cache/e10_scores
+e9e_scores: data/cache/e9e_scores
+threads: 4
+output: results/E12_impact
+bgl:                      # real drift: 68% of BGL's test lines are unknown to the trained parser
+  sessions: data/processed/bgl_sessions.parquet
+  checkpoint: models/bgl_driftsense_seed{seed}.pt
+  seeds: [0, 1, 2]
+  window: 500

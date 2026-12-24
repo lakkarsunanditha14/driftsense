@@ -76,6 +76,7 @@ PyTorch give the same scores. See the [model card](model_card.md) for training d
   calibration-normal scores for conformal p-values.
 - `monitor.json` and `monitor.npz`: the drift monitor's thresholds and its reference sample of
   normal traffic (v1.1).
+- `fingerprint.npz`: the drift fingerprint's reference, clean ranges and similarity limit.
 
 **`serve.service`** does the work for each request:
 
@@ -145,11 +146,16 @@ static demo, only scoring of new, custom lines needs the live service.
 - Verdicts can be provisional (a block still open), so a block may count more than once. On
   the real replay this raises no alarm (0 of 41 checks).
 - The dashboard shows a status line, one mark per check and the latest signal values.
+- `serve.explain` adds two fields to every `drift` event. `changes` is the drift fingerprint (E11)
+  of the last 300 verdicts. `impact` is the Drift Impact Score (E12) over the last 1,500 verdicts,
+  the window size it was tested on; with fewer than 10 alerts the dashboard shows no rating.
+- The dashboard shows them on an alarm, or as soon as new texts appear. Both need MiniLM; without
+  it the service runs as before and leaves the fields out.
 
 | Replay (v1.1 model) | Drift alarms | Anomalies caught | False alerts |
 |---|---|---|---|
 | Real logs | 0 / 41 | 147 / 147 | 0 |
-| Rewording update half-way | 34 / 41, from the first check after the update | 147 / 147 | 0 |
+| Rewording update half-way | 34 / 41, from the third check after the update | 147 / 147 | 0 |
 | New message half-way (20% of blocks) | 18 / 41, on and off | 147 / 147 | 2 |
 
 ## What is offline only
@@ -159,7 +165,7 @@ does not change its own alert line.
 
 ## Tests and quality
 
-- 110 pytest tests: parsing, sessions, the model, conformal, DriftBench, the monitor, ONNX
+- 141 pytest tests: parsing, sessions, the model, conformal, DriftBench, the monitor, ONNX
   parity, the API, the stream and the demo recording.
 - ruff for lint and format, and pre-commit hooks.
 - `docs/CHANGELOG_SCOPE.md` records every change of plan and why.

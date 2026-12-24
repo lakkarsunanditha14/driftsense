@@ -8,6 +8,7 @@
                      conformal threshold at the configured alpha
     monitor.json/.npz the drift monitor (C3, v1.1): reference = first 40% of validation
                      (time order), alarm thresholds from clean windows of the next 30%
+    fingerprint.npz  the drift fingerprint (E11), fitted on the same reference and windows
 
 Run:
     uv run python -m driftsense.serve.bundle --config configs/serve.yaml
@@ -24,6 +25,7 @@ import numpy as np
 import polars as pl
 import yaml
 
+from driftsense.drift.fingerprint import Fingerprinter
 from driftsense.drift.monitor import DriftMonitor, Window
 from driftsense.evaluate.conformal import ConformalCalibrator
 from driftsense.evaluate.metrics import best_f1_threshold
@@ -61,6 +63,9 @@ def build_bundle(cfg: dict) -> dict:
     (out / "calibration.json").write_text(json.dumps(calibration), encoding="utf-8")
     monitor = fit_monitor(model, scorer, val, cfg)
     monitor.save(out, cfg["monitor_window"])
+    fit_fingerprint(model, {int(k): v["template"] for k, v in templates.items()}, val, cfg).save(
+        out / "fingerprint.npz"
+    )
     if Path(cfg["embedding_cache"]).exists():  # lets the API embed known texts offline
         shutil.copy(cfg["embedding_cache"], out / "minilm_cache.npz")
     return {k: v for k, v in calibration.items() if k != "calibration_scores"} | {
@@ -84,6 +89,22 @@ def fit_monitor(model: DriftSense, scorer, val: pl.DataFrame, cfg: dict) -> Drif
     monitor = DriftMonitor(seed=0).fit_reference(window(val.slice(0, n_ref)))
     return monitor.fit_thresholds(
         [window(tuning.slice(i, size)) for i in range(0, tuning.height - size + 1, size)]
+    )
+
+
+def fit_fingerprint(
+    model: DriftSense, templates: dict[int, str], val: pl.DataFrame, cfg: dict
+) -> Fingerprinter:
+    """Same split as the monitor; the similarity limit is the one chosen on validation (E11)."""
+    sessions = val.sort("start")["template_ids"].to_list()
+    n_ref = int(len(sessions) * cfg["monitor_reference_share"])
+    tuning = sessions[n_ref : n_ref + int(len(sessions) * cfg["monitor_tuning_share"])]
+    size = cfg["monitor_window"]
+    limits = json.loads(Path(cfg["fingerprint_settings"]).read_text(encoding="utf-8"))
+    vectors = dict(zip(model.table.ids.tolist(), model.table.vectors[2:], strict=True))
+    return Fingerprinter(templates, vectors, limits["similarity_limits"]["minilm"]).fit(
+        sessions[:n_ref],
+        [tuning[i : i + size] for i in range(0, len(tuning) - size + 1, size)],
     )
 
 

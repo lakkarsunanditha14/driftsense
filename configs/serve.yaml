@@ -12,3 +12,5 @@ replay_minutes: 5          # blocks whose first line falls in the first N minute
 monitor_window: 300              # live sessions per drift check
 monitor_reference_share: 0.4     # first 40% of validation = normal traffic
 monitor_tuning_share: 0.3        # next 30% = clean windows that set the alarm thresholds
+# drift fingerprint (E11) and impact score (E12): same reference and windows as the monitor
+fingerprint_settings: results/E11_fingerprint/settings.json

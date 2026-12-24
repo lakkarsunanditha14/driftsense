@@ -54,16 +54,17 @@ model that an unfamiliar but harmless line is not, by itself, a sign of failure.
 vary more with it, so five seeds are trained and the E9c validation check keeps the one whose
 worst result is best (seed 1).
 
-| F1 | v1.0 served (seed 0 of E1) | v1.1 served (seed 1 of E9) | v1.1, mean of 5 seeds |
+| F1 | v1.0 served (seed 0 of E1) | v1.1 served (seed 1 of E9) | **v1.1, mean of 10 seeds** |
 |---|---|---|---|
-| Clean | 0.974 | 0.994 | 0.977 |
-| Reworded (synonym) | 0.974 | 0.994 | 0.819 |
-| Merged messages | 0.449 | 0.969 | 0.866 |
-| Brand-new messages | 0.142 | 0.988 | 0.860 |
-| Worst of the 8 cases | 0.142 | 0.969 | 0.819 |
+| Clean | 0.974 | 0.994 | **0.969** |
+| Reworded (synonym) | 0.974 | 0.994 | **0.889** |
+| Merged messages | 0.449 | 0.969 | **0.892** |
+| Brand-new messages | 0.142 | 0.988 | **0.847** |
+| Worst of the 8 cases (per run) | 0.142 | 0.969 | **0.778** |
 
 The selection rule was written after the per-seed test results had been seen; it uses only
-validation data, and the 5-seed mean is reported next to it.
+validation data. Read the last column as the expected result: the served column is one selected
+run, and its selection was optimistic, as explained next.
 
 **Selection was optimistic (Step 0).** The validation check used the same word lists as the test.
 With separate lists, the rule prefers another seed (6), and "train 5, keep one" gives a worst-case

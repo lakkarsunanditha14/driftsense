@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
+from pathlib import Path
 
 import numpy as np
 
@@ -143,6 +144,37 @@ class Fingerprinter:
         similarity = self.unit_ @ _unit(vector[None])[0]
         best = int(similarity.argmax())
         return int(self.ids_[best]), float(similarity[best])
+
+    def known_as(
+        self, new_texts: dict[int, str], new_vectors: dict[int, np.ndarray]
+    ) -> dict[int, int | None]:
+        """New id -> the known message it rewords, or None for a new message."""
+        found = {i: self.nearest(text, new_vectors[i]) for i, text in new_texts.items()}
+        return {i: known if s >= self.min_similarity else None for i, (known, s) in found.items()}
+
+    # ---- saving, for the live service -----------------------------------------------------
+    def save(self, path: Path) -> None:
+        """What `fit` learned. Texts and vectors are already in the serving bundle."""
+        rows, session = self._reference
+        np.savez_compressed(
+            path,
+            rows=rows.astype(np.int32),
+            session=session.astype(np.int32),
+            clean_counts=self.clean_counts_,
+            sequence_limit=self.sequence_limit,
+            min_similarity=self.min_similarity,
+        )
+
+    @classmethod
+    def load(
+        cls, path: Path, templates: dict[int, str], vectors: dict[int, np.ndarray]
+    ) -> Fingerprinter:
+        with np.load(path) as saved:
+            out = cls(dict(templates), vectors, float(saved["min_similarity"]))
+            out._reference = saved["rows"].astype(np.int64), saved["session"]
+            out.clean_counts_ = saved["clean_counts"]
+            out.sequence_limit = float(saved["sequence_limit"])
+        return out
 
     # ---- the fingerprint ------------------------------------------------------------------
     def fingerprint(

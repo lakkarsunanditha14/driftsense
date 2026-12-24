@@ -156,6 +156,30 @@ export type Update = 'none' | 'reword' | 'new_message'
 
 export type DriftSignal = 'unknown_rate' | 'mmd' | 'score_ks'
 
+export type ChangeType = 'reworded' | 'new_message' | 'frequency' | 'sequence'
+
+/** What changed since the last check (drift fingerprint, E11); at most 3 entries per kind. */
+export interface DriftChanges {
+  types: ChangeType[]
+  counts: Record<ChangeType, number>
+  reworded: { id: number; text: string; lines: number; similarity: number; was: string; diff: string }[]
+  new_message: { id: number; text: string; lines: number }[]
+  frequency: { id: number; text: string; share_before: number; share_now: number }[]
+  sequence: { ids: [number, number]; first: string; then: string; share_before: number; share_now: number }[]
+}
+
+/** How much the new texts change the alerts (Drift Impact Score, E12), over `sessions` verdicts. */
+export interface DriftImpact {
+  score: number
+  band: 'none' | 'low' | 'medium' | 'high'
+  alerts: number
+  caused_by_new_texts: number
+  hidden_by_new_texts: number
+  not_covered: ChangeType[]
+  sessions: number
+  few_alerts: boolean
+}
+
 /** One drift-monitor check over the last `sessions` verdicts (C3). */
 export interface StreamDrift {
   type: 'drift'
@@ -168,6 +192,8 @@ export interface StreamDrift {
   alarm: boolean
   fired: DriftSignal[]
   log_time: string | null
+  changes?: DriftChanges
+  impact?: DriftImpact
 }
 
 export interface StreamUpdate {

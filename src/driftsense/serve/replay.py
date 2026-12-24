@@ -12,7 +12,8 @@
    on all its lines - the same session the offline model sees.
 3. `replay_events` drives the replay against the log clock (speed x real time) and
    yields events for the WebSocket: `session` (a verdict), `tick` (progress), `drift`
-   (a drift-monitor check every `window` verdicts, v1.1), `done`.
+   (a drift-monitor check every `window` verdicts, v1.1, with what changed and how much it
+   hurts, see explain.py), `done`.
 4. Optionally (`drift=`), a simulated software update changes the log from part-way
    through, so the drift alarm can be seen live. Labels never change.
 
@@ -36,6 +37,7 @@ import polars as pl
 import yaml
 
 from driftsense.drift.monitor import LiveDriftMonitor
+from driftsense.serve.explain import DriftExplainer
 from driftsense.serve.service import HDFS_HEADER, DriftSenseService
 
 BLOCK_ID = re.compile(r"blk_-?\d+")
@@ -120,6 +122,11 @@ class SessionTracker:
             if service.monitor is not None
             else None
         )
+        self.explainer = (
+            DriftExplainer(service)
+            if self.monitor is not None and service.fingerprinter is not None
+            else None
+        )
         self.drift_checks: list[dict] = []  # monitor results not yet sent as `drift` events
         self.drift_history: list[dict] = []  # every check, for the end-of-replay summary
 
@@ -142,6 +149,8 @@ class SessionTracker:
         session.verdict, session.dirty = result, False
         if self.monitor is not None:
             ids = [line["template_id"] for line in result["lines"]]
+            if self.explainer is not None:
+                self.explainer.add(ids, result["gaps_s"], result["score"])
             check = self.monitor.add(
                 result["n_lines"],
                 result["n_new_templates"],
@@ -149,6 +158,8 @@ class SessionTracker:
                 result["score"],
             )
             if check is not None:
+                if self.explainer is not None:
+                    check |= self.explainer.report()
                 check["log_time"] = f"{self.clock:%Y-%m-%d %H:%M:%S}" if self.clock else None
                 self.drift_checks.append(check)
                 self.drift_history.append(check)

@@ -10,7 +10,7 @@ live service)
 
 CPU-only, built on a ₹0 budget. Every number below is measured and comes from the files in
 [`results/`](results/); the full write-up is [`docs/experiments.md`](docs/experiments.md).
-The technical report (8 pages plus references): [`docs/report/DriftSense_report.pdf`](docs/report/DriftSense_report.pdf).
+The technical report (10 pages plus references): [`docs/report/DriftSense_report.pdf`](docs/report/DriftSense_report.pdf).
 How the parts fit together: [`docs/architecture.md`](docs/architecture.md). What the model is,
 and where not to use it: [`docs/model_card.md`](docs/model_card.md).
 
@@ -50,40 +50,47 @@ thresholds are chosen on validation, and results are the mean over 5 seeds unles
 
 **Robustness to log changes (E2, E9, E9c; F1 with 20% of lines changed):**
 
-| Change | DriftSense v1.1 (served) | DriftSense v1.0 | LightGBM | DeepLog | Isolation Forest | PCA |
+| Change | DriftSense v1.1 (10 seeds) | DriftSense v1.0 | LightGBM | DeepLog | Isolation Forest | PCA |
 |---|---|---|---|---|---|---|
-| None (clean) | **0.994** | 0.973 | 0.991 | 0.718 | 0.568 | 0.873 |
-| Reworded (synonym) | **0.994** | 0.973 | 0.056 | 0.023 | 0.369 | 0.030 |
-| Word added | **0.994** | 0.972 | 0.056 | 0.025 | 0.361 | 0.030 |
-| Word removed | **0.990** | 0.973 | 0.056 | 0.024 | 0.365 | 0.030 |
-| Split into two wordings | **0.993** | 0.973 | 0.056 | 0.024 | 0.360 | 0.030 |
-| Merged messages | **0.969** | 0.581 | 0.051 | 0.025 | 0.304 | 0.033 |
-| New message | **0.988** | 0.145 | 0.933 | 0.099 | 0.553 | 0.126 |
-| Reordered lines | 0.985 | 0.963 | **0.991** | 0.604 | 0.568 | 0.873 |
+| None (clean) | 0.969 | 0.973 | **0.991** | 0.718 | 0.568 | 0.873 |
+| Reworded (synonym) | 0.889 | **0.973** | 0.056 | 0.023 | 0.369 | 0.030 |
+| Word added | 0.901 | **0.972** | 0.056 | 0.025 | 0.361 | 0.030 |
+| Word removed | 0.944 | **0.973** | 0.056 | 0.024 | 0.365 | 0.030 |
+| Split into two wordings | 0.933 | **0.973** | 0.056 | 0.024 | 0.360 | 0.030 |
+| Merged messages | **0.892** | 0.581 | 0.051 | 0.025 | 0.304 | 0.033 |
+| New message | 0.847 | 0.145 | **0.933** | 0.099 | 0.553 | 0.126 |
+| Reordered lines | 0.962 | 0.963 | **0.991** | 0.604 | 0.568 | 0.873 |
 
-The v1.1 column is **one model** (seed 1), chosen by a drift check on validation data only
-(E9c). The other columns are 5-seed means. The 5-seed mean of v1.1 is lower and varies more:
-clean 0.977, reworded 0.819, merged 0.866, new message 0.860 (E9).
+Every column is a mean over training runs (seeds). v1.1 is rarely the best on a single change, but
+it is the only model without a collapse: its lowest mean is 0.847, against 0.145 for v1.0 and 0.051
+for LightGBM.
 
-**Correction:** that validation check shared its word lists with the test, so the v1.1 column is
-optimistic. With separate word lists and 10 training runs, "train 5, keep one" gives a worst-case
-F1 of about **0.89** on average, against 0.78 for a random run
-([Step 0](docs/experiments.md#step-0-how-reliable-is-seed-selection-e9d-e9e)).
+**Training runs of v1.1 differ a lot.** The worst case over these eight rows is 0.778 for an average
+run (0.315 to 0.969). Training five and keeping the best on a drift check raises it to about
+**0.89** ([Step 0](docs/experiments.md#step-0-how-reliable-is-seed-selection-e9d-e9e)).
+
+**Correction.** Earlier versions of this page showed the served model alone (seed 1, worst case
+0.969). It was picked with a check that used the same word lists as the test, so that number was too
+optimistic.
 
 **Several changes at once (E10, 20% each, means over seeds):** for an update that rewords messages
 *and* adds new ones, v1.1 keeps F1 0.772 (10 seeds, range 0.342-0.990), against 0.143 for v1.0,
 0.055 for LightGBM and 0.024 for DeepLog.
 
+**Is the change harmful? (E12)** The Drift Impact Score undoes the new texts, scores again and
+counts the changed alerts, without labels. On test it follows the real F1 loss with Spearman 0.90
+(drift monitor alarm: 0.27). It understates new messages that look like known ones, cannot see
+merged or reordered messages, and assumes that new messages are harmless.
+
 **What this shows, honestly:**
-- On unchanged logs, **LightGBM and DriftSense are level** (v1.0 mean 0.973, v1.1 served model
-  0.994, LightGBM 0.991). DriftSense's real advantage is robustness, not clean accuracy.
-- Under rewording, which is the most common kind of log change, DriftSense keeps its clean F1
-  while every ID-based model drops below 0.06.
+- On unchanged logs, **LightGBM is slightly better** (0.991, against 0.973 for v1.0 and 0.969 for
+  v1.1). DriftSense's real advantage is robustness, not clean accuracy.
+- Under rewording, which is the most common kind of log change, DriftSense v1.0 keeps its
+  clean F1 while LightGBM and DeepLog drop below 0.06.
 - **A brand-new message was v1.0's weak spot** (0.145): any extra line looked anomalous.
-  v1.1 largely fixes it by training with harmless extra lines (E9) and keeping the training run
-  whose worst validation result is best (E9c): 0.988 on the test messages. One of five other new
-  messages still raises many false alarms (Step 0). The price is more variation between training
-  runs, so five are trained and checked. Label-free recalibration (E4, E9b) is a weaker fallback
+  v1.1 trains with harmless extra lines (E9), which lifts it to 0.847 on average. The price is a lower
+  mean under rewording (0.889) and more variation between runs. One of ten new messages still raises
+  many false alarms in every run (Step 0). Label-free recalibration (E4, E9b) is a weaker fallback
   (about 0.78 to 0.80 everywhere).
 - **Conformal guarantee:** exact on exchangeable data (a 5% target gives 5.02%), but it breaks on
   the later test period (59%), because session timing itself drifts (E3).
@@ -100,7 +107,7 @@ Needs Python 3.11 with [uv](https://docs.astral.sh/uv/), and Node.js 22 or newer
 
 ```powershell
 uv sync                                                # install
-uv run pytest                                          # 110 tests
+uv run pytest                                          # 141 tests
 uv run uvicorn driftsense.serve.app:app --port 8000    # API: http://localhost:8000/docs
 ```
 
