@@ -40,18 +40,23 @@ familiar.
 - **Explains itself:** each alert points to the log lines behind it, and those explanations are tested.
 - **Light:** 77,122 trained parameters and about 3 ms per session on a laptop CPU.
 - **Honest:** every number comes from a file in [`results/`](results/), including
-  [where it loses](#limitations).
+  [where it loses](#-limits).
 
-## Contents
+<p align="center">
+  <a href="#-demo">Demo</a> ·
+  <a href="#-how-it-works">How it works</a> ·
+  <a href="#-results">Results</a> ·
+  <a href="#-inside-an-alert">Inside an alert</a> ·
+  <a href="#-limits">Limits</a> ·
+  <a href="#-get-started">Get started</a> ·
+  <a href="#-reproduce">Reproduce</a> ·
+  <a href="#-learn-more">Learn more</a>
+</p>
 
-[Demo](#demo) · [How it works](#how-it-works) · [Results](#results) · [Limitations](#limitations) ·
-[Getting started](#getting-started) · [Reproduce the experiments](#reproduce-the-experiments) ·
-[Documentation](#documentation) · [Citation](#citation) · [Licence and data](#licence-and-data)
-
-## Demo
+## 🎬 Demo
 
 **[Open the live demo](https://huggingface.co/spaces/nanditha-lakkarsu/driftsense)**: nothing to
-install. It plays back a recording of the real model; [run it locally](#getting-started) to score your
+install. It plays back a recording of the real model; [run it locally](#-get-started) to score your
 own logs.
 
 ![The live monitor during a simulated software update: the drift alarm is on, and the panel lists three reworded messages next to their original wording.](docs/assets/dashboard.png)
@@ -59,7 +64,7 @@ own logs.
 *The live monitor after a simulated update reworded three common messages. The alarm is on, each new
 wording is matched to its original, and the alerts did not change.*
 
-## How it works
+## 🧠 How it works
 
 <p align="center">
   <picture>
@@ -85,9 +90,22 @@ wording is matched to its original, and the alerts did not change.*
 
 </details>
 
-More detail: [`docs/architecture.md`](docs/architecture.md).
+## 📊 Results
 
-## Results
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/heatmap_dark.svg">
+    <img src="docs/assets/heatmap_light.svg" width="100%" alt="Heatmap of test F1 with 20% of the logs changed. DriftSense v1.1 stays between 0.847 and 0.969 in every row. LightGBM scores 0.991 on unchanged logs and falls to about 0.05 when messages are reworded. The same numbers are in the table below.">
+  </picture>
+</p>
+
+v1.1 is rarely the best on a single change, but it is the only model that never collapses. On unchanged
+logs **LightGBM is slightly better**, and v1.0 is better when messages are only reworded.
+
+<details>
+<summary><b>The same numbers as a table, and how they were measured</b></summary>
+
+<br>
 
 HDFS, 575,061 sessions. The split is chronological (60/10/10/20), the parser sees training lines only,
 and thresholds are chosen on validation. Values are test F1, as means over training runs, with 20% of
@@ -104,15 +122,28 @@ the logs changed.
 | New message | 0.847 | 0.145 | **0.933** | 0.099 | 0.553 | 0.126 |
 | Reordered lines | 0.962 | 0.963 | **0.991** | 0.604 | 0.568 | 0.873 |
 
-v1.1 is rarely the best on a single change, but it is the only model without a collapse. On unchanged
-logs **LightGBM is slightly better**, and v1.0 is better when messages are only reworded.
+</details>
 
-| Question | Answer |
-|---|---|
-| What if an update rewords messages *and* adds new ones? | v1.1 keeps F1 0.772 (range 0.342–0.990), against 0.055 for LightGBM ([E10](docs/experiments.md#e10-compound-and-gradual-drift-improvement-2)) |
-| Do the embeddings matter? | Yes. With template IDs instead, F1 under rewording falls from 0.960 to 0.387 ([E8](docs/experiments.md#e8-ablations-3-seeds)) |
-| Does the impact score follow the real F1 loss? | Spearman 0.90, against 0.27 for the drift alarm alone ([E12](docs/experiments.md#e12-drift-impact-score-a-label-free-drift-impact-proxy-improvement-3)) |
-| How fast is it? | 2.66 ms median per session with ONNX Runtime, against 6.46 ms with PyTorch, with the same alerts ([E7](docs/experiments.md#e7-efficiency-pytorch-vs-onnx-runtime-cpu-4-threads), measured on v1.0) |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/curves_dark.svg">
+    <img src="docs/assets/curves_light.svg" width="100%" alt="Test F1 as the share of changed logs grows from 0 to 30%, for reworded, merged and new messages. LightGBM and DeepLog collapse at 5% when messages are reworded or merged. DriftSense v1.1 falls slowly, but its training runs differ a lot. LightGBM is best for new messages.">
+  </picture>
+</p>
+
+The shaded band is honest too: some training runs of v1.1 are much weaker than others, so the model to
+deploy has to be [chosen with care](docs/experiments.md#step-0-how-reliable-is-seed-selection-e9d-e9e).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/findings_dark.svg">
+    <img src="docs/assets/findings_light.svg" width="100%" alt="Three findings. F1 under rewording is 0.960 with meaning and 0.387 with template IDs. The impact score has a rank correlation of 0.896 with the real F1 loss, the drift alarm 0.267. On BGL, DriftSense has an F1 of 0.365 and LightGBM 0.504.">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="docs/experiments.md">All twelve experiments, with error analysis and negative results →</a>
+</p>
 
 <details>
 <summary><b>Which model is deployed, and how was it chosen?</b></summary>
@@ -173,24 +204,42 @@ Not included: Python itself. The Docker image was not measured. More in
 
 </details>
 
-## Limitations
+## 🔍 Inside an alert
 
-- **Clean logs:** LightGBM on message counts is slightly better (0.991 against 0.969).
-- **Natural drift:** on BGL, DriftSense has no F1 advantage, and transfer from HDFS to BGL fails. The
-  strong robustness results come from *simulated* changes on HDFS.
-- **New messages:** in the demo's "new message" update, the model still catches all 147 anomalies but
-  ends with 46 false alerts, and the impact score stays at 0.
-- **Training runs vary:** under rewording, v1.1 ranges from 0.315 to 0.994 between runs.
-- **Conformal guarantee:** exact on exchangeable data (a 5% target gives 5.02%), but it breaks on the
-  later test period (59%), and the monitor does not notice that shift.
-- **Monitor blind spots:** merged and reordered messages raise no alarm.
+![An alert opened in the dashboard: a list of alerts on the left, and on the right the score, the alert line, the p-value and every log line with a bar showing its weight.](docs/assets/explanation.png)
 
-DriftSense is a research project, not a ready-made detector for any system. See the
-[model card](docs/model_card.md) for the intended use.
+*A real anomaly, opened during the reworded update. The dark bars show which lines the model weighed
+most (here line 14). The purple tags mark wording it never saw in training.*
 
-## Getting started
+## 🚧 Limits
 
-You need Python 3.11 with [uv](https://docs.astral.sh/uv/), and Node.js 22 or newer for the dashboard.
+> [!WARNING]
+> DriftSense is a research project, not a ready-made detector for any system. The strong robustness
+> results come from *simulated* changes on HDFS.
+
+| ✅ Works well | ❌ Does not work yet |
+|---|---|
+| Reworded, split and merged messages | **Natural drift:** no F1 advantage on BGL, and moving the HDFS model to BGL fails |
+| Updates that reword *and* add messages (F1 0.772, LightGBM 0.055) | **Some new messages:** in the demo's "new message" update it catches all 147 anomalies but ends with 46 false alerts |
+| Spotting reworded text without labels | **Merged or reordered messages:** the monitor does not notice them |
+| Conformal p-values on data like the calibration data (a 5% target gives 5.02%) | **Time shift:** the same target gives 59% on the later test period, and the monitor does not notice |
+| About 3 ms per session on a laptop CPU | **Stable training:** under rewording, v1.1 runs range from 0.315 to 0.994 |
+
+The [model card](docs/model_card.md) describes the intended use.
+
+## 🚀 Get started
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-24292f?style=for-the-badge&logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/PyTorch-24292f?style=for-the-badge&logo=pytorch" alt="PyTorch">
+  <img src="https://img.shields.io/badge/ONNX_Runtime-24292f?style=for-the-badge&logo=onnx" alt="ONNX Runtime">
+  <img src="https://img.shields.io/badge/FastAPI-24292f?style=for-the-badge&logo=fastapi" alt="FastAPI">
+  <img src="https://img.shields.io/badge/React-24292f?style=for-the-badge&logo=react" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-24292f?style=for-the-badge&logo=typescript" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Docker-24292f?style=for-the-badge&logo=docker&logoColor=2496ED" alt="Docker">
+</p>
+
+**1. Install and test.** You need Python 3.11 with [uv](https://docs.astral.sh/uv/).
 
 ```bash
 git clone https://github.com/lakkarsunanditha14/driftsense.git
@@ -199,26 +248,34 @@ uv sync
 uv run pytest        # 143 tests, no dataset needed
 ```
 
-The trained model is not stored in git. Build it first
-([Reproduce the experiments](#reproduce-the-experiments)), then start the API and the dashboard:
+> [!NOTE]
+> The trained model is not stored in git. [Build it](#-reproduce) before steps 2 to 4, or just open the
+> [live demo](https://huggingface.co/spaces/nanditha-lakkarsu/driftsense).
+
+**2. Start the API.** Its documentation appears at http://localhost:8000/docs.
 
 ```bash
-uv run uvicorn driftsense.serve.app:app --port 8000    # API docs: http://localhost:8000/docs
+uv run uvicorn driftsense.serve.app:app --port 8000
 ```
+
+**3. Open the dashboard.** You need Node.js 22 or newer. It runs at http://localhost:5173.
 
 ```bash
 cd frontend
 npm install
-npm run dev                                            # dashboard: http://localhost:5173
+npm run dev
 ```
 
-Score a session of log lines (in PowerShell, write `curl.exe`):
+**4. Score your own logs.** In PowerShell, write `curl.exe`.
 
 ```bash
 curl http://localhost:8000/score -H "Content-Type: application/json" -d "@src/driftsense/serve/example_session.json"
 ```
 
-The answer, shortened:
+<details>
+<summary><b>Example answer</b></summary>
+
+<br>
 
 ```json
 {
@@ -231,10 +288,13 @@ The answer, shortened:
 }
 ```
 
-`npm run build` lets the API serve the dashboard at `/`. The [`Dockerfile`](Dockerfile) packages both
-on port 7860.
+</details>
 
-## Reproduce the experiments
+> [!TIP]
+> `npm run build` lets the API serve the dashboard at `/`. The [`Dockerfile`](Dockerfile) packages both
+> on port 7860.
+
+## 🧪 Reproduce
 
 <details>
 <summary><b>Build the data and train the model</b></summary>
@@ -306,7 +366,10 @@ Experiments that keep partial files skip the parts already saved in `results/`.
 
 </details>
 
-## Project structure
+<details>
+<summary><b>Project structure</b></summary>
+
+<br>
 
 ```text
 driftsense/
@@ -319,21 +382,25 @@ driftsense/
 └── deploy/            Hugging Face Space upload
 ```
 
-## Documentation
+</details>
 
-| Document | What is in it |
-|---|---|
-| [Technical report (PDF)](docs/report/DriftSense_report.pdf) | The whole project in 11 pages |
-| [Experiments](docs/experiments.md) | Every experiment, with error analysis and negative results |
-| [Architecture](docs/architecture.md) | How the parts fit together, API and deployment size |
-| [Model card](docs/model_card.md) | Intended use, training data and known limits |
-| [Scope changelog](docs/CHANGELOG_SCOPE.md) | Every change of plan, and why |
-| [Contributing](CONTRIBUTING.md) | How to set up, test and propose a change |
+## 📚 Learn more
 
-## Citation
+<table>
+  <tr>
+    <td width="33%">📄 <b><a href="docs/report/DriftSense_report.pdf">Technical report</a></b><br>The whole project in 11 pages</td>
+    <td width="33%">📈 <b><a href="docs/experiments.md">Experiments</a></b><br>Every result, also the negative ones</td>
+    <td width="33%">🏗 <b><a href="docs/architecture.md">Architecture</a></b><br>How the parts fit together</td>
+  </tr>
+  <tr>
+    <td width="33%">🪪 <b><a href="docs/model_card.md">Model card</a></b><br>Intended use and known limits</td>
+    <td width="33%">🧭 <b><a href="docs/CHANGELOG_SCOPE.md">Scope changelog</a></b><br>Every change of plan, and why</td>
+    <td width="33%">🤝 <b><a href="CONTRIBUTING.md">Contributing</a></b><br>Set up, test, propose a change</td>
+  </tr>
+</table>
 
-If you use DriftSense, please cite this repository (see [`CITATION.cff`](CITATION.cff), or the
-**Cite this repository** button on GitHub) and the Loghub paper below.
+If you use DriftSense, please cite it with the **Cite this repository** button
+([`CITATION.cff`](CITATION.cff)) and cite the Loghub paper below.
 
 ## Licence and data
 
