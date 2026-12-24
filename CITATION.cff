@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use DriftSense, please cite it as below."
 type: software
-title: "DriftSense: drift-robust, calibrated log anomaly detection"
+title: "DriftSense: Meaning-Aware Log Anomaly Detection for Evolving Software"
 authors:
   - given-names: "Nanditha"
 version: "1.1"

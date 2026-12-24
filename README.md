@@ -1,11 +1,10 @@
 <div align="center">
 
-<img src="frontend/public/favicon.svg" width="72" alt="">
+<h1>
+  <a href="https://huggingface.co/spaces/nanditha-lakkarsu/driftsense"><img src="docs/assets/banner.svg" width="100%" alt="DriftSense: Meaning-Aware Log Anomaly Detection for Evolving Software"></a>
+</h1>
 
-# DriftSense
-
-**Log anomaly detection built to survive software updates.**<br>
-It reads what a log message *means*, not its exact wording.
+**Built to survive software updates.** It reads what a log message *means*, not its exact wording.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/lakkarsunanditha14/driftsense/ci.yml?branch=main&label=CI)](https://github.com/lakkarsunanditha14/driftsense/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/badge/release-v1.1-blue)](https://github.com/lakkarsunanditha14/driftsense/releases)
