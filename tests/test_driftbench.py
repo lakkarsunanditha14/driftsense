@@ -3,6 +3,7 @@ import polars as pl
 import pytest
 
 from driftsense.drift.driftbench import (
+    COMPOUND_ID_STEP,
     NEW_ID_BASE,
     OPERATORS,
     UNKNOWN_ID,
@@ -11,6 +12,8 @@ from driftsense.drift.driftbench import (
     insert_word,
     most_similar,
     mutate,
+    mutate_compound,
+    rate_schedule,
     replace_synonym,
     resolve,
 )
@@ -134,3 +137,41 @@ def test_vocab_changes_wording_but_default_is_unchanged():
     assert not set(unseen_dev.values()) & set(unseen_final.values())
     with pytest.raises(ValueError):
         mutate(s, TEMPLATES, "synonym", 0.5, vocab="nope")
+
+
+def test_compound_of_one_operator_equals_mutate():
+    for op in OPERATORS:
+        a, ta, _ = mutate(_sessions(), TEMPLATES, op, 0.5, seed=4)
+        b, tb, _ = mutate_compound(_sessions(), TEMPLATES, (op,), 0.5, seed=4)
+        assert a.equals(b) and ta == tb
+
+
+def test_compound_keeps_every_new_text_apart():
+    out, texts, reports = mutate_compound(
+        _sessions(), TEMPLATES, ("unseen", "synonym", "insert", "split"), 0.5, seed=0
+    )
+    assert [r["operator"] for r in reports] == ["synonym", "insert", "split", "unseen"]
+    used = {t for s in out["template_ids"].to_list() for t in s if t >= NEW_ID_BASE}
+    assert used <= set(texts)
+    assert len({t // COMPOUND_ID_STEP for t in used}) >= 3  # several operators left a trace
+    synonym = mutate(_sessions(), TEMPLATES, "synonym", 0.5, seed=0)[1]
+    assert all(texts[i] == text for i, text in synonym.items())
+    with pytest.raises(ValueError):
+        mutate_compound(_sessions(), TEMPLATES, ("synonym", "nope"), 0.5)
+
+
+def test_rate_schedules():
+    step, ramp, spike = (rate_schedule(k, 100, 0.4) for k in ("step", "ramp", "spike"))
+    for rates in (step, ramp, spike):
+        assert len(rates) == 100 and rates[:20].max() == 0 and rates.max() == pytest.approx(0.4)
+    assert step[20:].min() == pytest.approx(0.4)
+    assert np.all(np.diff(ramp) >= 0) and ramp[20] == pytest.approx(0.05)
+    assert np.flatnonzero(spike).tolist() == list(range(40, 60))
+
+
+def test_per_session_rates_change_only_sessions_with_a_rate():
+    s = _sessions()
+    for op in OPERATORS:
+        out, _, _ = mutate(s, TEMPLATES, op, np.array([0.0, 0.0, 1.0, 1.0]), seed=0)
+        before, after = s["template_ids"].to_list(), out["template_ids"].to_list()
+        assert before[:2] == after[:2] and before[2:] != after[2:]

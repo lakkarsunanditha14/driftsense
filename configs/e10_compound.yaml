@@ -1,0 +1,47 @@
+# Experiment E10: compound drift (several changes at once) and gradual drift (a roll-out).
+# Scenarios were fixed here before any result. No DriftSense model is trained; LightGBM and
+# DeepLog are refitted exactly as in E2 (their models were not saved).
+e2_config: configs/e2_driftbench.yaml
+templates: data/interim/hdfs_templates.json
+embedding_cache: data/cache/minilm_cache.npz
+compounds:
+  release: [synonym, unseen]                 # a typical update: reworded + new messages
+  reworded_reordered: [synonym, order]
+  new_and_merged: [unseen, merge]
+  all_rewording: [insert, delete, synonym]
+  all_seven: [insert, delete, synonym, split, merge, unseen, order]
+rates: [0.1, 0.2]                            # each operator's own rate
+gradual:                                     # 10 equal parts of the test period, 2 clean first
+  peak: 0.3
+  scenarios:                                 # [operators, schedule]
+    synonym_step: [[synonym], step]
+    synonym_ramp: [[synonym], ramp]
+    unseen_step: [[unseen], step]
+    unseen_ramp: [[unseen], ramp]
+    release_step: [[synonym, unseen], step]
+    release_ramp: [[synonym, unseen], ramp]
+    release_spike: [[synonym, unseen], spike]
+mutation_seed: {dev: 1, test: 0}
+models:                                      # name -> checkpoints; the seeds are averaged
+  driftsense: {checkpoint: "models/driftsense_seed{seed}.pt", seeds: [0, 1, 2, 3, 4]}
+  driftsense_aug: {checkpoint: "models/driftsense_aug_seed{seed}.pt", seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
+baseline_seeds: [0, 1, 2, 3, 4]
+single_results:                              # measured single-operator F1 (E2, E9, E9d)
+  driftsense: [results/E2_driftbench]
+  lightgbm: [results/E2_driftbench]
+  deeplog: [results/E2_driftbench]
+  driftsense_aug: [results/E9_augment, results/E9_augment_seeds5to9]
+selection:                                   # does adding compounds to the E9c rule help?
+  single_validation: results/E9c_selection_dev/results.json
+  shuffle_seed: 1
+  rate: 0.2
+  group_size: 5
+monitor:                                     # detection delay, with the served model
+  bundle: models/serving
+  checkpoint: models/driftsense_aug_seed1.pt
+  fingerprint_settings: results/E11_fingerprint/settings.json
+  reference_share: 0.4
+  tuning_share: 0.3
+threads: 4
+score_cache: data/cache/e10_scores
+output: results/E10_compound

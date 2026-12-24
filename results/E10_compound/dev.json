@@ -1,0 +1,72 @@
+{
+  "0": {
+    "release": 0.6070186531773631,
+    "reworded_reordered": 0.9589589589589589,
+    "new_and_merged": 0.5665844636251541,
+    "all_rewording": 0.9240384615384616,
+    "all_seven": 0.5144460028050492
+  },
+  "1": {
+    "release": 0.7309605817068503,
+    "reworded_reordered": 0.9774986917844061,
+    "new_and_merged": 0.6921296296296298,
+    "all_rewording": 0.9922239502332816,
+    "all_seven": 0.653443113772455
+  },
+  "2": {
+    "release": 0.6335650446871897,
+    "reworded_reordered": 0.9830855971296771,
+    "new_and_merged": 0.6109260493004663,
+    "all_rewording": 0.9886246122026888,
+    "all_seven": 0.5878552971576227
+  },
+  "3": {
+    "release": 0.6803977272727273,
+    "reworded_reordered": 0.9802904564315352,
+    "new_and_merged": 0.3151059466848941,
+    "all_rewording": 0.5310859353412545,
+    "all_seven": 0.2616033755274262
+  },
+  "4": {
+    "release": 0.7062336692795819,
+    "reworded_reordered": 0.9751037344398341,
+    "new_and_merged": 0.6761619190404797,
+    "all_rewording": 0.9896373056994818,
+    "all_seven": 0.6510764662212323
+  },
+  "5": {
+    "release": 0.6611111111111111,
+    "reworded_reordered": 0.9653725078698845,
+    "new_and_merged": 0.634743096819294,
+    "all_rewording": 0.9881136950904393,
+    "all_seven": 0.5959805959805959
+  },
+  "6": {
+    "release": 0.8086185044359949,
+    "reworded_reordered": 0.9787454639709694,
+    "new_and_merged": 0.7365439093484419,
+    "all_rewording": 0.9917184265010351,
+    "all_seven": 0.6919249904324531
+  },
+  "7": {
+    "release": 0.6353646353646354,
+    "reworded_reordered": 0.9895615866388309,
+    "new_and_merged": 0.6184657162253904,
+    "all_rewording": 0.9968814968814969,
+    "all_seven": 0.5941196350118283
+  },
+  "8": {
+    "release": 0.6314407614046603,
+    "reworded_reordered": 0.9937694704049844,
+    "new_and_merged": 0.5325581395348837,
+    "all_rewording": 0.9953392024857586,
+    "all_seven": 0.5279484928299677
+  },
+  "9": {
+    "release": 0.6296911325141149,
+    "reworded_reordered": 0.9859885832900882,
+    "new_and_merged": 0.6044029352901935,
+    "all_rewording": 0.9896265560165975,
+    "all_seven": 0.5772251308900523
+  }
+}

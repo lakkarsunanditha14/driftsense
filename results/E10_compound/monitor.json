@@ -1,0 +1,124 @@
+[
+  {
+    "scenario": "clean",
+    "windows": 383,
+    "monitor": {
+      "clean_window_rate": 0.015665796344647518
+    },
+    "fingerprint": {
+      "clean_window_rate": 0.06005221932114883
+    }
+  },
+  {
+    "scenario": "synonym_step",
+    "windows": 383,
+    "monitor": {
+      "clean_window_rate": 0.039473684210526314,
+      "drift_window_rate": 1.0,
+      "delay_sessions": 96,
+      "rate_at_detection": 0.3
+    },
+    "fingerprint": {
+      "clean_window_rate": 0.0,
+      "drift_window_rate": 1.0,
+      "delay_sessions": 96,
+      "rate_at_detection": 0.3
+    }
+  },
+  {
+    "scenario": "synonym_ramp",
+    "windows": 383,
+    "monitor": {
+      "clean_window_rate": 0.039473684210526314,
+      "drift_window_rate": 1.0,
+      "delay_sessions": 96,
+      "rate_at_detection": 0.0375
+    },
+    "fingerprint": {
+      "clean_window_rate": 0.0,
+      "drift_window_rate": 1.0,
+      "delay_sessions": 96,
+      "rate_at_detection": 0.0375
+    }
+  },
+  {
+    "scenario": "unseen_step",
+    "windows": 383,
+    "monitor": {
+      "clean_window_rate": 0.039473684210526314,
+      "drift_window_rate": 1.0,
+      "delay_sessions": 96,
+      "rate_at_detection": 0.3
+    },
+    "fingerprint": {
+      "clean_window_rate": 0.0,
+      "drift_window_rate": 1.0,
+      "delay_sessions": 96,
+      "rate_at_detection": 0.3
+    }
+  },
+  {
+    "scenario": "unseen_ramp",
+    "windows": 383,
+    "monitor": {
+      "clean_window_rate": 0.039473684210526314,
+      "drift_window_rate": 0.8306188925081434,
+      "delay_sessions": 11796,
+      "rate_at_detection": 0.075
+    },
+    "fingerprint": {
+      "clean_window_rate": 0.0,
+      "drift_window_rate": 0.9511400651465798,
+      "delay_sessions": 396,
+      "rate_at_detection": 0.0375
+    }
+  },
+  {
+    "scenario": "release_step",
+    "windows": 383,
+    "monitor": {
+      "clean_window_rate": 0.039473684210526314,
+      "drift_window_rate": 1.0,
+      "delay_sessions": 96,
+      "rate_at_detection": 0.3
+    },
+    "fingerprint": {
+      "clean_window_rate": 0.0,
+      "drift_window_rate": 1.0,
+      "delay_sessions": 96,
+      "rate_at_detection": 0.3
+    }
+  },
+  {
+    "scenario": "release_ramp",
+    "windows": 383,
+    "monitor": {
+      "clean_window_rate": 0.039473684210526314,
+      "drift_window_rate": 1.0,
+      "delay_sessions": 96,
+      "rate_at_detection": 0.0375
+    },
+    "fingerprint": {
+      "clean_window_rate": 0.0,
+      "drift_window_rate": 1.0,
+      "delay_sessions": 96,
+      "rate_at_detection": 0.0375
+    }
+  },
+  {
+    "scenario": "release_spike",
+    "windows": 383,
+    "monitor": {
+      "clean_window_rate": 0.02287581699346405,
+      "drift_window_rate": 1.0,
+      "delay_sessions": 192,
+      "rate_at_detection": 0.3
+    },
+    "fingerprint": {
+      "clean_window_rate": 0.0032679738562091504,
+      "drift_window_rate": 1.0,
+      "delay_sessions": 192,
+      "rate_at_detection": 0.3
+    }
+  }
+]

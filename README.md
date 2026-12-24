@@ -70,6 +70,10 @@ optimistic. With separate word lists and 10 training runs, "train 5, keep one" g
 F1 of about **0.89** on average, against 0.78 for a random run
 ([Step 0](docs/experiments.md#step-0-how-reliable-is-seed-selection-e9d-e9e)).
 
+**Several changes at once (E10, 20% each, means over seeds):** for an update that rewords messages
+*and* adds new ones, v1.1 keeps F1 0.772 (10 seeds, range 0.342-0.990), against 0.143 for v1.0,
+0.055 for LightGBM and 0.024 for DeepLog.
+
 **What this shows, honestly:**
 - On unchanged logs, **LightGBM and DriftSense are level** (v1.0 mean 0.973, v1.1 served model
   0.994, LightGBM 0.991). DriftSense's real advantage is robustness, not clean accuracy.

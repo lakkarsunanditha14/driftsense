@@ -332,6 +332,53 @@ type(s) and nothing else.
   "frequency + sequence", after looking at validation and before the test run. Nothing was changed
   after the test run.
 
+## E10: compound and gradual drift (improvement 2)
+File: [results/E10_compound](../results/E10_compound/results.md). Config: `configs/e10_compound.yaml`
+
+Real updates change several things at once and are often rolled out step by step. DriftBench 1.2
+adds `mutate_compound` (several operators on the same sessions) and `rate_schedule` (step, ramp,
+spike). All scenarios were fixed in the config before any result, and the test split was run once.
+Clean F1 matches E2 and E9 exactly.
+
+**Compound drift** (test F1, mean over seeds, each operator at 20%):
+
+| Scenario | v1.0 (n=5) | **v1.1 (n=10)** | v1.1 range | LightGBM | DeepLog |
+|---|---|---|---|---|---|
+| Clean | 0.973 | 0.969 | 0.944-0.996 | **0.991** | 0.718 |
+| Release: reworded + new messages | 0.143 | **0.772** | 0.342-0.990 | 0.055 | 0.024 |
+| New + merged messages | 0.128 | **0.768** | 0.522-0.967 | 0.050 | 0.026 |
+| Reworded + reordered | **0.964** | 0.879 | 0.352-0.987 | 0.056 | 0.023 |
+| Three kinds of rewording | **0.974** | 0.887 | 0.316-0.993 | 0.033 | 0.026 |
+| All seven operators | 0.131 | **0.664** | 0.241-0.960 | 0.030 | 0.027 |
+
+- **v1.1 is the only model that stays useful when an update both rewords and adds messages.**
+  LightGBM handles new messages alone (0.933 in E2), but any rewording in the mix breaks it.
+- **v1.0 is still better when messages are only reworded or reordered.** v1.1 pays for its
+  robustness to new lines with a few fragile training runs.
+- **Compound drift hurts v1.1 more than its worst single change.** The product of the single
+  relative losses predicts its compound F1 within 0.024 on average; the lowest single F1 is off by
+  0.056. So for v1.1 the losses add up. v1.0 and DeepLog simply follow their worst operator.
+
+**Gradual drift** (release scenario rising from 0 to 30% over the last 8 tenths of the test
+period): v1.1 slides slowly from 0.95 to 0.74, v1.0 is at 0.36 already at a 4% rate, and LightGBM
+falls from 1.00 to 0.16 at 4%. After a rolled-back update (spike) every model returns to its clean
+F1, as expected: no model learns online.
+
+**How soon is it noticed?** (served model, one check per 300 sessions)
+- Rewording and release drift are noticed at the next check, even at a 4% rate, by both methods.
+- Slowly added new messages take the drift monitor 11,796 sessions (rate 7.5%); the fingerprint
+  names a new message after 396 sessions (rate 4%). It may also call some of them rewordings (E11).
+- In the two clean tenths before the drift, the monitor raised an alarm in 3.9% of windows (1.6%
+  over the whole clean test period).
+
+**Does checking compounds improve seed selection?** Hardly: the expected worst case over all 13
+test cases is 0.777 with compounds in the validation check and 0.772 without (random seed: 0.660).
+Both pick seed 6 (worst case 0.639). It is not worth the extra step.
+
+**Limits.** The drift is still simulated, each operator has one mutation seed, and the wide v1.1
+range shows that the training seed matters as much as the scenario. The served seed 1 has a worst
+case of 0.960 here, but it was chosen with the test's word lists (Step 0).
+
 ## P7.3: error analysis
 File: [results/P7_error_analysis](../results/P7_error_analysis/results.md)
 

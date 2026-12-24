@@ -215,14 +215,18 @@ def mutate(
     sessions: pl.DataFrame,
     templates: dict[int, str],
     operator: str,
-    rate: float,
+    rate: float | np.ndarray,
     seed: int = 0,
     vocab: str = "final",
+    id_shift: int = 0,
 ) -> tuple[pl.DataFrame, dict[int, str], dict]:
     """Apply one DriftBench operator to (test) sessions.
 
     `vocab` picks the word lists: "final" (test scenarios, the default, unchanged since
     v1.0) or "dev" (validation, model selection and weight fitting; disjoint from "final").
+
+    `id_shift` is added to every new template id (used by `mutate_compound`).
+    `rate` is one number, or one rate per session (gradual drift, see `rate_schedule`).
 
     Returns the mutated sessions, the text of every NEW template id, and a small report.
     Columns used: template_ids, gaps_s (lists); others are passed through, with n_lines and
@@ -233,14 +237,18 @@ def mutate(
     if vocab not in VOCABS:
         raise ValueError(f"unknown vocab {vocab!r}; choose from {tuple(VOCABS)}")
     words = VOCABS[vocab]
+    new_base, unseen_base, split_base = (
+        base + id_shift for base in (NEW_ID_BASE, UNSEEN_ID_BASE, SPLIT_ID_BASE)
+    )
     rng = np.random.default_rng(seed)
     seqs = [list(s) for s in sessions["template_ids"].to_list()]
     gaps = [list(g) for g in sessions["gaps_s"].to_list()]
+    rates = np.broadcast_to(np.asarray(rate, dtype=float), len(seqs))
     new_texts: dict[int, str] = {}
     present = sorted({t for s in seqs for t in s if t in templates})
     report = {
         "operator": operator,
-        "rate": rate,
+        "rate": rate if np.ndim(rate) == 0 else float(rates.mean()),
         "seed": seed,
         "vocab": vocab,
         "version": DRIFTBENCH_VERSION,
@@ -251,11 +259,11 @@ def mutate(
         return [
             [
                 mapping[t][int(rng.integers(len(mapping[t])))]
-                if t in mapping and rng.random() < rate
+                if t in mapping and rng.random() < r
                 else t
                 for t in s
             ]
-            for s in seqs
+            for s, r in zip(seqs, rates, strict=True)
         ]
 
     if operator in TEXT_OPERATORS:
@@ -264,8 +272,8 @@ def mutate(
         for t in present:  # one new wording per template, fixed by the seed
             text = make(templates[t], rng, words)
             if text is not None:
-                new_texts[NEW_ID_BASE + t] = text
-                mapping[t] = [NEW_ID_BASE + t]
+                new_texts[new_base + t] = text
+                mapping[t] = [new_base + t]
         seqs = apply(mapping)
         report["templates_changed"] = {str(t): new_texts[m[0]] for t, m in mapping.items()}
 
@@ -276,11 +284,11 @@ def mutate(
             second = replace_synonym(templates[t], rng, words) or delete_word(
                 templates[t], rng, words
             )
-            new_texts[NEW_ID_BASE + t] = first
-            mapping[t] = [NEW_ID_BASE + t]
+            new_texts[new_base + t] = first
+            mapping[t] = [new_base + t]
             if second is not None:
-                new_texts[SPLIT_ID_BASE + t] = second
-                mapping[t].append(SPLIT_ID_BASE + t)
+                new_texts[split_base + t] = second
+                mapping[t].append(split_base + t)
         seqs = apply(mapping)
         report["templates_changed"] = {
             str(t): [new_texts[i] for i in m] for t, m in mapping.items()
@@ -293,11 +301,11 @@ def mutate(
 
     elif operator == "unseen":
         for k, text in enumerate(words.unseen_messages):
-            new_texts[UNSEEN_ID_BASE + k] = text
-        hit = rng.random(len(seqs)) < rate
+            new_texts[unseen_base + k] = text
+        hit = rng.random(len(seqs)) < rates
         for i in np.flatnonzero(hit):
             pos = int(rng.integers(0, len(seqs[i]) + 1))
-            new_id = UNSEEN_ID_BASE + int(rng.integers(0, len(words.unseen_messages)))
+            new_id = unseen_base + int(rng.integers(0, len(words.unseen_messages)))
             seqs[i].insert(pos, new_id)
             gaps[i].insert(pos, 0.0)  # logged in the same second as its neighbour
         report["sessions_changed"] = int(hit.sum())
@@ -307,7 +315,7 @@ def mutate(
         for i, (s, g) in enumerate(zip(seqs, gaps, strict=True)):
             new_s, new_g, carry = [], [], 0.0
             for t, gap in zip(s, g, strict=True):
-                hit = t in (noisier, quieter) and rng.random() < rate
+                hit = t in (noisier, quieter) and rng.random() < rates[i]
                 if hit and t == quieter and len(s) > 1 and (new_s or t != s[-1]):
                     carry += gap  # the line is no longer logged; its time gap moves on
                     continue
@@ -323,10 +331,10 @@ def mutate(
 
     else:  # order noise: swap adjacent lines (non-overlapping pairs), gaps stay in place
         swaps = 0
-        for s in seqs:
+        for s, r in zip(seqs, rates, strict=True):
             i = 0
             while i < len(s) - 1:
-                if rng.random() < rate:
+                if rng.random() < r:
                     s[i], s[i + 1] = s[i + 1], s[i]
                     swaps += 1
                     i += 2
@@ -346,6 +354,58 @@ def mutate(
     if "line_ids" in out.columns:  # line ids no longer line up with inserted lines
         out = out.drop("line_ids")
     return out, new_texts, report
+
+
+# ---------------------------------------------------------------- compound and gradual drift
+# Operators that need known messages come first; new lines and swaps come last.
+COMPOUND_ORDER = ("merge", FREQUENCY, "synonym", "insert", "delete", "split", "unseen", "order")
+COMPOUND_ID_STEP = 10_000  # the k-th operator's new ids are shifted by k * this
+
+
+def mutate_compound(
+    sessions: pl.DataFrame,
+    templates: dict[int, str],
+    operators: tuple[str, ...],
+    rate: float | np.ndarray,
+    seed: int = 0,
+    vocab: str = "final",
+) -> tuple[pl.DataFrame, dict[int, str], list[dict]]:
+    """Several operators on the same sessions, each at `rate` (v1.2).
+
+    A line is reworded at most once: later text operators skip lines that already have a new
+    text. Every operator has its own random stream and its own range of new template ids. With
+    one operator the result is identical to `mutate`.
+    """
+    unknown = set(operators) - set(COMPOUND_ORDER)
+    if unknown or not operators:
+        raise ValueError(f"unknown operators {sorted(unknown)}; choose from {COMPOUND_ORDER}")
+    out, texts, reports = sessions, {}, []
+    for k, operator in enumerate(op for op in COMPOUND_ORDER if op in operators):
+        shift = k * COMPOUND_ID_STEP
+        out, new, report = mutate(
+            out, templates, operator, rate, seed + 1000 * k, vocab, id_shift=shift
+        )
+        texts |= new
+        reports.append(report)
+    return out, texts, reports
+
+
+def rate_schedule(kind: str, n_sessions: int, peak: float, chunks: int = 10) -> np.ndarray:
+    """Drift rate of every session (time order), constant inside each of `chunks` parts.
+
+    The first two parts are always clean. Then:
+        step    `peak` from part 3 to the end              (update installed everywhere at once)
+        ramp    rises evenly from part 3, `peak` at the end (gradual roll-out)
+        spike   `peak` in parts 5 and 6 only               (update rolled back)
+    """
+    part = np.arange(n_sessions) * chunks // max(n_sessions, 1)
+    if kind == "step":
+        return np.where(part >= 2, peak, 0.0)
+    if kind == "ramp":
+        return peak * np.clip(part - 1, 0, None) / (chunks - 2)
+    if kind == "spike":
+        return np.where((part == 4) | (part == 5), peak, 0.0)
+    raise ValueError(f"unknown schedule {kind!r}; choose from step, ramp, spike")
 
 
 # ---------------------------------------------------------------- how models see it
