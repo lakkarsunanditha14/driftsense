@@ -61,20 +61,17 @@ wording is matched to its original, and the alerts did not change.*
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[Log lines] --> B[Drain parser]
-    B --> C[MiniLM embeddings<br/>+ time gaps]
-    C --> D[Transformer<br/>+ attention pooling]
-    D --> E[Score, alert,<br/>p-value]
-    D --> F[Lines behind<br/>the alert]
-    C --> G[Drift monitor]
-    D --> G
-    G --> H[What changed?<br/>Do the alerts depend on it?]
-    E --> I[FastAPI +<br/>React dashboard]
-    F --> I
-    H --> I
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture_dark.svg">
+    <img src="docs/assets/architecture_light.svg" width="100%" alt="How DriftSense works. Detect: log lines, meaning, session score, alert. Watch for drift: drift monitor, what changed, impact, live dashboard. Results, test F1 on HDFS: worst single change 0.847 against 0.051 for LightGBM, reworded and new messages 0.772 against 0.055, unchanged logs 0.969 against 0.991. Speed: 2.7 ms per session against 6.5 ms with PyTorch.">
+  </picture>
+</p>
+
+<details>
+<summary><b>What each part does</b></summary>
+
+<br>
 
 | Part | What it does |
 |---|---|
@@ -85,6 +82,8 @@ flowchart LR
 | **Drift Impact Score** | Undoes the new texts, scores again and compares the alerts. It is a label-free proxy, not a measure of lost F1. |
 | **Conformal p-values** | Calibrated on 55,468 normal sessions. |
 | **Serving** | ONNX Runtime behind a FastAPI service (REST and WebSocket), with a React and TypeScript dashboard. |
+
+</details>
 
 More detail: [`docs/architecture.md`](docs/architecture.md).
 
