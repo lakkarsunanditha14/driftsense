@@ -4,6 +4,8 @@ sessions: data/processed/hdfs_sessions.parquet
 templates: data/interim/hdfs_templates.json
 embedding_cache: data/cache/minilm_cache.npz
 threads: 4
+vocab: final          # the TEST's word lists: a leak, kept only to reproduce the first E9c result.
+                      # The served model is picked by e9c_selection_dev.yaml.
 candidates:
   driftsense:                       # v1.0
     checkpoint: models/driftsense_seed{seed}.pt

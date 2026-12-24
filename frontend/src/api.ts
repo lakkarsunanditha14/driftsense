@@ -168,7 +168,7 @@ export interface DriftChanges {
   sequence: { ids: [number, number]; first: string; then: string; share_before: number; share_now: number }[]
 }
 
-/** How much the new texts change the alerts (Drift Impact Score, E12), over `sessions` verdicts. */
+/** Drift Impact Score (E12): a label-free proxy, how much the alerts depend on the new texts, over `sessions` verdicts. */
 export interface DriftImpact {
   score: number
   band: 'none' | 'low' | 'medium' | 'high'

@@ -36,7 +36,8 @@ selection:                                   # does adding compounds to the E9c 
   shuffle_seed: 1
   rate: 0.2
   group_size: 5
-monitor:                                     # detection delay, with the served model
+monitor:                                     # detection delay, with seed 1 (served when E10 ran;
+                                             # seed 6 has been served since)
   bundle: models/serving
   checkpoint: models/driftsense_aug_seed1.pt
   fingerprint_settings: results/E11_fingerprint/settings.json

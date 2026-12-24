@@ -1,4 +1,4 @@
-"""Drift Impact Score: how much is a change hurting the detector? (0-100, no labels)
+"""Drift Impact Score: a label-free drift impact proxy (0-100).
 
 The drift monitor raises the same alarm for a harmless rewording and for a change that floods
 the operator with false alerts. The impact score separates them by asking the model itself:
@@ -8,23 +8,32 @@ the operator with false alerts. The impact score separates them by asking the mo
        knows it), a new message is left out                           -> alerts B
     3. score = 100 x (1 - F1 between A and B)
 
-0 means the new texts changed no verdict. 40 means the two sets of alerts agree with an F1 of
-only 0.60, which is the F1 the detector loses if it was right before the change.
+It measures how much the alerts depend on the new texts, NOT the F1 that is lost: without labels
+nobody knows which alerts are right. 0 means the new texts changed no verdict. 40 means the two
+sets of alerts agree with an F1 of only 0.60. That would equal the lost F1 only if every verdict
+in B were right. On the E12 test the score followed the real loss closely in ranking, less so in
+size, and a single window can be wrong in both directions.
 
 Both passes see the same sessions, so normal ups and downs of the traffic cancel out. No model
 is trained and no weight is fitted; the cost is one more scoring pass over the sessions that
 contain new texts.
 
+If neither pass raises an alert, F1 is 0/0. The score is then defined as 0: no verdict changed.
+That says nothing about harm (missed failures leave no alert either), so the live service marks
+windows with few alerts as not rated (`few_alerts`, serve/explain.py).
+
 What it cannot see: merged messages and changes of order or frequency. They bring no new text,
 so there is nothing to undo; the fingerprint reports them as `not_covered`. It also assumes
 that new messages are harmless: if one announces a real failure, the alert it causes is right.
+And it relies on the fingerprint: a new message mistaken for a rewording is replaced instead of
+left out, so the false alerts it causes are missed and the score stays too low.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-BANDS = ((30, "high"), (10, "medium"), (3, "low"), (0, "none"))  # F1 points; fixed, not fitted
+BANDS = ((30, "high"), (10, "medium"), (3, "low"), (0, "none"))  # score points; fixed, not fitted
 NOT_COVERED = ("frequency", "sequence")  # fingerprint types without a new text
 
 
@@ -47,7 +56,7 @@ def undo_new_texts(ids: list, gaps: list, known_as: dict[int, int | None]) -> tu
 
 
 def verdict_change(alerts: np.ndarray, alerts_undone: np.ndarray) -> float:
-    """1 - F1 between two sets of alerts (0 if neither has any)."""
+    """1 - F1 between two sets of alerts (0 if neither has any: nothing to compare)."""
     total = int(alerts.sum()) + int(alerts_undone.sum())
     return 1 - 2 * int((alerts & alerts_undone).sum()) / total if total else 0.0
 

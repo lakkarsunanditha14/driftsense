@@ -4,22 +4,22 @@ const number = new Intl.NumberFormat('en')
 const percent = (v: number) => `${(v * 100).toFixed(1)}%`
 const plural = (n: number, word: string) => `${number.format(n)} ${word}${n === 1 ? '' : 's'}`
 
-/** What each band means for the person on duty. */
+/** What each band means for the person on duty. The score is a proxy: it never proves harm or safety. */
 const BANDS: Record<DriftImpact['band'], { name: string; advice: string }> = {
   none: {
-    name: 'No impact',
-    advice: 'The new texts change almost no alert. Keep using the alerts, and include the new wording in the next retraining.',
+    name: 'Almost no change in alerts',
+    advice: 'The alerts hardly depend on the new texts. That does not prove they are right, so look at a few of them, and include the new wording in the next retraining.',
   },
   low: {
-    name: 'Low impact',
-    advice: 'The new texts change a few alerts. Check the messages listed here when you have time.',
+    name: 'Small change in alerts',
+    advice: 'A few alerts depend on the new texts. Check the messages listed here when you have time.',
   },
   medium: {
-    name: 'Medium impact',
-    advice: 'Check the messages listed here. If they are harmless, expect false alerts until the model is retrained with them.',
+    name: 'Medium change in alerts',
+    advice: 'Check the messages listed here. If they are harmless, some alerts are probably false until the model is retrained with them.',
   },
   high: {
-    name: 'High impact',
+    name: 'Large change in alerts',
     advice: 'Do not rely on the alerts alone. Check the messages listed here first: if they are harmless, retrain the model with them.',
   },
 }
@@ -30,7 +30,7 @@ function Impact({ impact, guessed }: { impact: DriftImpact; guessed: boolean }) 
   const band = BANDS[impact.band]
   return (
     <div className="impact">
-      <h3>How much it hurts</h3>
+      <h3>Drift impact (label-free proxy)</h3>
       <p className={`impact-score band-${rated ? impact.band : 'unrated'}`}>
         {rated ? (
           <>
@@ -47,15 +47,21 @@ function Impact({ impact, guessed }: { impact: DriftImpact; guessed: boolean }) 
       )}
       <p>
         The last {number.format(impact.sessions)} verdicts gave {plural(alerts, 'alert')}.{' '}
-        {caused === 0 && hidden === 0
+        {alerts === 0 && hidden === 0
+          ? 'With no alerts to compare, the score cannot say anything about harm.'
+          : caused === 0 && hidden === 0
           ? 'All stay the same when the new texts are undone.'
           : `When the new texts are undone, ${caused} of them disappear and ${plural(hidden, 'new one')} would be raised.`}
       </p>
       {rated && <p>{band.advice}</p>}
+      <p className="muted">
+        The score compares the alerts with and without the new texts. It uses no labels, so it is an
+        indication, not a measurement of lost accuracy.
+      </p>
       {guessed && (
         <p className="muted">
           The score trusts the match shown under “What changed”. If a text is really a new message,
-          the true impact can be higher.
+          it can cause false alerts that this score misses.
         </p>
       )}
       {impact.not_covered.length > 0 && (

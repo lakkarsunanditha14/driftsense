@@ -12,8 +12,8 @@
    on all its lines - the same session the offline model sees.
 3. `replay_events` drives the replay against the log clock (speed x real time) and
    yields events for the WebSocket: `session` (a verdict), `tick` (progress), `drift`
-   (a drift-monitor check every `window` verdicts, v1.1, with what changed and how much it
-   hurts, see explain.py), `done`.
+   (a drift-monitor check every `window` verdicts, v1.1, with what changed and the
+   impact proxy, see explain.py), `done`.
 4. Optionally (`drift=`), a simulated software update changes the log from part-way
    through, so the drift alarm can be seen live. Labels never change.
 

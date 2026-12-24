@@ -134,6 +134,30 @@ The Drift lab and Benchmarks data comes from `results/` through `serve.dashboard
 | GitHub Actions | `.github/workflows/ci.yml`: ruff, pytest, dashboard lint and build, Docker build | every push |
 | Hugging Face Space | static site: the dashboard built in demo mode plays a recording of the real model (`serve.record_demo`) | Docker Spaces need a paid plan; a static Space is free |
 
+### Deployment size
+
+Measured from the files on 2026-12-24 (1 MB = 1024 KB = 1,048,576 bytes). The 216-452 KB quoted for
+DriftSense is only the first row.
+
+| Part | Files | Bytes | Size |
+|---|---|---|---|
+| ONNX model | `model.onnx` (FP32, served) | 462,863 | 452 KB |
+| MiniLM encoder | `model.safetensors` | 90,868,376 | 86.7 MB |
+| MiniLM tokenizer and config | 10 small files | 710,039 | 0.7 MB |
+| Templates and embeddings | `templates.json`, `vectors.npz` | 72,747 | 71 KB |
+| Calibration | `calibration.json` | 604,069 | 590 KB |
+| Drift monitor | `monitor.json`, `monitor.npz` | 553,603 | 541 KB |
+| Drift fingerprint | `fingerprint.npz` | 95,521 | 93 KB |
+| **Needed to run** | | **93,367,218** | **89.0 MB** |
+| Optional | `minilm_cache.npz` (embeddings of texts seen in the experiments) | 3,915,934 | 3.7 MB |
+| Demo only | `replay.log`, `replay_labels.json` | 8,167,061 | 7.8 MB |
+| Python packages | 63 packages of the `serve` install, Windows, CPU | 1,047,568,773 | 999 MB |
+
+- The largest packages are PyTorch (462 MB), Polars (161 MB), SciPy (105 MB), Transformers (53 MB) and
+  ONNX Runtime (48 MB). Linux packages differ in size.
+- Not measured: Python itself and the Docker image (it was not built on this laptop).
+- The INT8 export (221,353 bytes, 216 KB) was measured in E7 for v1.0 and is not served.
+
 The demo recording is the real model's output on the replay log, not made-up data. In the
 static demo, only scoring of new, custom lines needs the live service.
 
@@ -147,16 +171,23 @@ static demo, only scoring of new, custom lines needs the live service.
   the real replay this raises no alarm (0 of 41 checks).
 - The dashboard shows a status line, one mark per check and the latest signal values.
 - `serve.explain` adds two fields to every `drift` event. `changes` is the drift fingerprint (E11)
-  of the last 300 verdicts. `impact` is the Drift Impact Score (E12) over the last 1,500 verdicts,
-  the window size it was tested on; with fewer than 10 alerts the dashboard shows no rating.
+  of the last 300 verdicts. `impact` is the Drift Impact Score (E12), a label-free drift impact
+  proxy, over the last 1,500 verdicts, the window size it was tested on. It says how much the alerts
+  depend on the new texts, not how much F1 is lost. With fewer than 10 alerts (or none, where the score
+  is defined as 0) the dashboard shows no rating.
 - The dashboard shows them on an alarm, or as soon as new texts appear. Both need MiniLM; without
   it the service runs as before and leaves the fields out.
 
-| Replay (v1.1 model) | Drift alarms | Anomalies caught | False alerts |
+| Replay (v1.1, seed 6) | Drift alarms | Anomalies caught | False alerts |
 |---|---|---|---|
 | Real logs | 0 / 41 | 147 / 147 | 0 |
 | Rewording update half-way | 34 / 41, from the third check after the update | 147 / 147 | 0 |
-| New message half-way (20% of blocks) | 18 / 41, on and off | 147 / 147 | 2 |
+| New message half-way (20% of blocks) | 18 / 41, on and off | 147 / 147 | 46 |
+
+These are the numbers of the deployed model, seed 6. Seed 1, served until 2026-12-24, gave the same
+table except for 2 false alerts in the last row. The impact score stays at 0 in all three replays
+(at most 0.8). For the new message that is misleading: the fingerprint takes it for a rewording of
+"Verification succeeded", so the 46 false alerts are not seen.
 
 ## What is offline only
 
@@ -165,7 +196,7 @@ does not change its own alert line.
 
 ## Tests and quality
 
-- 141 pytest tests: parsing, sessions, the model, conformal, DriftBench, the monitor, ONNX
+- 143 pytest tests: parsing, sessions, the model, conformal, DriftBench, the monitor, ONNX
   parity, the API, the stream and the demo recording.
 - ruff for lint and format, and pre-commit hooks.
 - `docs/CHANGELOG_SCOPE.md` records every change of plan and why.

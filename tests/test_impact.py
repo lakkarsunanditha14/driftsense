@@ -36,6 +36,15 @@ def test_drift_impact_report():
     assert [band(x) for x in (0, 3, 10, 30)] == ["none", "low", "medium", "high"]
 
 
+def test_no_alerts_at_all_is_zero_not_an_error():
+    none = np.zeros(4, bool)
+    out = drift_impact(none, none)
+    assert out["score"] == 0 and out["band"] == "none" and out["alerts"] == 0
+    empty = drift_impact(np.zeros(0, bool), np.zeros(0, bool))
+    assert empty["score"] == 0
+    assert drift_impact(none, A)["score"] == 100  # only one side empty: every alert changed
+
+
 def test_comparison_signals():
     assert alert_change(0.03, 0.02, 0.04) == 0
     assert alert_change(0.12, 0.02, 0.04) == pytest.approx(0.5)

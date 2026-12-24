@@ -69,18 +69,28 @@ for LightGBM.
 run (0.315 to 0.969). Training five and keeping the best on a drift check raises it to about
 **0.89** ([Step 0](docs/experiments.md#step-0-how-reliable-is-seed-selection-e9d-e9e)).
 
-**Correction.** Earlier versions of this page showed the served model alone (seed 1, worst case
-0.969). It was picked with a check that used the same word lists as the test, so that number was too
-optimistic.
+**The deployed model is seed 6.** It was picked on validation data only, with word lists the test does
+not use ([selection](results/E9c_selection_dev/results.md)). On the test it scores 0.959 on clean logs
+and 0.841 in its worst case (merged messages). Until 2026-12-24 the demo served seed 1 (worst case
+0.969), picked by a check that shared its word lists with the test. Seed 1 looks better on the test,
+but choosing it for that reason would be choosing on test data.
 
 **Several changes at once (E10, 20% each, means over seeds):** for an update that rewords messages
 *and* adds new ones, v1.1 keeps F1 0.772 (10 seeds, range 0.342-0.990), against 0.143 for v1.0,
 0.055 for LightGBM and 0.024 for DeepLog.
 
-**Is the change harmful? (E12)** The Drift Impact Score undoes the new texts, scores again and
-counts the changed alerts, without labels. On test it follows the real F1 loss with Spearman 0.90
-(drift monitor alarm: 0.27). It understates new messages that look like known ones, cannot see
-merged or reordered messages, and assumes that new messages are harmless.
+**Do the alerts depend on the change? (E12)** The Drift Impact Score is a **label-free drift impact
+proxy**: it undoes the new texts, scores again and compares the two sets of alerts. It does not
+measure the F1 that is lost, and a low score does not prove that the alerts are right. On the test
+windows it rose and fell with the real F1 loss (Spearman 0.90; drift monitor alarm: 0.27). It
+understates new messages that look like known ones, cannot see merged or reordered messages, and
+assumes that new messages are harmless. If there are no alerts to compare, the score is 0 and the
+dashboard shows it as not rated.
+
+**A weak spot you can see in the demo.** With the simulated *new message* update, the deployed model
+still catches all 147 anomalies but ends with 46 false alerts, and the impact score stays at 0 because
+the new message is mistaken for a rewording. With real logs or the rewording update there are 0 false
+alerts.
 
 **What this shows, honestly:**
 - On unchanged logs, **LightGBM is slightly better** (0.991, against 0.973 for v1.0 and 0.969 for
@@ -94,12 +104,50 @@ merged or reordered messages, and assumes that new messages are harmless.
   (about 0.78 to 0.80 everywhere).
 - **Conformal guarantee:** exact on exchangeable data (a 5% target gives 5.02%), but it breaks on
   the later test period (59%), because session timing itself drifts (E3).
-- **Second system (BGL):** DriftSense has the best PR-AUC (0.532 vs LightGBM 0.487), but
-  reusing the HDFS model with few BGL labels does not beat training from scratch (E5).
 - **Ablation (E8):** with template IDs instead of meanings, F1 under rewording falls from 0.960
   to 0.387.
 - **Speed (E7):** ONNX Runtime scores one session in about 2.7 ms (median) with the same alerts
-  as PyTorch. The 8-bit model is 216 KB with 2 alerts out of 115k changed.
+  as PyTorch (measured on v1.0; v1.1 has the same network).
+
+### Second system: BGL (E5, natural drift)
+
+BGL's later logs really changed: 61% of its test windows contain message types never seen in training.
+
+| Trained on | Model | PR-AUC | F1 |
+|---|---|---|---|
+| BGL | DriftSense | **0.532 ± 0.042** | 0.365 ± 0.083 |
+| BGL | LightGBM | 0.487 ± 0.003 | **0.504 ± 0.022** |
+| BGL | Isolation Forest | 0.327 | 0.362 |
+| BGL | DeepLog | 0.171 | 0.244 |
+| BGL | PCA | 0.075 | 0.192 |
+| HDFS only (zero-shot) | DriftSense | 0.045 | 0.132 |
+
+- DriftSense ranks anomalies best, but **LightGBM gives the better alerts (F1)**. DriftSense's alert
+  line, chosen on validation, does not carry over to the later period.
+- **Zero-shot transfer from HDFS to BGL fails.** Fine-tuning with 1% or 5% of BGL labels is still
+  worse than training from scratch. DriftSense is not a general model for any system.
+- All models are far below their HDFS level. The strong robustness results above come from
+  *simulated* changes on HDFS; under natural drift DriftSense has no F1 advantage.
+
+### How big is a deployment?
+
+The often-quoted 216-452 KB is **only the exported ONNX file**, not what a deployment needs. Measured
+file sizes (1 MB = 1024 KB):
+
+| Part | Size |
+|---|---|
+| ONNX model, FP32 (served) | 452 KB (the INT8 export, not served, is 216 KB) |
+| Frozen MiniLM encoder with tokenizer | 87.3 MB |
+| Template texts and their embeddings | 71 KB |
+| Calibration, drift monitor and fingerprint files | 1.2 MB |
+| **Model files needed to run** | **89.0 MB** |
+| Optional: cache of known text embeddings | 3.7 MB |
+| Demo only: replay log and labels | 7.8 MB |
+| Python packages of the `serve` install (Windows, CPU) | 999 MB, of which PyTorch 462 MB |
+
+Not included: Python itself. The Docker image was not measured. MiniLM is only used for message texts
+the bundle does not know yet; without it the API still runs, but new texts become "unknown" and the
+drift explanation is off.
 
 ## Run it
 
@@ -107,7 +155,7 @@ Needs Python 3.11 with [uv](https://docs.astral.sh/uv/), and Node.js 22 or newer
 
 ```powershell
 uv sync                                                # install
-uv run pytest                                          # 141 tests
+uv run pytest                                          # 143 tests
 uv run uvicorn driftsense.serve.app:app --port 8000    # API: http://localhost:8000/docs
 ```
 
@@ -140,7 +188,7 @@ uv run python -m driftsense.evaluate.run_driftsense --config configs/e1_driftsen
 Each experiment then has its own config: `run_baselines` (E1), `run_e2` (E2), `run_conformal`
 (E3), `run_adaptation` (E4), `run_e5` (E5), `run_explain` (E6), `run_efficiency` (E7) and
 `run_ablations` (E8), then `run_e2` with `configs/e9_augment.yaml` (E9), `run_recalibration`
-(E9b) and `run_selection` (E9c), all as `uv run python -m driftsense.evaluate.<name> --config configs/<file>.yaml`.
+(E9b) and `run_selection` (E9c; `configs/e9c_selection_dev.yaml` picks the deployed model), all as `uv run python -m driftsense.evaluate.<name> --config configs/<file>.yaml`.
 Serving: `driftsense.serve.bundle`, then `driftsense.serve.replay`, both with
 `--config configs/serve.yaml`.
 

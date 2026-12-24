@@ -141,6 +141,9 @@ File: [results/E7_efficiency](../results/E7_efficiency/results.md)
 | ONNX FP32 | 452 KB | 0.9736 (identical alerts) | **2.77 ms** | 10.1k sessions/s |
 | ONNX INT8 | **216 KB** | 0.9742 (2 of 115k alerts differ) | 2.96 ms | 9.9k sessions/s |
 
+The sizes are the model file only, not a deployment: see
+[Deployment size](architecture.md#deployment-size).
+
 **ONNX FP32 reproduces PyTorch exactly.** The largest score difference is 1e-5.
 
 **ONNX is 2.4× faster per single session**, which is what one API call costs. Counting the
@@ -244,7 +247,7 @@ Test F1 at r = 20% of the chosen models:
 
 - Every v1.0 seed scores about 0.30 on validation `unseen`, so v1.0's weakness cannot be fixed by
   choosing a seed. The training change was needed.
-- **v1.1 seed 1 is the served model.** It scores ≥ 0.969 on every drift in this table, and it
+- **v1.1 seed 1 was the served model until 2026-12-24** (now seed 6, see Step 0). It scores ≥ 0.969 on every drift in this table, and it
   beats LightGBM on `unseen` (0.988 vs 0.933).
 - **Caveats.** This is one selected model, not a 5-seed mean; the mean is in the E9 table. The
   rule was written down after the per-seed test results of E9 had been seen (logged in
@@ -283,10 +286,14 @@ of the 10 seeds was compared (test F1 at 20% drift; worst case = lowest of clean
   times the scoring cost.
 - **New messages are not fully solved.** One extra new line in normal validation sessions causes
   few false alarms for 9 of the 10 test and dev messages (0-15% on average), but "Disk usage
-  report written for volume" raises alarms in 40-100% of sessions for every seed (68% for the
-  served seed 1). This one message drives the dev `unseen` scores.
+  report written for volume" raises alarms in 40-100% of sessions for every seed (68% for
+  seed 1, 40% for the served seed 6). This one message drives the dev `unseen` scores.
 - **Limits.** The 252 groups overlap, so the percentiles show spread, not confidence intervals.
-  Ten seeds, one dataset. The served model is still seed 1.
+  Ten seeds, one dataset.
+- **Served model.** Since 2026-12-24 the service runs seed 6, the leak-free pick: `run_selection` with
+  `configs/e9c_selection_dev.yaml` was run again and gave exactly the saved result. Test F1 of seed 6:
+  clean 0.959, worst case 0.841. Seed 1 scores higher on the test (0.969), but keeping it for that
+  reason would be selecting on the test.
 
 ## E11: drift fingerprint, what changed? (improvement 1)
 Files: [test](../results/E11_fingerprint/test.md), [dev](../results/E11_fingerprint/dev.md),
@@ -364,7 +371,7 @@ period): v1.1 slides slowly from 0.95 to 0.74, v1.0 is at 0.36 already at a 4% r
 falls from 1.00 to 0.16 at 4%. After a rolled-back update (spike) every model returns to its clean
 F1, as expected: no model learns online.
 
-**How soon is it noticed?** (served model, one check per 300 sessions)
+**How soon is it noticed?** (seed 1, the model served at that time, one check per 300 sessions)
 - Rewording and release drift are noticed at the next check, even at a 4% rate, by both methods.
 - Slowly added new messages take the drift monitor 11,796 sessions (rate 7.5%); the fingerprint
   names a new message after 396 sessions (rate 4%). It may also call some of them rewordings (E11).
@@ -376,10 +383,10 @@ test cases is 0.777 with compounds in the validation check and 0.772 without (ra
 Both pick seed 6 (worst case 0.639). It is not worth the extra step.
 
 **Limits.** The drift is still simulated, each operator has one mutation seed, and the wide v1.1
-range shows that the training seed matters as much as the scenario. The served seed 1 has a worst
-case of 0.960 here, but it was chosen with the test's word lists (Step 0).
+range shows that the training seed matters as much as the scenario. The served seed 6 has a
+worst case of 0.639 here, seed 1 of 0.960; seed 1 was chosen with the test's word lists (Step 0).
 
-## E12: Drift Impact Score, how much does the change hurt? (improvement 3)
+## E12: Drift Impact Score, a label-free drift impact proxy (improvement 3)
 File: [results/E12_impact](../results/E12_impact/results.md). Code: `drift/impact.py`
 
 The drift monitor raises the same alarm for a harmless rewording and for a change that floods the
@@ -387,6 +394,12 @@ operator with false alerts. The impact score (0-100, no labels) asks the model i
 sessions as logged, **undo the new texts** (reworded lines get their original text back, new
 messages are left out, using the E11 fingerprint), score again, and compare the two sets of
 alerts. Score = 100 x (1 - F1 between them). There is nothing to train or fit.
+
+**How to read it.** It is a proxy: it says how much the alerts depend on the new texts. It does not
+measure lost F1 and cannot guarantee anything about it, because without labels nobody knows which
+alerts are right. The table below shows how well it followed the real loss on *this* test. If neither
+pass raises an alert, F1 is 0/0 and the score is defined as 0; the service then shows no rating
+(fewer than 10 alerts), because "no alert changed" is not the same as "no harm".
 
 **Protocol.** Designed on validation with the `dev` word lists and even seeds. Tested once with the
 `final` lists on **odd seeds**: 7 models, 25 scenarios, 12,600 windows of 1,500 sessions. The real
@@ -420,20 +433,22 @@ F1 loss is measured on the same sessions with and without the drift.
   Windows share sessions, so they are not independent and no confidence interval is given.
 
 ### E11 and E12 in the live service
-The replay of 57,176 real test lines, served model (v1.1, seed 1), 41 checks per run. Verdicts and
-alarms are identical to the recordings made before the two fields were added.
+The replay of 57,176 real test lines, served model (v1.1, seed 6), 41 checks per run.
 
 | Simulated update | Alarms | What the panel reports | Impact score |
 |---|---|---|---|
 | none | 0 of 41 | nothing (4 checks hold a false `frequency` entry, not shown without an alarm) | 0 |
 | three messages reworded | 34 of 41 | all three, each with its correct original | 0 |
-| new message in 20% of blocks | 18 of 41 | **wrong type:** a rewording of "Verification succeeded" | 0 |
+| new message in 20% of blocks | 18 of 41 | **wrong type:** a rewording of "Verification succeeded" | 0 (**misleading**: 46 false alerts) |
 
-- The score of 0 is right for rewording: all 147 anomalies are caught with 0 false alerts.
-- For the new message it is slightly too low: the run ends with 2 false alerts. The E11 weakness is
-  the cause, so the panel says that the score relies on the match being right.
-- These replays never produce a high score, because the served model is robust to both updates.
-  They show that the score stays quiet when it should, not that it finds damage; E12 tests that.
+- The score is right for rewording (0, at most 0.8 in between): all 147 anomalies are caught with 0
+  false alerts.
+- **For the new message it is wrong.** The run ends with 147 correct and 46 false alerts, but the score
+  stays at 0. The E11 weakness is the cause: the new line is replaced by a known one instead of left
+  out, so the extra line stays and the false alerts stay with it. The panel says that the score relies
+  on the match being right and does not measure lost accuracy.
+- With seed 1, served until 2026-12-24, the same replay ended with 2 false alerts.
+- E12 tested the score on seven other models (odd seeds), not on seed 6.
 - Live blocks can still be incomplete, so `frequency` and `sequence` entries are less reliable here.
 
 ## P7.3: error analysis
@@ -472,8 +487,9 @@ File: [results/P7_error_analysis](../results/P7_error_analysis/results.md)
   form of log drift, while count- and ID-based models collapse.
 - **v1.0 weaknesses:** extra or merged lines, and pure time shifts.
 - **v1.1:** benign-line augmentation plus validation-based seed selection greatly reduces the
-  extra and merged line weaknesses. The served model scores 0.969 in its worst case at 20% drift,
-  but it was chosen with word lists shared with the test; with separate lists the expected worst
-  case is about 0.89 (Step 0). Training runs vary more, so several must be trained and checked.
+  extra and merged line weaknesses. The expected worst case at 20% drift after training five seeds is
+  about 0.89 (Step 0); the served seed 6 scores 0.841. Training runs vary more, so several must be trained and checked.
+- **Second system:** on BGL DriftSense has the best PR-AUC (0.532) but LightGBM the better F1 (0.504 vs
+  0.365), and zero-shot transfer from HDFS fails (PR-AUC 0.045, F1 0.132).
 - **Still open:** some brand-new messages still cause false alarms (Step 0), pure time shifts (handled operationally with the monitor plus label-free
   recalibration), and the conformal guarantee, which holds only without drift.

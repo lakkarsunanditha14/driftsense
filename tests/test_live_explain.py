@@ -54,6 +54,7 @@ def test_clean_traffic_and_few_alerts():
     explainer = DriftExplainer(make_service())
     clean = feed(explainer, GOOD)
     assert clean["changes"]["types"] == [] and clean["impact"]["score"] == 0
+    assert clean["impact"]["few_alerts"] is True  # no alert on either side: 0, but not rated
     few = feed(explainer, [[1, NEW, 2, 3]] * 4 + GOOD[:36])["impact"]
     assert few["few_alerts"] is True and few["sessions"] == 80
 

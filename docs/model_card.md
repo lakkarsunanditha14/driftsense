@@ -8,9 +8,9 @@ each message, so a reworded message after a software update still looks familiar
 
 | | |
 |---|---|
-| Version | 1.1 (seed 1 of the E9 run with benign-line augmentation, chosen by the E9c validation check; exported to ONNX). v1.0 served seed 0 of E1 |
+| Version | 1.1 (seed 6 of the E9 run with benign-line augmentation, `driftsense_aug_seed6.pt`, chosen on validation by `configs/e9c_selection_dev.yaml`; exported to ONNX). Seed 1 was served until 2026-12-24, v1.0 served seed 0 of E1 |
 | Type | Binary session classifier, supervised |
-| Size | 77,122 trained parameters; ONNX FP32 452 KB, ONNX INT8 216 KB |
+| Size | 77,122 trained parameters. The ONNX file alone is 452 KB (FP32, served) or 216 KB (INT8, not served). With the MiniLM encoder and the other bundle files a deployment needs 89.0 MB, plus the Python packages: see [Deployment size](architecture.md#deployment-size) |
 | Text encoder | `sentence-transformers/all-MiniLM-L6-v2`, frozen, 384-d, used once per template and cached |
 | Licence | Code: MIT. Training data: Loghub terms (see the README) |
 
@@ -39,7 +39,7 @@ p    = sigmoid(MLP(s))                 anomaly probability of the session
 | Loss | Binary cross-entropy weighted by the class ratio |
 | Optimiser | AdamW, learning rate 6.4e-4, weight decay 0.01, batch 128 |
 | Stopping | At most 8 epochs, early stop on validation PR-AUC (patience 2) |
-| Seeds | 5 (0 to 4). v1.1 serves the seed with the best worst-case F1 when DriftBench is applied to the validation split (E9c); no test data is used for this choice |
+| Seeds | v1.0: 5 (0 to 4); v1.1: 10 (0 to 9). v1.1 serves the seed with the best worst-case F1 when DriftBench is applied to the validation split, with word lists and a mutation seed the test does not use; no test data is used for this choice |
 | Hardware | Laptop CPU (Intel i5-8350U), 4 threads, no GPU |
 
 The **alert threshold** is chosen on the validation split. A **conformal p-value** is computed
@@ -51,29 +51,35 @@ the alert threshold.
 v1.1 adds **benign-line augmentation** during training: with probability 0.1, each training
 session gets one extra line copied from a message seen in normal sessions. This teaches the
 model that an unfamiliar but harmless line is not, by itself, a sign of failure. Training runs
-vary more with it, so five seeds are trained and the E9c validation check keeps the one whose
-worst result is best (seed 1).
+vary more with it, so ten seeds were trained and the validation check keeps the one whose
+worst validation result is best (seed 6).
 
-| F1 | v1.0 served (seed 0 of E1) | v1.1 served (seed 1 of E9) | **v1.1, mean of 10 seeds** |
+| F1 | v1.0 served (seed 0 of E1) | v1.1 served (seed 6 of E9) | **v1.1, mean of 10 seeds** |
 |---|---|---|---|
-| Clean | 0.974 | 0.994 | **0.969** |
-| Reworded (synonym) | 0.974 | 0.994 | **0.889** |
-| Merged messages | 0.449 | 0.969 | **0.892** |
-| Brand-new messages | 0.142 | 0.988 | **0.847** |
-| Worst of the 8 cases (per run) | 0.142 | 0.969 | **0.778** |
+| Clean | 0.974 | 0.959 | **0.969** |
+| Reworded (synonym) | 0.974 | 0.957 | **0.889** |
+| Merged messages | 0.449 | 0.841 | **0.892** |
+| Brand-new messages | 0.142 | 0.927 | **0.847** |
+| Worst of the 8 cases (per run) | 0.142 | 0.841 | **0.778** |
 
 The selection rule was written after the per-seed test results had been seen; it uses only
-validation data. Read the last column as the expected result: the served column is one selected
-run, and its selection was optimistic, as explained next.
+validation data. Read the last column as the expected result of one training run; the served column
+is one selected run.
 
-**Selection was optimistic (Step 0).** The validation check used the same word lists as the test.
-With separate lists, the rule prefers another seed (6), and "train 5, keep one" gives a worst-case
-F1 of about 0.89 on average, not 0.969. The served model also still raises alarms in 68% of normal
-sessions that contain the new message "Disk usage report written for volume" (validation; nine
-other new messages: under 1%).
+**Why not seed 1 (Step 0).** The first validation check used the same word lists as the test. That is
+a leak, and it picked seed 1 (test worst case 0.969). With separate lists the rule picks seed 6. Seed
+1 scores higher on the test, but the test must not decide what is served. "Train 5, keep one" gives a
+worst-case F1 of about 0.89 on average.
+
+**What still goes wrong with seed 6.** It raises alarms in 40% of normal sessions that contain the new
+message "Disk usage report written for volume" and in 6% with "Cache refreshed for volume" (validation;
+eight other new messages: under 1%). In the live replay with a simulated new message it ends with 46
+false alerts next to 147 correct ones. A write-error line added by hand to a normal session (the
+"write error" example in the dashboard) raises its score from -9.31 to -6.06, below the alert line of
+-1.59, so it gives **no alert**; seed 1 did alert there.
 
 Details: `results/E9_augment`, `results/E9b_recalibration`,
-`results/E9c_selection` and `docs/CHANGELOG_SCOPE.md`.
+`results/E9c_selection_dev`, `results/E9e_seed_variability` and `docs/CHANGELOG_SCOPE.md`.
 
 ## v1.0 results (test split, mean of 5 seeds unless marked seed 0)
 
@@ -97,14 +103,20 @@ Full tables and confidence intervals: [`experiments.md`](experiments.md).
 
 ## Not intended for
 
-- Other systems without retraining. On BGL, reusing the HDFS model with 1% or 5% of labels is
-  worse than training from scratch (E5): what "normal" looks like is system-specific.
+- Other systems without retraining. On BGL the HDFS model without BGL labels is close to useless
+  (PR-AUC 0.045, F1 0.132), and with 1% or 5% of labels it is worse than training from scratch
+  (E5): what "normal" looks like is system-specific.
 - Automatic actions (restarts, blocking) without a person checking the alert.
 - Security or intrusion detection. It was trained on failures, not attacks.
 
 ## Known limitations
 
-- **New extra messages.** One unfamiliar *or even familiar* extra line in a normal session
+- **Natural drift (BGL).** Trained on BGL, DriftSense has a better PR-AUC than the baselines (0.532
+  vs LightGBM 0.487) but a worse F1 than LightGBM (0.365 vs 0.504). Its robustness results come
+  from simulated changes on HDFS.
+- **Impact score.** The live Drift Impact Score is a label-free proxy, not a measurement of lost F1. It
+  stayed at 0 in the replay above although the new message caused 46 false alerts.
+- **New extra messages (v1.0).** One unfamiliar *or even familiar* extra line in a normal session
   raises false alarms from 0.29% to over 80%, because the model learned HDFS's rigid session
   structure. The drift monitor catches this (100% of windows at 20%), and label-free
   recalibration recovers 75% of the F1 loss (E4).

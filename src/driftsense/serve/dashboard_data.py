@@ -92,11 +92,11 @@ def v11_runs(results: Path) -> list[dict]:
 def v11_mean(results: Path) -> list[dict]:
     """v1.1 as the mean of its ten runs, with the lowest, the highest and the served run.
 
-    The served run (seed 1) is not shown as the result: it was picked with a check that used
-    the test's own word lists, so its score is too optimistic (docs/experiments.md, Step 0).
+    The served run is the one picked on validation with word lists separate from the test's
+    (docs/experiments.md, Step 0). It is one run, so the mean stays the main number.
     """
     runs = v11_runs(results)
-    served = _load(results, "E9c_selection")["driftsense_aug"]["seed"]
+    served = _load(results, "E9c_selection_dev")["driftsense_aug"]["seed"]
     out = []
     for r in summarize(runs):
         f1 = {

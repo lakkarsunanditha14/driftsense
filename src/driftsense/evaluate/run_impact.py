@@ -1,4 +1,4 @@
-"""Experiment E12: does the Drift Impact Score follow the real F1 loss?
+"""Experiment E12: does the Drift Impact Score, a label-free proxy, follow the real F1 loss?
 
 Every row is one window of one model under one drift scenario: the label-free signals, and the
 F1 the model really lost there (F1 on the same sessions without the drift, minus F1 with it).

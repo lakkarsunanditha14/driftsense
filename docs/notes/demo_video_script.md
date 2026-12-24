@@ -49,19 +49,21 @@ Point at **Known message types** (44) and **Real log sessions ready to replay**.
 1. Click **Load a normal session**, then the **Score 13 lines** button.
    > "A normal session: low score, no alert."
 2. Click **Load it with a write error added**, then **Score**.
-   > "Add one write-error line, and it alerts and points at that line."
+   > "Add one write-error line, and the score rises, but it stays below the alert line. One added
+   > line is not enough for this model; the real failures you just saw were."
 3. Click **Load a normal session** again. In the box, change the words **Receiving block**
    to **Getting block** in the first three lines. Click **Score**.
    > "Now I'll pretend a software update reworded a message. The model has never seen
    > 'Getting block', and it shows three new message types, but the score barely moves:
    > still normal. An ID-based detector would break here."
 
-(Tested before recording: the score moves from −12.61 to −12.54, with no alert.)
+(Tested with the served model, seed 6: the score moves from −9.31 to −9.33, with no alert. The write
+error gives −6.06, with an alert line of −1.59.)
 
 ## Scene 5: the benchmark (2:25 – 3:00). Page: **Drift lab**
 
 1. Choose **Reworded**.
-   > "I measured this on purpose. With 20% of lines reworded, DriftSense stays at F1 0.97,
+   > "I measured this on purpose. With 20% of lines reworded, version 1.0 stays at F1 0.97 and 1.1 at 0.89 on average,
    > while LightGBM and DeepLog fall below 0.06."
 2. Choose **New message**.
    > "I'm honest about the weak spot: a brand-new extra message hurts it. A drift monitor
@@ -77,7 +79,7 @@ Optional: click **Model** again. **Learned while running** now shows the new mes
 from Scene 4.
 
 > "It even learned the reworded messages while running, with no retraining. The code, an
-> 8-page report and a live demo are linked on GitHub. Thanks for watching."
+> report and a live demo are linked on GitHub. Thanks for watching."
 
 ## Recording (free, built into Windows 11)
 

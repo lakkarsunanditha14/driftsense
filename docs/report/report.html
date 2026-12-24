@@ -72,9 +72,10 @@ harmless extra lines, lifts this to 0.847 (mean of 10 runs), but its runs differ
 to 0.889 on average. Training five runs and keeping the best on a validation drift check gives a
 worst case over eight conditions of about 0.89. When an update rewords <i>and</i> adds messages,
 v1.1 keeps 0.772 while v1.0, LightGBM and DeepLog fall below 0.15. A drift fingerprint names what changed,
-and a label-free impact score follows the real F1 loss (Spearman 0.90). The conformal guarantee
-is exact on exchangeable data but breaks on the later test period. Reusing the HDFS model on
-a second system (BGL) does not help. The scorer runs in 2.7&nbsp;ms per session on a laptop
+and a label-free impact proxy rises and falls with the real F1 loss (Spearman 0.90). The conformal guarantee
+is exact on exchangeable data but breaks on the later test period. On
+a second system (BGL) DriftSense has the best PR-AUC but LightGBM the better F1, and reusing the HDFS
+model there does not help. The scorer runs in 2.7&nbsp;ms per session on a laptop
 CPU through ONNX Runtime, behind a FastAPI service with a live React dashboard.</p>
 </div>
 
@@ -106,8 +107,8 @@ trained parser.</li>
 sessions. We measure where its guarantee holds and where it breaks.</li>
 <li><b>C3, drift monitor and adaptation:</b> a window-level alarm based on unknown-line rate,
 MMD [11] on session vectors and a score-distribution test. It is followed by
-recalibration that needs no labels. A fingerprint and an impact score say what changed and how
-much it hurts (Section 6.10).</li>
+recalibration that needs no labels. A fingerprint says what changed, and an impact score
+estimates how much the alerts depend on it (Section 6.10).</li>
 <li><b>C4, tested explanations:</b> attention and line occlusion, each checked by removing the
 lines it blames.</li>
 </ul>
@@ -337,6 +338,7 @@ seen in training. This is natural drift.</p>
 0.487 &plusmn; 0.003.</li>
 <li>Its F1 is lower (0.365 vs 0.504), because the validation-chosen threshold transfers poorly:
 the anomaly rate moves from 2.3% to 7%.</li>
+<li>Used on BGL without any BGL labels (zero-shot), the HDFS model fails: PR-AUC 0.045, F1 0.132.</li>
 <li>Reusing the HDFS model with a fine-tuned head and 1% or 5% of BGL labels is worse than
 training from scratch (PR-AUC 0.122 vs 0.244 at 5%). LightGBM on the same few labels is
 best.</li>
@@ -368,6 +370,10 @@ changes the score.</li>
 10<sup>-5</sup>) and is 2.4&times; faster per single session, which is what one API call
 costs. INT8 halves the size but is not faster: at 77k parameters, quantising and
 de-quantising cost as much as they save. The service therefore uses ONNX FP32.</p>
+<p><b>Deployment size.</b> Table 5 lists the model file only. The files needed to run take 89.0 MB: ONNX
+model 452 KB, frozen MiniLM encoder with tokenizer 87.3 MB, templates and embeddings 71 KB, and
+calibration, monitor and fingerprint files 1.2 MB. The Python packages add 999 MB (Windows, CPU), of
+which PyTorch is 462 MB. The Docker image was not measured.</p>
 
 <h3>6.7&ensp;Ablations (E8, 3 seeds)</h3>
 <div class="tblock">
@@ -433,8 +439,9 @@ compared all 252 groups of 5 out of 10 runs (Table&nbsp;8).</p>
 </tbody></table>
 </div>
 <p>Selection does help, but the honest figure is about 0.89. With the leak, validation predicts the
-test ranking almost perfectly (Spearman 0.99); without it, 0.68. The served model is still run 1,
-which the leaky check picked; the clean check prefers run 6 (worst case 0.841). The rule itself was
+test ranking almost perfectly (Spearman 0.99); without it, 0.68. The served model is run 6,
+the pick of the clean check (clean F1 0.959, worst case 0.841). Until December 2026 it was run 1, which
+the leaky check picked and which scores higher on the test. The rule itself was
 written after the first five test results had been seen. Every v1.0 run scores about 0.30 on
 validation <i>unseen</i>, so choosing a run cannot fix v1.0.</p>
 
@@ -457,7 +464,7 @@ handles new messages alone, but any rewording in the mix breaks it. v1.0 remains
 messages are only reworded or reordered. When the same update is rolled out slowly, from 0 to 30%,
 v1.1 slides from 0.95 to 0.74, while v1.0 is at 0.36 already at a 4% rate.</p>
 
-<h3>6.10&ensp;What changed, and does it matter? (E11, E12)</h3>
+<h3>6.10&ensp;What changed, and do the alerts depend on it? (E11, E12)</h3>
 <p>An alarm alone does not tell an operator what to do. The <b>drift fingerprint</b> maps each new
 text to its closest known message by MiniLM similarity, and compares message frequencies and rare
 steps with clean traffic. On 100 test windows of 300 sessions per case, it reports exactly the
@@ -468,7 +475,9 @@ message and are called rewordings. Plain word overlap does as well as MiniLM her
 <p>The <b>impact score</b> asks how much the alerts depend on the new texts. It scores a window as
 logged, scores it again with the new texts undone (rewordings get their original text back, new
 messages are left out), and reports 100&nbsp;&times;&nbsp;(1&nbsp;&minus;&nbsp;F1 between the two
-sets of alerts). It needs no labels and nothing is fitted.</p>
+sets of alerts). It needs no labels and nothing is fitted. It is a <i>proxy</i>: it shows how much the
+alerts depend on the new texts, not how much F1 is lost. If neither pass raises an alert the score is
+defined as 0, and the service shows no rating.</p>
 <div class="tblock">
 <p class="tcap">Table 10. How well label-free estimates follow the real F1 loss (test split, 7 models, 25 scenarios).</p>
 <table>
@@ -480,8 +489,8 @@ sets of alerts). It needs no labels and nothing is fitted.</p>
 <tr><td>Unknown-line rate</td><td>0.119</td><td>0.571</td><td>&ndash;</td></tr>
 </tbody></table>
 </div>
-<p>So the score separates harmless from harmful drift, which the alarm does not. It has three
-limits. It understates new messages that the fingerprint takes for rewordings (v1.0: real loss 0.35,
+<p>On these windows the score separates harmless from harmful drift, which the alarm does not. It has
+three limits. It understates new messages that the fingerprint takes for rewordings (v1.0: real loss 0.35,
 score 0.10). It cannot see merged or reordered messages. And it assumes that new messages are
 harmless: on BGL, where many announce real failures, it shows influence, not damage.</p>
 
@@ -520,13 +529,15 @@ exactly), the MiniLM table and the calibration scores. A FastAPI service offers:
 <p>In the replay, all 147 anomalies are caught with zero final false alarms, and final scores
 match the offline ones to within 5.5&times;10<sup>-5</sup>.</p>
 <p>A React and TypeScript dashboard shows the live stream, a scoring page, the DriftBench
-curves and the benchmarks. A multi-stage Dockerfile and GitHub Actions CI (ruff, 141 pytest
+curves and the benchmarks. A multi-stage Dockerfile and GitHub Actions CI (ruff, 143 pytest
 tests, a dashboard build and a Docker build) make the system reproducible.</p>
 <p>The service runs the v1.1 model chosen in Section 6.8. A free static Hugging Face Space plays back a recording of the real model's stream.
 Since v1.1 the drift monitor runs in the live stream, checking every 300 scored blocks. On the
 replay it raises no alarm on the real logs (0 of 41 checks) and alarms from the third check
 after a simulated rewording update (34 of 41). The panel then names the three reworded messages and
 gives an impact score of 0, which is right: all 147 anomalies are still caught with no false alert.
+After a simulated new message it is wrong: 46 false alerts join the 147 correct ones, but the score
+stays at 0, because the fingerprint takes the message for a rewording.
 Recalibration is still offline.</p>
 
 <h2>9&ensp;Limitations and threats to validity</h2>
@@ -542,8 +553,8 @@ train. The unsupervised baselines solve a harder problem.</li>
 hyperparameters were tuned on HDFS validation only. The baselines used fixed, standard
 settings, while DriftSense had a 20-trial search, so the baseline numbers may be slightly pessimistic.</li>
 <li><b>Seed variance and selection.</b> Augmentation makes training runs differ more, so v1.1
-relies on training several seeds and choosing one on validation. The served model is one seed,
-picked with word lists shared with the test, so we report means over 10 seeds instead. The rule was
+relies on training several seeds and choosing one on validation. The served model is one
+seed, picked with word lists the test does not use; we report means over 10 seeds. The rule was
 fixed after the first E9 test results were seen, and the 252 groups in Table&nbsp;8 overlap.</li>
 <li><b>New messages.</b> One of ten new messages we tried (&ldquo;Disk usage report written for
 volume&rdquo;) raises false alarms in 40&ndash;100% of normal sessions for every v1.1 run.</li>

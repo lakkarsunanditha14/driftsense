@@ -1,4 +1,5 @@
-"""Live drift explanation: WHAT changed (fingerprint, E11) and HOW MUCH it hurts (impact, E12).
+"""Live drift explanation: WHAT changed (fingerprint, E11) and how many alerts depend on
+it (Drift Impact Score, E12: a label-free drift impact proxy, not a measurement of lost F1).
 
 One `DriftExplainer` belongs to one stream. It collects the same verdicts as the live drift
 monitor. At every monitor check it
@@ -19,7 +20,7 @@ from driftsense.drift.fingerprint import TYPES
 from driftsense.drift.impact import drift_impact, undo_new_texts
 
 IMPACT_SESSIONS = 1500  # as in E12
-MIN_ALERTS = 10  # as in E12: with fewer alerts, one changed verdict moves the score too much
+MIN_ALERTS = 10  # as in E12: with fewer (or no) alerts there is too little to compare
 TOP = 3  # entries sent per kind of change
 
 

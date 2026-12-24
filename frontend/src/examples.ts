@@ -1,6 +1,7 @@
 // Real HDFS test-period sessions for the Score logs page.
 // `normal` is one complete normal session (the API answers: no alert).
-// `withError` is the same session with one write-failure line added (the API answers: alert).
+// `withError` is the same session with one write-failure line added (served model, seed 6:
+// no alert, score -6.06 against a line of -1.59; seed 1 did raise one).
 
 export const normal = [
   "081111 075650 23691 INFO dfs.DataNode$DataXceiver: Receiving block blk_2197164391985101107 src: /10.251.126.227:53622 dest: /10.251.126.227:50010",

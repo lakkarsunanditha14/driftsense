@@ -3,7 +3,9 @@
 E9 showed that benign-line augmentation fixes the `unseen` and `merge` weaknesses on
 average, but that some training seeds become fragile to rewording. Those seeds can be
 spotted WITHOUT test data: apply DriftBench to the validation split (a different mutation
-seed from the test) and look at each candidate's worst result.
+seed and, with `vocab: dev`, different word lists from the test) and look at each candidate's
+worst result. Every config must name its word lists. The served model comes from
+configs/e9c_selection_dev.yaml; the first E9c run used the test's lists (`final`), which leaks.
 
 For every candidate checkpoint:
     validation, shuffled once, split in half
@@ -15,7 +17,7 @@ higher mean). It never looks at test data. The test results of the chosen checkp
 then read from the E2 / E9 result files that already exist, next to the 5-seed means.
 
 Run:
-    uv run python -m driftsense.evaluate.run_selection --config configs/e9c_selection.yaml
+    uv run python -m driftsense.evaluate.run_selection --config configs/e9c_selection_dev.yaml
 """
 
 from __future__ import annotations
@@ -46,9 +48,7 @@ def pick_by_worst_case(scores: dict[int, dict[str, float]]) -> int:
     )
 
 
-def validation_scenarios(
-    val_eval, templates, embedder, operators, rate, mutation_seed, vocab="final"
-):
+def validation_scenarios(val_eval, templates, embedder, operators, rate, mutation_seed, vocab):
     scenarios = {"clean": (val_eval, [], None)}
     for op in operators:
         mutated, new_texts, _ = mutate(
@@ -114,12 +114,12 @@ def main() -> None:
         OPERATORS,
         cfg["rate"],
         cfg["mutation_seed"],
-        cfg.get("vocab", "final"),
+        cfg["vocab"],
     )
 
     report = {
         "rule": "max over seeds of min F1 (clean + 7 operators) on validation",
-        "vocab": cfg.get("vocab", "final"),
+        "vocab": cfg["vocab"],
     }
     lines = [
         "# E9c drift-aware model selection (validation only)",
@@ -127,7 +127,7 @@ def main() -> None:
         f"Validation split in half (shuffle seed {cfg['shuffle_seed']}): threshold on half A, "
         f"F1 on half B, clean and under DriftBench at {cfg['rate']:.0%} (mutation seed "
         f"{cfg['mutation_seed']}; the test uses seed 0; word lists: "
-        f"{cfg.get('vocab', 'final')!r}, the test uses 'final'). Rule: keep the seed with the "
+        f"{cfg['vocab']!r}, the test uses 'final'). Rule: keep the seed with the "
         "highest worst-case F1.",
         "",
     ]

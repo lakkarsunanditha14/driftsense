@@ -90,8 +90,8 @@ export function DriftLab() {
       </p>
       <p className="takeaway-note">
         The {runs.seeds} runs of v1.1 range from {f3(runs.f1_min!)} to {f3(runs.f1_max!)} here. The
-        live monitor uses one of them, which scores {f3(runs.f1_served!)}. It was picked with a check
-        that shared its word lists with this test, so do not read that score as the expected result.
+        live monitor uses one of them, which scores {f3(runs.f1_served!)}. It was picked on
+        validation data, with word lists this test does not use.
       </p>
 
       <div className="legend chart-legend">
