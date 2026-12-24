@@ -1,7 +1,7 @@
 <div align="center">
 
 <h1>
-  <a href="https://huggingface.co/spaces/nanditha-lakkarsu/driftsense"><img src="docs/assets/banner.svg" width="100%" alt="DriftSense: Detecting Failures, Not Rewordings, in Evolving System Logs. A reworded normal block scores -7.5 and stays below the alert line. A real failure scores 10.2 and raises an alert."></a>
+  <a href="https://huggingface.co/spaces/nanditha-lakkarsu/driftsense"><img src="docs/assets/banner.svg" width="100%" alt="DriftSense: Drift-Aware Log Anomaly Detection. A reworded normal block scores -7.5 and stays below the alert line. A real failure scores 10.2 and raises an alert."></a>
 </h1>
 
 **Built to survive software updates.** It reads what a log message *means*, not its exact wording.

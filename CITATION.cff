@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use DriftSense, please cite it as below."
 type: software
-title: "DriftSense: Detecting Failures, Not Rewordings, in Evolving System Logs"
+title: "DriftSense: Drift-Aware Log Anomaly Detection"
 authors:
   - given-names: "Nanditha"
 version: "1.1"

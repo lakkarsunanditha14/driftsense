@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 384" role="img">
-<title>DriftSense: Detecting Failures, Not Rewordings, in Evolving System Logs</title>
+<title>DriftSense: Drift-Aware Log Anomaly Detection</title>
 <style>.p{animation:p 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes p{from{transform:scale(1);opacity:.7}to{transform:scale(3);opacity:0}}
 @media (prefers-reduced-motion:reduce){.p{animation:none;opacity:0}}</style>
@@ -18,14 +18,13 @@
 <ellipse cx="190" cy="60" rx="430" ry="260" fill="url(#b)"/>
 <ellipse cx="850" cy="350" rx="330" ry="190" fill="url(#g)"/>
 <g font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
-<path d="M46 74h11l6-17 8 28 6-16h13" fill="none" stroke="#58a6ff" stroke-width="4"
+<path d="M48 84h17l9-27 13 45 10-26 5 8h20" fill="none" stroke="#58a6ff" stroke-width="5"
  stroke-linecap="round" stroke-linejoin="round"/>
-<text x="104" y="84" font-size="31" font-weight="700" fill="#f0f6fc">DriftSense</text>
-<g font-size="54" font-weight="800" fill="#f0f6fc">
-<text x="43" y="178">Detecting</text>
-<text x="43" y="238"><tspan fill="#ff6b6b">failures</tspan>, not</text>
-<text x="43" y="298" fill="#fbbf24">rewordings</text></g>
-<text x="46" y="342" font-size="23" fill="#a9bacd">in evolving system logs</text>
+<text x="43" y="190" font-size="84" font-weight="800" fill="#f0f6fc">Drift<tspan
+ fill="#58a6ff">Sense</tspan></text>
+<g font-size="38" font-weight="700" fill="#f0f6fc">
+<text x="47" y="252"><tspan fill="#fbbf24">Drift-Aware</tspan> Log</text>
+<text x="47" y="300">Anomaly Detection</text></g>
 <rect x="560" y="36" width="404" height="146" rx="14" fill="#0c1624" fill-opacity=".88" stroke="#fbbf24" stroke-opacity=".65" stroke-width="1.5"/><text x="584" y="69" font-size="16" font-weight="700" fill="#f0f6fc">Reworded by an update</text><rect x="851.2" y="50" width="92.8" height="27" rx="13.5" fill="#fbbf24"/><text x="897.6" y="68.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0c1624">no alert</text><text x="584" y="104" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="14.5" fill="#a9bacd"><tspan text-decoration="line-through">Receiving</tspan> <tspan fill="#fbbf24">Getting</tspan> block blk_2197164…</text><path d="M584 136h356" stroke="#33465e" stroke-width="5" stroke-linecap="round"/><path d="M738.4 136H651.3" stroke="#fbbf24" stroke-opacity=".55" stroke-width="5"/><path d="M738.4 125v22" stroke="#f0f6fc" stroke-width="2"/><text x="738.4" y="164" text-anchor="middle" font-size="13" fill="#a9bacd">alert line</text><circle cx="651.3" cy="136" r="9" fill="#fbbf24"/><text x="651.3" y="164" text-anchor="middle" font-size="14" font-weight="700" fill="#fbbf24">-7.5</text>
 <rect x="560" y="202" width="404" height="146" rx="14" fill="#0c1624" fill-opacity=".88" stroke="#ff6b6b" stroke-opacity=".65" stroke-width="1.5"/><text x="584" y="235" font-size="16" font-weight="700" fill="#f0f6fc">Real failure</text><rect x="877.0" y="216" width="67.0" height="27" rx="13.5" fill="#ff6b6b"/><text x="910.5" y="234.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0c1624">ALERT</text><text x="584" y="270" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="14.5" fill="#a9bacd">writeBlock <tspan fill="#ff6b6b">received exception</tspan> java.io…</text><path d="M584 302h356" stroke="#33465e" stroke-width="5" stroke-linecap="round"/><path d="M738.4 302H913.4" stroke="#ff6b6b" stroke-opacity=".55" stroke-width="5"/><path d="M738.4 291v22" stroke="#f0f6fc" stroke-width="2"/><text x="738.4" y="330" text-anchor="middle" font-size="13" fill="#a9bacd">alert line</text><circle class="p" cx="913.4" cy="302" r="9" fill="#ff6b6b"/><circle cx="913.4" cy="302" r="9" fill="#ff6b6b"/><text x="913.4" y="330" text-anchor="middle" font-size="14" font-weight="700" fill="#ff6b6b">10.2</text>
 </g></g>

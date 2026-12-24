@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from make_assets import OUT
 
-TITLE = "DriftSense: Detecting Failures, Not Rewordings, in Evolving System Logs"
+TITLE = "DriftSense: Drift-Aware Log Anomaly Detection"
 REWORDED, FAILURE, ALERT_LINE = -7.46, 10.21, -1.59
 SANS = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,Consolas,monospace"
@@ -93,14 +93,13 @@ def banner() -> str:
 <ellipse cx="190" cy="60" rx="430" ry="260" fill="url(#b)"/>
 <ellipse cx="850" cy="350" rx="330" ry="190" fill="url(#g)"/>
 <g font-family="{SANS}">
-<path d="M46 74h11l6-17 8 28 6-16h13" fill="none" stroke="{BLUE}" stroke-width="4"
+<path d="M48 84h17l9-27 13 45 10-26 5 8h20" fill="none" stroke="{BLUE}" stroke-width="5"
  stroke-linecap="round" stroke-linejoin="round"/>
-<text x="104" y="84" font-size="31" font-weight="700" fill="{INK}">DriftSense</text>
-<g font-size="54" font-weight="800" fill="{INK}">
-<text x="43" y="178">Detecting</text>
-<text x="43" y="238"><tspan fill="{RED}">failures</tspan>, not</text>
-<text x="43" y="298" fill="{AMBER}">rewordings</text></g>
-<text x="46" y="342" font-size="23" fill="{SOFT}">in evolving system logs</text>
+<text x="43" y="190" font-size="84" font-weight="800" fill="{INK}">Drift<tspan
+ fill="{BLUE}">Sense</tspan></text>
+<g font-size="38" font-weight="700" fill="{INK}">
+<text x="47" y="252"><tspan fill="{AMBER}">Drift-Aware</tspan> Log</text>
+<text x="47" y="300">Anomaly Detection</text></g>
 {card(36, AMBER, "Reworded by an update", "no alert", reworded)}{gauge(136, REWORDED, AMBER)}
 {card(202, RED, "Real failure", "ALERT", failure)}{gauge(302, FAILURE, RED)}
 </g></g>
