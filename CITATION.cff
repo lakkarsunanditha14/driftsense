@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use DriftSense, please cite it as below."
+type: software
+title: "DriftSense: drift-robust, calibrated log anomaly detection"
+authors:
+  - given-names: "Nanditha"
+version: "1.1"
+license: MIT
+repository-code: "https://github.com/lakkarsunanditha14/driftsense"
+keywords:
+  - log anomaly detection
+  - concept drift
+  - sentence embeddings
+  - conformal prediction
